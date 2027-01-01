@@ -78,6 +78,39 @@ def load_base():
     return data
 
 
+def stellar_fees(payer, live):
+    from stellar_sdk import FeeBumpTransactionEnvelope, Network, xdr
+
+    from scripts.receipts.orders import verify_signature
+
+    raw = (ROOT / "docs/stellar-fees.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == "a844b9164f06e08d390f3d2de1e721552c75260278d817448cb438993c86bd9a",
+            "Mainnet fee records changed")
+    sponsors = set()
+    fees = []
+    for tx, row in zip(STELLAR_TX, json.loads(raw), strict=True):
+        outer = FeeBumpTransactionEnvelope.from_xdr(row["envelope_xdr"], Network.PUBLIC_NETWORK_PASSPHRASE)
+        inner = outer.transaction.inner_transaction_envelope
+        sponsor = outer.transaction.fee_source.account_id
+        require(outer.hash_hex() == row["hash"] == tx and sponsor == row["fee_account"] != payer,
+                "Unexpected sponsored transaction")
+        verify_signature(outer, sponsor)
+        verify_signature(inner, inner.transaction.source.account_id)
+        result = xdr.TransactionResult.from_xdr(row["result_xdr"])
+        pair = result.result.inner_result_pair
+        require(result.result.code == xdr.TransactionResultCode.txFEE_BUMP_INNER_SUCCESS and
+                pair.transaction_hash.hash == inner.hash() and pair.result.result.code == xdr.TransactionResultCode.txSUCCESS
+                and str(result.fee_charged.int64) == row["fee_charged"], "Unexpected fee result")
+        if live:
+            actual = httpx.get(f"https://horizon.stellar.org/transactions/{tx}", timeout=25).raise_for_status().json()
+            require(actual["successful"] is True and all(actual[k] == v for k, v in row.items()),
+                    "Mainnet fee record changed")
+        sponsors.add(sponsor)
+        fees.append(result.fee_charged.int64)
+    require(len(sponsors) == 1 and fees == [23579, 23579], "Unexpected sponsor or fee schedule")
+    return sum(fees)
+
+
 def verify_stellar(live=False):
     raw = (ROOT / "docs/stellar-retry.json").read_bytes()
     require(hashlib.sha256(raw).hexdigest() == "fec2e4e435ccb24d3a174502061afa51873dc44df3aaa36edb6e6bb228147bc6",
@@ -94,6 +127,8 @@ def verify_stellar(live=False):
             url = f"https://horizon.stellar.org/transactions/{tx}/operations"
             response = httpx.get(url, timeout=25).raise_for_status().json()
             require(stellar_debit(response["_embedded"]["records"], tx) == debit, "Stellar receipt changed")
+    fees = stellar_fees(first["asset_balance_changes"][0]["from"], live)
+    print(f"Mainnet network fees: {fees} stroops paid by one sponsor, separate from the buyer's USDC.")
     return first["asset_balance_changes"][0]["to"]
 
 

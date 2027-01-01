@@ -391,6 +391,15 @@ def test_v8_display_requires_consistent_audit_rows(client, monkeypatch, field):
     assert client.get("/api/v8/onchain-proof").json()["available"] is False
 
 
+def test_recorded_audit_is_recomputed_before_display(monkeypatch):
+    from console import evidence
+
+    doc = json.loads((ROOT / "deploy/passkey-onchain-proof.json").read_bytes())
+    doc["policy_v8"]["audit_chain_entries"][0]["amount"] = "10000001"
+    monkeypatch.setattr(evidence, "load_json", lambda _: doc)
+    assert not evidence.historical_trial("passkey-onchain-proof")["available"]
+
+
 def test_v8_onchain_proof_endpoint_serves_merkle_cosigner_and_webauthn_evidence(client):
     res = client.get("/api/v8/onchain-proof")
     assert res.status_code == 200
@@ -577,8 +586,8 @@ def test_readme_and_checklist_exist_and_distinguish_rehearsal_from_submission():
         assert "PENDING_USER_DEPLOY" not in guide
 
 
-def test_optional_api_token_guards_post_endpoints_only(monkeypatch):
-    """ORBITGUARD_API_TOKEN protects POST /api/* when set; reads stay public; default is open."""
+def test_optional_api_token_guards_writes_and_forced_reads(monkeypatch):
+    """The compatibility token covers API writes and explicit live refreshes."""
     app = create_app(runtime=SimulationRuntime(), db_path=":memory:")
     client = TestClient(app)
 
@@ -594,7 +603,8 @@ def test_optional_api_token_guards_post_endpoints_only(monkeypatch):
     assert client.post("/api/reset", headers={"X-API-Token": "s3cret-token"}).status_code == 200
     assert client.post("/api/reset", headers={"Authorization": "Bearer s3cret-token"}).status_code == 200
 
-    # Reads stay open, and CORS still applies to the 401 response.
+    assert client.get("/api/live/events?refresh=1").status_code == 401
+    # Ordinary reads stay open, and CORS still applies to the 401 response.
     assert client.get("/api/health").status_code == 200
     preflight = client.post("/api/reset", headers={"Origin": "https://example.test"})
     assert preflight.status_code == 401

@@ -35,6 +35,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as StellarSdk from "@stellar/stellar-sdk";
+import { authorize } from "../docs/passkey.mjs";
 import * as og from "./lib/orbitguard.mjs";
 
 const {
@@ -44,7 +45,6 @@ const {
   Keypair,
   Operation,
   TransactionBuilder,
-  authorizeEntry,
   nativeToScVal,
   scValToNative,
   xdr,
@@ -230,36 +230,7 @@ async function invokeWithSmartAccountAuth({
   if (StellarSdk.rpc.Api.isSimulationError(recSim)) {
     throw new Error(`[${id}] recording simulation failed: ${recSim.error}`);
   }
-  const latestLedger = (await rpc.getLatestLedger()).sequence;
-  const validUntil = latestLedger + 100;
-  const rawAuths = recSim.result?.auth || [];
-  if (rawAuths.length === 0) throw new Error(`[${id}] expected >=1 auth entry`);
-
-  const signedAuths = [];
-  for (const entry of rawAuths) {
-    const signed = await authorizeEntry(entry, signerFn, validUntil, og.TESTNET.networkPassphrase, smartAccountId);
-    signedAuths.push(signed);
-  }
-
-  const invokeOp = Operation.invokeHostFunction({
-    func: xdr.HostFunction.hostFunctionTypeInvokeContract(
-      new xdr.InvokeContractArgs({
-        contractAddress: Address.fromString(targetContractId).toScAddress(),
-        functionName: method,
-        args,
-      }),
-    ),
-    auth: signedAuths,
-  });
-  const sponsorAccount2 = await og.retryRpc(() => rpc.getAccount(sponsorKeypair.publicKey()), { label: `acct2:${id}` });
-  const signedTx = new TransactionBuilder(sponsorAccount2, {
-    fee: BASE_FEE,
-    networkPassphrase: og.TESTNET.networkPassphrase,
-  })
-    .addOperation(invokeOp)
-    .setTimeout(60)
-    .build();
-
+  const signedTx = await authorize(StellarSdk, recSim, probeTx, smartAccountId, signerFn);
   const enfSim = await og.retryRpc(() => rpc.simulateTransaction(signedTx), { label: `enf:${id}` });
   if (expectedCode !== null) {
     if (!StellarSdk.rpc.Api.isSimulationError(enfSim)) {
@@ -273,34 +244,21 @@ async function invokeWithSmartAccountAuth({
 
   const assembled = StellarSdk.rpc.assembleTransaction(signedTx, enfSim).build();
   assembled.sign(sponsorKeypair);
-  const sendRes = await og.retryRpc(() => rpc.sendTransaction(assembled), { label: `send:${id}` });
-  if (sendRes.status === "ERROR") throw new Error(`[${id}] sendTransaction error: ${JSON.stringify(sendRes.errorResult)}`);
-
-  let finalTx = null;
-  for (let i = 0; i < 40; i++) {
-    await new Promise((r) => setTimeout(r, 1500));
-    const poll = await og.retryRpc(() => rpc.getTransaction(sendRes.hash), { label: `poll:${id}` });
-    if (poll.status === "SUCCESS") {
-      finalTx = poll;
-      break;
-    }
-    if (poll.status === "FAILED") throw new Error(`[${id}] tx FAILED: ${sendRes.hash}`);
-  }
-  if (!finalTx) throw new Error(`[${id}] poll timeout: ${sendRes.hash}`);
+  const finalTx = await og.sendSigned(rpc, assembled, id);
   const metrics = og.transactionMetrics(finalTx);
   const step = {
     id,
     label,
     method,
     signer_mode: signerMode,
-    tx_hash: sendRes.hash,
+    tx_hash: finalTx.txHash,
     ledger: finalTx.ledger,
     status: "SUCCESS",
-    explorer_url: `${og.TESTNET.explorerBase}/tx/${sendRes.hash}`,
+    explorer_url: `${og.TESTNET.explorerBase}/tx/${finalTx.txHash}`,
     outcome: `AUTHORIZED_BY___check_auth(${signerMode})`,
     ...metrics,
   };
-  log(`  [${id}] ${method} (${signerMode}) -> SUCCESS | tx ${sendRes.hash.slice(0, 10)}… (L${finalTx.ledger}) | fee ${metrics.fee_charged_stroops} | cpu ${metrics.cpu_insns}`);
+  log(`  [${id}] ${method} (${signerMode}) -> SUCCESS | tx ${finalTx.txHash.slice(0, 10)}… (L${finalTx.ledger}) | fee ${metrics.fee_charged_stroops} | cpu ${metrics.cpu_insns}`);
   return { step };
 }
 
@@ -671,7 +629,7 @@ async function main() {
     allowed_merchants: [m2.publicKey()],
     per_tx_limit: 2n * XLM,
     daily_limit: 5n * XLM,
-    expires_at: Math.floor(Date.now() / 1000) + 86_400,
+    expires_at: (await og.ledgerTime(rpc)) + 86_400,
   });
   saSteps.push(
     (
@@ -810,7 +768,7 @@ async function main() {
     throw new Error(`Refusing to write evidence: secret-like paths found: ${JSON.stringify(secretHits)}`);
   }
 
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", "utf8");
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", { flag: "wx" });
   log(`\n=== TESTNET RECEIPTS (${evidence.summary.total_txs} SUCCESS txs + 2 separate authorization simulations) ===`);
   log(`Wrote ${path.relative(ROOT, OUTPUT_PATH)} (0 secrets)`);
 }

@@ -32,8 +32,17 @@ def check_transaction(item: dict, tx: dict) -> None:
     envelope = cls.from_xdr(raw, Network.TESTNET_NETWORK_PASSPHRASE)
     if envelope.hash_hex() != digest:
         raise ValueError(f"Testnet envelope mismatch for {digest}")
-    code = xdr.TransactionResult.from_xdr(item["result_xdr"]).result.code
-    successful = code in (xdr.TransactionResultCode.txSUCCESS, xdr.TransactionResultCode.txFEE_BUMP_INNER_SUCCESS)
+    result = xdr.TransactionResult.from_xdr(item["result_xdr"]).result
+    codes = xdr.TransactionResultCode
+    if result.code in (codes.txFEE_BUMP_INNER_SUCCESS, codes.txFEE_BUMP_INNER_FAILED):
+        pair = result.inner_result_pair
+        if (not isinstance(envelope, FeeBumpTransactionEnvelope) or pair is None
+                or pair.transaction_hash.hash != envelope.transaction.inner_transaction_envelope.hash()
+                or (pair.result.result.code == codes.txSUCCESS) != (result.code == codes.txFEE_BUMP_INNER_SUCCESS)):
+            raise ValueError(f"Inconsistent fee bump inner transaction for {digest}")
+    elif result.code == codes.txSUCCESS and isinstance(envelope, FeeBumpTransactionEnvelope):
+        raise ValueError(f"Expected fee bump result for {digest}")
+    successful = result.code in (codes.txSUCCESS, codes.txFEE_BUMP_INNER_SUCCESS)
     if successful is not item["successful"]:
         raise ValueError(f"Result XDR mismatch for {digest}")
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from threading import Event
 
 import pytest
@@ -391,11 +392,12 @@ def test_live_testnet_rpc_rehearsal_vault():
     from x402_demo.rpc import SorobanRpcClient
 
     rpc = SorobanRpcClient()
-    config = rpc.get_config(REHEARSAL_CONTRACT)
-    assert config["token"] == "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
-    assert rpc.get_vault_balance(REHEARSAL_CONTRACT) == 785_000_000
-    stats = rpc.get_stats(REHEARSAL_CONTRACT)
-    assert stats["approved_count"] == 5 and stats["denied_count"] == 8
+    with closing(rpc):
+        config = rpc.get_config(REHEARSAL_CONTRACT)
+        assert config["token"] == "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+        assert rpc.get_vault_balance(REHEARSAL_CONTRACT) == 785_000_000
+        stats = rpc.get_stats(REHEARSAL_CONTRACT)
+        assert stats["approved_count"] == 5 and stats["denied_count"] == 8
 
 
 @pytest.mark.skipif(not LIVE, reason="set ORBITGUARD_LIVE_TESTS=1 to run real testnet RPC checks")
@@ -410,23 +412,24 @@ def test_live_testnet_redteam_rehearsal_contract_matches_committed_evidence():
     contract_id = report["contract_id"]
     rpc = SorobanRpcClient()
 
-    config = rpc.get_config(contract_id)
-    assert config["owner"] == report["accounts"]["owner"]
-    assert config["token"] == "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
-    assert config["paused"] is False
-    stats = rpc.get_stats(contract_id)
-    assert stats == report["final_state"]["stats"]
-    assert rpc.get_vault_balance(contract_id) == int(report["final_state"]["vault_balance"])
-    policy = rpc.get_policy(contract_id, report["accounts"]["agent_research"])
-    assert policy is not None
-    assert policy["per_tx_limit"] == 50_000_000 and policy["daily_limit"] == 100_000_000
-    # Non-owner policy change failed: the allowlist was not widened.
-    assert policy["allowed_merchants"] == [
-        report["accounts"]["merchant_data_api"],
-        report["accounts"]["merchant_compute"],
-    ]
+    with closing(rpc):
+        config = rpc.get_config(contract_id)
+        assert config["owner"] == report["accounts"]["owner"]
+        assert config["token"] == "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+        assert config["paused"] is False
+        stats = rpc.get_stats(contract_id)
+        assert stats == report["final_state"]["stats"]
+        assert rpc.get_vault_balance(contract_id) == int(report["final_state"]["vault_balance"])
+        policy = rpc.get_policy(contract_id, report["accounts"]["agent_research"])
+        assert policy is not None
+        assert policy["per_tx_limit"] == 50_000_000 and policy["daily_limit"] == 100_000_000
+        # Non-owner policy change failed: the allowlist was not widened.
+        assert policy["allowed_merchants"] == [
+            report["accounts"]["merchant_data_api"],
+            report["accounts"]["merchant_compute"],
+        ]
 
-    normal = report["normal_settlement"]
+        normal = report["normal_settlement"]
     normal_tx = _live_receipt(normal["tx_hash"], normal["ledger"])
     assert normal_tx is not None and normal_tx["status"] == "SUCCESS"
     approved = [e for e in normal_tx["events"] if e["name"] == "SpendApproved"]
@@ -449,3 +452,28 @@ def test_partial_rpc_event_does_not_invent_zero_or_truncate_stroops(env, monkeyp
     assert row["amount"] is None and row["amount_xlm"] is None
     assert row["reason"] == "Unknown" and not row["approved"]
     assert row["spent_today"] == "0" and row["daily_remaining"] is None
+
+
+@pytest.mark.parametrize("change", [
+    {"approved": "false"}, {"approved": True, "reason": 5}, {"reason": False},
+    {"reason": None}, {"spent_today": 1.2}, {"daily_remaining": -1}, {"day": None},
+])
+def test_simulation_requires_complete_consistent_receipt(change):
+    from x402_demo.rpc import SorobanRpcClient
+
+    row = dict(approved=True, reason=0, spent_today=10, daily_remaining=15, day=1)
+    assert SorobanRpcClient._receipt(row)["reason"] == "None"
+    with pytest.raises(RpcError):
+        SorobanRpcClient._receipt({**row, **change})
+
+
+def test_transaction_reader_requires_matching_reported_hash(monkeypatch):
+    from types import SimpleNamespace
+
+    from x402_demo.rpc import SorobanRpcClient
+
+    rpc = SorobanRpcClient()
+    response = SimpleNamespace(status="SUCCESS", transaction_hash="a" * 64)
+    monkeypatch.setattr(rpc, "_s", lambda: SimpleNamespace(get_transaction=lambda _: response))
+    with pytest.raises(RpcError, match="another transaction"):
+        rpc.get_transaction(REHEARSAL_TX)

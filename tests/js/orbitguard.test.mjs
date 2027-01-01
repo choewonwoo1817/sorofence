@@ -564,3 +564,26 @@ test("Private budget requires exact payment, cumulative spend and final vault to
   assert.throws(() => checkFinalState(policy, { ...stats, denied: 1n }, balance, hex, unit));
   assert.throws(() => checkFinalState({ ...policy, daily_limit: 100 }, stats, balance, hex, unit));
 });
+
+test("proof generation follows the signed hash after an interrupted submission", async () => {
+  const hash = "12".repeat(32);
+  const tx = { hash: () => Buffer.from(hash, "hex") };
+  let sends = 0;
+  let signs = 0;
+  const result = { status: "SUCCESS", txHash: hash, ledger: 123, returnValue: og.scv.bool(true) };
+  const rpc = {
+    async sendTransaction() { sends++; throw Error("timeout"); },
+    async pollTransaction(id) { assert.equal(id, hash); return result; },
+  };
+  const assembled = {
+    async sign() { signs++; this.signed = tx; },
+    options: { parseResultXdr: StellarSdk.scValToNative },
+  };
+  assert.deepEqual(await og.submitCall(rpc, assembled, "test"), { hash, ledger: 123, result: true });
+  assert.equal(sends, 1);
+  assert.equal(signs, 1);
+  for (const patch of [{ ledger: 0 }, { txHash: "34".repeat(32) }, { status: "FAILED" }]) {
+    rpc.pollTransaction = async () => ({ ...result, ...patch });
+    await assert.rejects(og.sendSigned(rpc, tx, "test"), new RegExp(hash));
+  }
+});

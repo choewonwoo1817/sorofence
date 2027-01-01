@@ -143,7 +143,7 @@ export function WalletControl({
   const busy = preparing || signing || submitting;
   const canPrepare = isOwner && networkOk && !busy;
   const canSign = canPrepare && detected?.api && prepared?.ok && !submitted &&
-    prepared.owner === address && prepared.contract_id === live?.contract_id &&
+    /^[a-f0-9]{64}$/.test(prepared.hash) && prepared.owner === address && prepared.contract_id === live?.contract_id &&
     prepared.network_passphrase === TESTNET_PASSPHRASE;
 
   useEffect(() => {
@@ -232,7 +232,7 @@ export function WalletControl({
       }
       setSigning(false);
       setSubmitting(true);
-      const result = await endpoints.ownerSubmit(signed);
+      const result = await endpoints.ownerSubmit(signed, prepared.hash);
       setSubmitted(result);
       if (result.ok) onRefreshLive();
     } catch (err) {

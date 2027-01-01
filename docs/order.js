@@ -153,7 +153,7 @@ export function matchesSession(index, records) {
   const [hash, from, to] = sessionReceipts[index];
   const op = records?.[0];
   if (records?.length !== 1 || op?.transaction_hash !== hash || op.transaction_successful !== true ||
-      op.type !== "invoke_host_function") return false;
+      op.type !== "invoke_host_function" || !Object.hasOwn(op, "asset_balance_changes")) return false;
   const changes = op.asset_balance_changes ?? [];
   if (!Array.isArray(changes)) return false;
   if (!from) return changes.length === 0;

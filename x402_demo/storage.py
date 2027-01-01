@@ -2,7 +2,7 @@
 owner approval queue.
 
 Both stores use a single WAL-mode SQLite database. The path is taken from the
-``ORBITGUARD_DB_PATH`` environment variable and defaults to
+``SOROFENCE_DB_PATH`` environment variable and defaults to
 ``.data/sorofence.db`` in the repository (gitignored). ``":memory:"`` is
 accepted for tests and throwaway runs.
 
@@ -26,11 +26,11 @@ from sorofence_core.settings import setting
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_RELATIVE = Path(".data") / "sorofence.db"
-DB_PATH_ENV = "ORBITGUARD_DB_PATH"
+DB_PATH_ENV = "SOROFENCE_DB_PATH"
 
 
 def default_db_path() -> str:
-    """Resolve the SQLite database path: ``ORBITGUARD_DB_PATH`` or ``.data/sorofence.db``."""
+    """Resolve the SQLite database path: ``SOROFENCE_DB_PATH`` or ``.data/sorofence.db``."""
     raw = setting("DB_PATH").strip()
     if raw:
         if raw == ":memory:" or raw.startswith("file:"):
@@ -77,7 +77,7 @@ def connect(db_path: str | os.PathLike[str]) -> sqlite3.Connection:
         conn.execute("PRAGMA foreign_keys = ON")
         if not memory:
             conn.execute("PRAGMA journal_mode = WAL")
-            conn.execute("PRAGMA synchronous = NORMAL")
+            conn.execute("PRAGMA synchronous = FULL")
         return conn
     except BaseException:
         conn.close()

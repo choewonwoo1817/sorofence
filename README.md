@@ -1,8 +1,12 @@
 # SoroFence
 
-**One approval. One payment.** A research desk approves report B. Its agent requests A at the same price, buys B, then retries B. A SoroFence vault checks the order and pays only for B, once.
+**Two workers. One payment.** A buyer approves one report. Two workers submit independently signed transactions against that approval in the same Stellar ledger. Both calls succeed. Only one transfers 1.5 test XLM.
 
-**[Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html)** · [Compare the receipts](https://choewonwoo1817.github.io/sorofence/#comparison) · [Watch 60 seconds](https://choewonwoo1817.github.io/sorofence/#film) · [한국어](README.ko.md)
+**[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
+
+The [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) starts without either worker’s payment hash. It uses the buyer’s grant to find the seller, match the order and identify which call paid. No wallet needed.
+
+**What if the agent orders the wrong report?** A separate [three-way trial](https://choewonwoo1817.github.io/sorofence/#comparison) keeps the price and seller fixed. Only report B is approved. [Watch 60 seconds](https://choewonwoo1817.github.io/sorofence/#film).
 
 | Stellar Testnet · same agent, seller and price | Different order A | Approved order B | Retry B | Seller total |
 |---|---:|---:|---:|---:|
@@ -10,7 +14,7 @@
 | Limits plus a payment-ID cache | 1.5 | 1.5 | 0 | 3 XLM |
 | SoroFence single-use permission | 0 | 1.5 | 0 | 1.5 XLM |
 
-A payment ID stops the retry. The buyer’s signed order also fixes the item. Start with data purchases a team already approves, especially when several workers can submit the same payment.
+Use a grant when the team already approves the item and workers need separate signatures without a shared order database. [Who bears the cost of a second payout?](docs/NET_COST.md#who-bears-a-second-payout)
 
 - [**Recover after a crash**](https://choewonwoo1817.github.io/sorofence/#handoff) · Three workers submitted the same signed transaction without a shared database. A fourth recovered the receipt. The [network fee](docs/HANDOFF.md) matched a shared SQLite claim at 62,021 stroops.
 - [**Check an external purchase**](https://choewonwoo1817.github.io/sorofence/#weather) · Rail402 quoted Seoul and Istanbul at the same price. A signed test order funded only Seoul. The seller received 0.001 test USDC once.
@@ -54,6 +58,8 @@ Open **Compare the two order hashes** during a run. Only the resource changes. T
 </details>
 
 ## Is it worth the extra approval?
+
+**After a timeout**, the [issuer](docs/HANDOFF.md#issue-one-payment-per-order) can reopen the original payment by order ID. For an external checkout, the buyer can [reconcile a missing response](docs/FIELD_TRIAL.md#recover-a-missing-seller-response) and verify a cooperating seller’s signed copy without paying again.
 
 **Check your own payment flow.** Run `python3 -I -S scripts/order_audit.py --example` with Python 3.10+. The [offline check](docs/BUYER_CHECK.md) distinguishes two observations of one transfer from two payments. It flags unconfirmed delivery and orders paid outside approval without uploading a file or connecting a wallet.
 

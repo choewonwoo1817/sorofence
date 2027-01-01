@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import * as StellarSdk from "@stellar/stellar-sdk";
 import * as og from "./lib/orbitguard.mjs";
 
-const { BASE_FEE, Keypair, Operation, TransactionBuilder } = StellarSdk;
+const { Keypair, TransactionBuilder } = StellarSdk;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_WASM = path.join(ROOT, "target/wasm32v1-none/release/orbitguard_policy.wasm");
@@ -131,11 +131,23 @@ async function getFreePort() {
   });
 }
 
-function startConsole(port) {
+const rehearsalToken = crypto.randomBytes(32).toString("hex");
+function startConsole(port, vault, owner) {
+  const run = [
+    "import sys, uvicorn",
+    "from console.app import create_app",
+    "app = create_app(db_path=':memory:', rehearsal_vault=(sys.argv[2], sys.argv[3]))",
+    "uvicorn.run(app, host='127.0.0.1', port=int(sys.argv[1]))",
+  ].join("\n");
+  const env = { ...process.env, PYTHONUNBUFFERED: "1" };
+  for (const prefix of ["SOROFENCE_", "ORBITGUARD_"]) {
+    env[prefix + "API_TOKEN"] = rehearsalToken;
+    delete env[prefix + "DB_PATH"];
+  }
   const child = spawn(
     process.platform === "win32" ? "python" : "python3",
-    ["-m", "uvicorn", "console.app:app", "--host", "127.0.0.1", "--port", String(port)],
-    { cwd: ROOT, windowsHide: true, env: { ...process.env, PYTHONUNBUFFERED: "1", ORBITGUARD_DB_PATH: ":memory:", ORBITGUARD_RPC_URL: og.TESTNET.rpcUrl }, stdio: ["ignore", "pipe", "pipe"] },
+    ["-c", run, String(port), vault, owner],
+    { cwd: ROOT, windowsHide: true, env, stdio: ["ignore", "pipe", "pipe"] },
   );
   let logs = "";
   child.once("error", (err) => { logs += err.message; });
@@ -185,7 +197,8 @@ async function waitForHealth(baseUrl, proc) {
 async function postJson(url, body) {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-API-Token": rehearsalToken },
+    redirect: "error",
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
   });
@@ -197,19 +210,6 @@ async function postJson(url, body) {
     json = { raw: text.slice(0, 500) };
   }
   return { status: res.status, body: json };
-}
-
-async function simulateFeeStroops(rpc, sourcePublicKey, operation) {
-  const account = await rpc.getAccount(sourcePublicKey);
-  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: og.TESTNET.networkPassphrase })
-    .addOperation(operation)
-    .setTimeout(60)
-    .build();
-  const sim = await rpc.simulateTransaction(tx);
-  if (StellarSdk.rpc.Api.isSimulationError(sim)) {
-    throw new Error(`fee estimate simulation failed: ${sim.error}`);
-  }
-  return BigInt(sim.minResourceFee);
 }
 
 async function readPaused(rpc, contractId, sourcePublicKey) {
@@ -270,34 +270,11 @@ Default output is a fresh directory under output/. Existing files are never repl
   await og.waitForAccount(rpc, ownerPub);
   log("owner funded from Friendbot");
 
-  // 2. Estimate the resource fees and collect enough testnet XLM for deployment.
-  const salt = crypto.randomBytes(32);
+  // 2-3. Estimate and submit the upload, then the constructor.
   const constructorArgs = [og.scv.address(ownerPub), og.scv.address(og.NATIVE_SAC_TESTNET)];
-  const uploadFee = await simulateFeeStroops(rpc, ownerPub, Operation.uploadContractWasm({ wasm }));
-  const createFee = await simulateFeeStroops(
-    rpc,
-    ownerPub,
-    Operation.createCustomContract({
-      address: StellarSdk.Address.fromString(ownerPub),
-      wasmHash: Uint8Array.from(Buffer.from(wasmHashHex, "hex")),
-      salt,
-      constructorArgs,
-    }),
-  );
-  log(`estimated testnet resource fees: upload ${og.formatUnits(uploadFee)} XLM, create ${og.formatUnits(createFee)} XLM`);
-  const requiredOwnerBalance = uploadFee + createFee + OWNER_BUFFER_STROOPS;
-  const balanceBefore = await og.xlmBalanceOf(ownerPub);
-  if (balanceBefore < requiredOwnerBalance) {
-    log(`owner holds ${og.formatUnits(balanceBefore)} XLM, needs ~${og.formatUnits(requiredOwnerBalance)} XLM — collecting from testnet faucet accounts…`);
-    const collected = await og.collectTestnetXlm({ rpc, recipient: ownerPub, targetBalanceStroops: requiredOwnerBalance, log });
-    log(`owner balance after top-up: ${og.formatUnits(collected.balance)} XLM (${collected.faucetAccounts.length} faucet account(s), keys discarded)`);
-  } else {
-    log(`owner holds ${og.formatUnits(balanceBefore)} XLM (enough for ~${og.formatUnits(requiredOwnerBalance)} XLM needed)`);
-  }
-
-  // 3. Upload the WASM and deploy OrbitGuardPolicy(owner, native XLM SAC).
-  log("uploading WASM and deploying OrbitGuardPolicy…");
-  const deploy = await og.deployContract({ rpc, ownerKeypair: owner, wasm, constructorArgs, salt });
+  const deploy = await og.deployContract({
+    rpc, ownerKeypair: owner, wasm, constructorArgs, reserve: OWNER_BUFFER_STROOPS, log,
+  });
   const contractId = deploy.contractId;
   log(`contract id: ${contractId}`);
   log(`explorer:    ${og.TESTNET.explorerBase}/contract/${contractId}`);
@@ -310,7 +287,7 @@ Default output is a fresh directory under output/. Existing files are never repl
   // 4. Start the console backend on a free local port and exercise the real HTTP API.
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const proc = startConsole(port);
+  const proc = startConsole(port, contractId, ownerPub);
   const actions = [];
   let nonOwnerResult;
   const checks = [];
@@ -360,6 +337,9 @@ Default output is a fresh directory under output/. Existing files are never repl
         throw new Error("prepared transaction already carries a signature");
       }
       checkPauseCall(unsignedTx, ownerPub, contractId, targetPaused);
+      if (prep.hash !== Buffer.from(unsignedTx.hash()).toString("hex")) {
+        throw new Error("Owner preview does not match unsigned XDR");
+      }
       const unsignedXdrSha256 = og.sha256Hex(Buffer.from(prep.xdr));
 
       // Ed25519 sign with the ephemeral owner key (what Freighter does in the browser).
@@ -367,7 +347,7 @@ Default output is a fresh directory under output/. Existing files are never repl
       const signedXdr = unsignedTx.toXDR();
 
       log("submitting signed XDR through /api/owner/submit…");
-      const submitted = await postJson(`${baseUrl}/api/owner/submit`, { signed_xdr: signedXdr });
+      const submitted = await postJson(`${baseUrl}/api/owner/submit`, { signed_xdr: signedXdr, expected_hash: prep.hash });
       if (submitted.status !== 200 || !submitted.body?.ok || submitted.body?.status !== "SUCCESS") {
         throw new Error(`/api/owner/submit failed: HTTP ${submitted.status} ${JSON.stringify(submitted.body).slice(0, 500)}`);
       }

@@ -29,6 +29,7 @@ test("UTC receipts preserve distinct seconds and the day boundary", () => {
 
 test("substitution preserves literal values and translation-specific order", () => {
   const vars = { shown: 2, total: 13 };
+  assert.equal(interpolate(translate("en", "esc.diff.days"), { n: "+1" }), "+1 day");
   assert.equal(interpolate(translate("en", "decisions.count"), vars), "2 of 13 events");
   assert.equal(interpolate(translate("ko", "decisions.count"), vars), "이벤트 13개 중 2개");
   assert.equal(interpolate("{a} {b} {a} {c}", { a: "$& {b}", b: 0 }), "$& {b} 0 $& {b} {c}");
@@ -44,6 +45,10 @@ test("English and Korean messages share keys and placeholders before fallback", 
 
 test("daily budgets use the recorded UTC day and distinguish missing amounts from zero", () => {
   assert.equal(budgetDay(20814), "2026-12-27 UTC");
+  for (const lang of ["ko", "en"]) {
+    const message = interpolate(translate(lang, "esc.prepared.projected"), { date: budgetDay(0) });
+    assert.equal(message.match(/UTC/g)?.length, 1);
+  }
   assert.equal(budgetDay(0), "1970-01-01 UTC");
   for (const day of [null, undefined, -1, 1.5, Number.MAX_SAFE_INTEGER]) assert.equal(budgetDay(day), "—");
   assert.equal(budgetPercent("0", "100"), 0);

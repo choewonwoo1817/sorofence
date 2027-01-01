@@ -2,14 +2,13 @@
 
 Implements a zero-trusted-setup, homomorphic Pedersen commitment + 12- or 16-bit
 Cramer-Damgard-Schoenmakers (CDS) 1-out-of-2 Sigma OR-Proof over BN254 (alt_bn128),
-mirroring ``contracts/sorofence-zk-budget/src/lib.rs`` bit-for-bit on Stellar
-Protocol 25/26+ native ``env.crypto().bn254()`` host functions.
+using the wire format of ``contracts/sorofence-zk-budget/src/lib.rs``.
+Python checks both branches independently. The contract batches them.
 
 Security & Privacy Properties:
 - **Zero Plaintext Budget On-Chain:** Only the 64-byte Pedersen commitment
-  ``C_limit = limit_units * G + r_limit * H`` is stored on Soroban. A competitor
-  or prompt-injected agent reading ledger state learns zero bits about the
-  hidden daily budget ceiling.
+  ``C_limit = limit_units * G + r_limit * H`` represents the daily limit.
+  Payment amounts and cumulative spend remain public.
 - **Homomorphic Spend Accounting:** On spend ``amount_units``, the contract
   computes ``C_rem = C_limit + (-new_spent_units) * G`` natively via BN254 G1
   arithmetic and checks ``sum(2^i * B_i) == C_rem`` in a single ``g1_msm`` call.
@@ -222,7 +221,7 @@ def fr_from_bytes(data: bytes) -> int:
 
 
 def derive_pedersen_h() -> tuple[int, int]:
-    """Deterministically re-derive ``BN254_H`` to prove zero trapdoor."""
+    """Reproduce the public generator from the documented domain and counter."""
     for ctr in range(64):
         x = int.from_bytes(
             hashlib.sha256(BN254_H_SEED_DOMAIN + struct.pack(">I", ctr)).digest(),
@@ -279,8 +278,8 @@ def _bit_challenge(
     a0: bytes,
     a1: bytes,
 ) -> int:
-    if len(intent_hash) != 32:
-        raise ValueError(f"expected 32-byte intent_hash, got {len(intent_hash)}")
+    if not isinstance(intent_hash, (bytes, bytearray)) or len(intent_hash) != 32:
+        raise ValueError("expected 32-byte intent_hash")
     h = hashlib.sha256()
     h.update(ZK_CHALLENGE_DOMAIN)
     h.update(address_to_xdr_bytes(contract))
@@ -340,7 +339,14 @@ class ZkRangeProof:
 
     @classmethod
     def from_hex_dict(cls, d: dict[str, Any]) -> ZkRangeProof:
-        return cls(bits=tuple(ZkBitProof.from_hex_dict(b) for b in d["bits"]))
+        # Contract XDR carries the vector alone. Local JSON may also declare its width.
+        bits = d.get("bits") if isinstance(d, dict) else None
+        if not isinstance(bits, (list, tuple)) or len(bits) not in (12, ZK_BIT_WIDTH):
+            raise ValueError("Expected a vector of 12 or 16 bit proofs")
+        width = d.get("bit_width", len(bits))
+        if type(width) is not int or width != len(bits):
+            raise ValueError("bit_width does not match the proof vector")
+        return cls(bits=tuple(ZkBitProof.from_hex_dict(b) for b in bits))
 
 
 def _deterministic_scalar(seed: bytes, label: bytes, idx: int) -> int:
@@ -395,7 +401,7 @@ def prove_zk_budget_spend(
             return _deterministic_scalar(deterministic_seed, label, idx)
         return 1 + secrets.randbelow(BN254_R - 1)
 
-    # Sample bit blindings r_0..r_10 and solve r_11 so sum(2^i * r_i) == r_limit (mod r)
+    # Solve the last blinding so sum(2^i * r_i) == r_limit (mod r)
     bit_blindings: list[int] = []
     weighted_sum = 0
     for i in range(bit_width - 1):

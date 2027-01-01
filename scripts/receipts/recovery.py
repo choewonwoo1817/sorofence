@@ -1,4 +1,5 @@
 """Durable, single-dispatch journal for the pinned Testnet shops."""
+import base64
 import hashlib
 import json
 import os
@@ -25,6 +26,7 @@ from stellar_sdk import (
 )
 from stellar_sdk.exceptions import BadSignatureError
 
+from x402_demo.checkout_store import checkout_home
 from x402_demo.live_testnet import _Chain, _fund_with_friendbot
 
 from . import orders, shop
@@ -53,13 +55,7 @@ def write_once(path, raw):
 class Journal:
     def __init__(self, order):
         self.order = order
-        shared = os.getenv("SOROFENCE_CHECKOUT_HOME")
-        if shared is None:
-            home = Path.home() / ".sorofence" / "testnet"
-            home.mkdir(parents=True, mode=0o700, exist_ok=True)
-        else:
-            home = Path(shared)
-            check(home.is_absolute() and home.is_dir(), "Shared checkout directory unavailable")
+        home = checkout_home()
         self.path = home / hashlib.sha256(order.order_id.encode()).hexdigest()
 
     def save(self, name, value):
@@ -80,6 +76,45 @@ class Journal:
             return False
         return True
 
+    def start_issuance(self, grant_id):
+        """Reserve the buyer's approval before creating or funding any new account."""
+        self.validate()
+        check(not any(self.has(name) for name in ("setup", "funding", "vault", "bridge", "dispatched", "paid")),
+              "Checkout already started")
+        self.save("issuance", {"order": self.order.commitment(), "grant": grant_id})
+
+    def remember(self, name, value):
+        try:
+            self.save(name, value)
+        except FileExistsError:
+            check(self.read(name) == value, f"Conflicting {name} records")
+
+    @staticmethod
+    def _authorization(signed):
+        packet = json.loads(base64.b64decode(signed, validate=True))
+        envelope = TransactionEnvelope.from_xdr(packet["payload"]["transaction"], shop.NETWORK)
+        operation, = envelope.transaction.operations
+        entry, = operation.auth
+        return operation, hashlib.sha256(entry.to_xdr_bytes()).hexdigest()
+
+    def bind_authorization(self, signed):
+        operation, digest = self._authorization(signed)
+        self.save("authorization", digest)
+        return operation
+
+    def check_dispatch(self, signed):
+        self.validate()
+        if self.has("issuance") or self.has("authorization"):
+            _, digest = self._authorization(signed)
+            check(self.has("authorization") and digest == self.read("authorization"),
+                  "Changed payment authorization before dispatch")
+
+    def verify_payment(self, record):
+        digest = orders.verify_transfer(record, self.order)
+        if self.has("issuance") or self.has("authorization"):
+            check(self.has("authorization") and digest == self.read("authorization"),
+                  "Payment differs from the dispatched authorization")
+
     def route(self, choice):
         """Commit to one terminal path before either worker can move the deposit."""
         try:
@@ -94,13 +129,32 @@ class Journal:
 
     def save_reply(self, body):
         check(bool(body), "Empty delivery")
-        self.save("digest", hashlib.sha256(body).hexdigest())
-        write_once(self.path / "response", body)
+        if self.has("digest") or self.has("response"):
+            raise FileExistsError("Buyer copy already recorded")
+        # Publish body and digest together. A crash while extracting the private file is recoverable.
+        self.save("received", {"sha256": hashlib.sha256(body).hexdigest(),
+                               "body": base64.b64encode(body).decode("ascii")})
         self.response()
 
+    def has_reply(self):
+        return self.has("received") or self.has("response")
+
     def response(self):
-        raw = (self.path / "response").read_bytes()
-        check(hashlib.sha256(raw).hexdigest() == self.read("digest"), "Buyer copy digest mismatch")
+        path = self.path / "response"
+        if self.has("received"):
+            saved = self.read("received")
+            expected = saved["sha256"]
+            if not path.exists():
+                raw = base64.b64decode(saved["body"], validate=True)
+                check(hashlib.sha256(raw).hexdigest() == expected, "Buyer copy digest mismatch")
+                try:
+                    write_once(path, raw)
+                except FileExistsError:
+                    pass  # Another reader extracted it. Verify the winning file below.
+        else:
+            expected = self.read("digest")
+        raw = path.read_bytes()
+        check(hashlib.sha256(raw).hexdigest() == expected, "Buyer copy digest mismatch")
         return raw
 
 
@@ -205,16 +259,23 @@ def return_funds(account, relay, owner, order, expiry):
 
 def dispatch(journal, signed):
     """Only the worker that durably creates the dispatch marker can send an authorization."""
+    journal.check_dispatch(signed)
     journal.save("dispatched", True)
     response = httpx.get(journal.order.url, headers={"PAYMENT-SIGNATURE": signed},
                          timeout=90, follow_redirects=False)
-    check(response.status_code == 200, f"HTTP {response.status_code}. Reconcile before any other action.")
+    if response.status_code != 200 or not response.content:
+        print(f"Seller HTTP {response.status_code} without a delivery. Checking settlement.")
+        return
     # A malformed or lost receipt header must not erase a delivered response.
     journal.save_reply(response.content)
-    settlement = shop.header(response, "payment-response")
-    tx = settlement["transaction"]
-    check(settlement["success"] is True and settlement["network"] == "stellar:testnet"
-          and re.fullmatch("[a-f0-9]{64}", tx), "Unexpected shop receipt")
+    try:
+        settlement = shop.header(response, "payment-response")
+        tx = settlement["transaction"]
+        check(settlement["success"] is True and settlement["network"] == "stellar:testnet"
+              and re.fullmatch("[a-f0-9]{64}", tx), "Unexpected shop receipt")
+    except (ValueError, KeyError, TypeError):
+        print("Missing or invalid seller receipt. Checking settlement independently.")
+        return
     journal.save("reported", tx)
 
 
@@ -230,17 +291,19 @@ def read_horizon(path):
         time.sleep(2 ** attempt)
 
 
+def matching_payments(operations, payer, order):
+    return [op["transaction_hash"] for op in operations if op["transaction_successful"] is True
+            and any(orders.matches_change(c, payer, order) for c in (op.get("asset_balance_changes") or []))]
+
+
 def record_payment(journal, payer, tx):
     check(re.fullmatch("[a-f0-9]{64}", tx), "Invalid payment hash")
     data = read_horizon("/transactions/" + tx)
     check(data["successful"] is True and data["hash"] == tx, "Horizon mismatch")
     record = {k: data[k] for k in ("ledger", "envelope_xdr", "result_xdr")}
     record.update(transaction=tx, payer=payer)
-    orders.verify_transfer(record, journal.order)
-    try:
-        journal.save("paid", record)
-    except FileExistsError:
-        check(record == journal.read("paid"), "Conflicting receipts")
+    journal.verify_payment(record)
+    journal.remember("paid", record)
     return record
 
 
@@ -264,13 +327,14 @@ def reconcile(journal, *, return_unspent=False):
     if journal.has("paid"):
         record = journal.read("paid")
         check(record["payer"] == payer, "Wrong payer")
-        orders.verify_transfer(record, order)
+        if journal.has("reported"):
+            check(record["transaction"] == journal.read("reported"), "Conflicting seller and Horizon transactions")
+        journal.verify_payment(record)
         return record
     # The isolated payer only has setup, funding and one outgoing transfer.
     history = read_horizon(f"/accounts/{payer}/operations?order=desc&limit=100")["_embedded"]["records"]
     check(len(history) < 100, "Incomplete payer history")
-    matches = [op["transaction_hash"] for op in history if op["transaction_successful"]
-               and any(orders.matches_change(c, payer, order) for c in (op.get("asset_balance_changes") or []))]
+    matches = matching_payments(history, payer, order)
     check(len(matches) <= 1, "Multiple matching payments. Manual review required.")
     if matches and journal.has("reported"):
         check(matches[0] == journal.read("reported"), "Conflicting seller and Horizon transactions")

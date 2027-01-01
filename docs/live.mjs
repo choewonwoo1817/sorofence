@@ -37,7 +37,14 @@ export class TransactionFailed extends Error {}
 export async function settle(rpc, ready, key, wait = sleep) {
   // Only a definitive TRY_AGAIN_LATER permits resubmission of the identical signed bytes.
   for (let i = 0; i < 3; i++) {
-    const sent = await rpc.sendTransaction(ready);
+    let sent;
+    try {
+      sent = await rpc.sendTransaction(ready);
+    } catch (error) {
+      // A lost acknowledgement may follow acceptance. Look up the local hash without rebroadcasting.
+      if (!temporary(error)) throw error;
+      break;
+    }
     if (sent.hash !== key) throw Error("Transaction ID did not match");
     if (["PENDING", "DUPLICATE"].includes(sent.status)) break;
     if (sent.status === "ERROR" || (sent.status === "TRY_AGAIN_LATER" && i === 2)) {
@@ -57,6 +64,8 @@ export async function settle(rpc, ready, key, wait = sleep) {
     }
     errors = 0;
     if (result.status === "NOT_FOUND") continue;
+    if (result.txHash != null && result.txHash !== key) throw Error("Transaction ID did not match");
+    if (!Number.isSafeInteger(result.ledger) || result.ledger <= 0) throw Error("Missing settlement ledger");
     if (result.status === "FAILED") throw new TransactionFailed("Transaction failed");
     if (result.status !== "SUCCESS") throw Error("Unknown transaction outcome");
     return {value:result.returnValue, key, ledger:result.ledger};

@@ -559,24 +559,26 @@ export function EscalationsView({ lang, live }: { lang: Lang; live: LiveStatus |
                   </div>
                 </>
               )}
-              <div className="subhead">{t("esc.col.changes")}</div>
-              <JsonBlock value={selected.proposal.params.policy} maxHeight={180} />
-              {(selected.policy_diff ?? selected.prepared?.policy_diff) &&
-                (selected.blast_radius ?? selected.prepared?.blast_radius) && (
-                  <PolicyDiffCard
-                    diff={(selected.policy_diff ?? selected.prepared?.policy_diff) as PolicyDiff}
-                    blast={(selected.blast_radius ?? selected.prepared?.blast_radius) as BlastRadius}
-                    t={t}
-                  />
-                )}
               {selected.analysis_error ? <Callout tone="err">{t("esc.invalidSnapshot")}</Callout> : (
-              <Callout tone="ok">
-                {t("esc.prepared.projected", {
-                  date: budgetDay(selected.proposal.projected_decision.day),
-                  spent: formatXlm(selected.proposal.projected_decision.spent_today),
-                  remaining: formatXlm(selected.proposal.projected_decision.daily_remaining),
-                })}
-              </Callout>
+                <>
+                  <div className="subhead">{t("esc.col.changes")}</div>
+                  <JsonBlock value={selected.proposal.params.policy} maxHeight={180} />
+                  {(selected.policy_diff ?? selected.prepared?.policy_diff) &&
+                    (selected.blast_radius ?? selected.prepared?.blast_radius) && (
+                      <PolicyDiffCard
+                        diff={(selected.policy_diff ?? selected.prepared?.policy_diff) as PolicyDiff}
+                        blast={(selected.blast_radius ?? selected.prepared?.blast_radius) as BlastRadius}
+                        t={t}
+                      />
+                    )}
+                  <Callout tone="ok">
+                    {t("esc.prepared.projected", {
+                      date: budgetDay(selected.proposal.projected_decision.day),
+                      spent: formatXlm(selected.proposal.projected_decision.spent_today),
+                      remaining: formatXlm(selected.proposal.projected_decision.daily_remaining),
+                    })}
+                  </Callout>
+                </>
               )}
             </div>
           )}

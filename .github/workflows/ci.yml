@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  PIP_NO_CACHE_DIR: "1"
+  PYTEST_ADDOPTS: "-p no:cacheprovider"
+  npm_config_prefer_online: "true"
+
 jobs:
   dependency-locks:
     name: Check dependency locks before installation
@@ -139,11 +144,6 @@ jobs:
           toolchain: "1.101.0"
           targets: wasm32v1-none
 
-      - name: Cache cargo registry and target
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: ". -> target"
-
       - name: Contract unit tests across the four Soroban contracts
         run: cargo test --locked --workspace
 
@@ -225,8 +225,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: console/ui/package-lock.json
+          package-manager-cache: false
 
       - name: Install Python dependencies
         run: pip install -r console/requirements.txt
@@ -311,8 +310,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: console/ui/package-lock.json
+          package-manager-cache: false
 
       - name: Install UI dependencies
         working-directory: console/ui
@@ -354,7 +352,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: npm
+          package-manager-cache: false
 
       - run: npm ci --ignore-scripts
       - run: node --test tests/js/*.test.mjs packages/sorofence-sdk/test/*.test.mjs
@@ -409,7 +407,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the demo image
-        run: docker build -t sorofence:ci .
+        run: docker build --no-cache -t sorofence:ci .
       - name: Check the isolated console and example routes
         run: python3 scripts/verify-container.py sorofence:ci
 
@@ -427,6 +425,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+          package-manager-cache: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"

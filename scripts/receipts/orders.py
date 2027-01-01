@@ -72,6 +72,8 @@ def matches_change(change, payer, order):
 
 def verify_transfer(doc, order):
     """Check payment independently of whether the merchant's HTTP reply reached the buyer."""
+    from .trial import authorization
+
     quote = order.quote
     env = TransactionBuilder.from_xdr(doc["envelope_xdr"], shop.NETWORK)
     require(isinstance(env, FeeBumpTransactionEnvelope) and env.hash_hex() == doc["transaction"], "wrong envelope")
@@ -85,10 +87,25 @@ def verify_transfer(doc, order):
     require(result.inner_result_pair.transaction_hash.hash == inner.hash(), "inner transaction differs")
     op, = inner.transaction.operations
     call = op.host_function.invoke_contract
-    require(Address.from_xdr_sc_address(call.contract_address).address == quote["asset"]
+    require(op.source is None and call is not None
+            and Address.from_xdr_sc_address(call.contract_address).address == quote["asset"]
             and call.function_name.sc_symbol == b"transfer"
             and call.args == [scval.to_address(doc["payer"]), scval.to_address(quote["payTo"]),
                               scval.to_int128(int(quote["amount"]))], "wrong transfer")
+    # The facilitator signs the transaction. The payer separately authorizes the exact token call.
+    entry, = op.auth
+    if doc["payer"].startswith("G"):
+        digest, signers = authorization({"envelopeXdr": inner.to_xdr(), "ledger": doc["ledger"]}, doc["payer"])
+        signer, = signers
+        key = Keypair.from_public_key(doc["payer"])
+        require(set(signer) == {"public_key", "signature"} and signer["public_key"] == key.raw_public_key().hex(),
+                "wrong payer signer")
+        try:
+            key.verify(digest, bytes.fromhex(signer["signature"]))
+        except BadSignatureError as exc:
+            raise ValueError("invalid payer authorization") from exc
+    # The smart-account path also checks its session policy and signer in direct.verify.
+    return hashlib.sha256(entry.to_xdr_bytes()).hexdigest()
 
 
 def main():

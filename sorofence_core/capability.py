@@ -1,9 +1,10 @@
 """Single-use capability + nonce nullifier + intent commitment state machine.
 
 This module is the executable reference semantics of the runtime enforcement
-layer. It mirrors, check for check, the Soroban contract entrypoint
-``OrbitGuardPolicy::spend_with_capability`` in
-``contracts/orbitguard-policy/src/policy.rs``:
+layer. It mirrors the base capability rules in
+``contracts/orbitguard-policy/src/policy.rs``. The deployed entrypoint in
+``settlement.rs`` also consults configured Merkle roots and the external
+registry. The in-memory adapter does not load those optional services.
 
 * ``Capability`` — owner-registered, single-use, intent-bound authorization for
   one agent to pay one merchant up to ``max_amount`` before ``expiry_ledger``.
@@ -36,6 +37,7 @@ from typing import Any, Protocol, runtime_checkable
 from sorofence_core.resources import DATA_ROOT
 
 from .intent import is_intent_hash
+from .merkle import address_to_xdr_bytes
 from .policy import DAY_SECONDS, I128_MAX, I128_MIN, Decision, Policy, _integer, remaining_of, valid_spend_amount
 
 ROOT = DATA_ROOT
@@ -250,19 +252,18 @@ class AuditChainHead:
 
 def _address_xdr_hash(address: str) -> bytes:
     """Hash a Stellar Address identically to Soroban ``env.crypto().sha256(&addr.to_xdr(env))``."""
-    from .merkle import address_to_xdr_bytes
-
     return hashlib.sha256(address_to_xdr_bytes(address)).digest()
+
+
+def _cap_key(cap_id: str) -> str:
+    """Hex encodes a BytesN<32>. Keep offline labels case-sensitive."""
+    return cap_id.lower() if is_intent_hash(cap_id) else cap_id
 
 
 def _cap_id_bytes32(cap_id: str) -> bytes:
     """Convert a 64-hex cap_id to 32 raw bytes (or SHA-256 of offline label)."""
-    cleaned = cap_id.lower()
-    if len(cleaned) == 64:
-        try:
-            return bytes.fromhex(cleaned)
-        except ValueError:
-            pass
+    if is_intent_hash(cap_id):
+        return bytes.fromhex(cap_id)
     return hashlib.sha256(cap_id.encode("utf-8")).digest()
 
 
@@ -283,6 +284,8 @@ def compute_audit_head(
     if (any(type(n) is not int for n in (seq, ledger, timestamp, event_kind, amount))
             or type(reason) not in (int, str)):
         raise ValueError("invalid audit field type")
+    if not is_intent_hash(prev_head):
+        raise ValueError("expected 32-byte previous head")
     reason_code = reason if isinstance(reason, int) else REASON_CODES[reason]
     preimage = bytearray()
     preimage.extend(b"SF_AUDIT_V1")
@@ -351,7 +354,7 @@ def verify_audit_chain(
                 timestamp=int(entry["timestamp"]),
                 event_kind=int(entry["event_kind"]),
                 reason=entry["reason"],
-                amount=int(entry["amount"]),
+                amount=_integer(entry["amount"], "amount"),
                 cap_id=str(entry.get("cap_id", ZERO_HASH_HEX)),
                 agent=str(entry["agent"]),
                 merchant=str(entry["merchant"]),
@@ -598,8 +601,9 @@ class InMemoryCapabilityLedger:
         self._token = token
         self.contract_id = contract_id
         self._paused = paused
-        self._ledger = int(ledger)
-        self._now = int(now)
+        self._ledger = 0
+        self._now = 0
+        self.set_clock(ledger=ledger, now=now)
         self._vault_balance = int(vault_balance)
         self._policies: dict[str, Policy] = {}
         self._buckets: dict[str, _Bucket] = {}
@@ -631,10 +635,14 @@ class InMemoryCapabilityLedger:
         self._paused = bool(paused)
 
     def set_clock(self, *, ledger: int | None = None, now: int | None = None) -> None:
+        if ledger is not None and (type(ledger) is not int or not 0 <= ledger < 2**32):
+            raise ValueError("ledger must fit u32")
+        if now is not None and (type(now) is not int or not 0 <= now < 2**64):
+            raise ValueError("now must fit u64")
         if ledger is not None:
-            self._ledger = int(ledger)
+            self._ledger = ledger
         if now is not None:
-            self._now = int(now)
+            self._now = now
 
     def current_ledger(self) -> int:
         return self._ledger
@@ -665,15 +673,18 @@ class InMemoryCapabilityLedger:
         return (bucket.day, bucket.spent) if bucket is not None else (0, 0)
 
     def get_capability(self, cap_id: str) -> Capability | None:
-        return self._capabilities.get(cap_id)
+        return self._capabilities.get(_cap_key(cap_id))
 
     def is_nullifier_consumed(self, cap_id: str) -> bool:
-        return cap_id in self._nullifiers
+        return _cap_key(cap_id) in self._nullifiers
 
     def get_nullifier(self, cap_id: str) -> ConsumedNullifier | None:
-        return self._nullifiers.get(cap_id)
+        return self._nullifiers.get(_cap_key(cap_id))
 
     def consume_nullifier(self, cap_id: str) -> ConsumedNullifier:
+        cap_id = _cap_key(cap_id)
+        if cap_id in self._nullifiers:
+            raise CapabilityError("CapabilityReplayed", cap_id)
         consumed = ConsumedNullifier(
             cap_id=cap_id,
             consumed_ledger=self._ledger,
@@ -688,6 +699,7 @@ class InMemoryCapabilityLedger:
         error = capability.validate(ledger=self._ledger, vault_token=self._token)
         if error is not None:
             raise CapabilityError(error, f"invalid capability {capability.cap_id!r}")
+        capability = replace(capability, cap_id=_cap_key(capability.cap_id))
         if capability.cap_id in self._capabilities or capability.cap_id in self._nullifiers:
             raise CapabilityError("CapabilityAlreadyExists", capability.cap_id)
         self._capabilities[capability.cap_id] = capability
@@ -700,10 +712,10 @@ class InMemoryCapabilityLedger:
         return cap
 
     def is_canary_capability(self, cap_id: str) -> bool:
-        return cap_id in self._canaries
+        return _cap_key(cap_id) in self._canaries
 
     def get_canary_meta(self, cap_id: str) -> CanaryMeta | None:
-        return self._canaries.get(cap_id)
+        return self._canaries.get(_cap_key(cap_id))
 
     def get_audit_chain(self) -> AuditChainHead:
         return self._audit_chain
@@ -724,7 +736,6 @@ class InMemoryCapabilityLedger:
     def guardian_pause(self, *, caller: str) -> None:
         if self._guardian is None or caller != self._guardian:
             raise CapabilityError("GuardianNotAuthorized", caller)
-        self._paused = True
         self._advance_audit_chain(
             event_kind=AUDIT_KIND_GUARDIAN_ACTION,
             reason="VaultPaused",
@@ -733,6 +744,7 @@ class InMemoryCapabilityLedger:
             agent=caller,
             merchant=self.contract_id,
         )
+        self._paused = True
 
     def guardian_quarantine(self, *, caller: str, agent: str) -> CircuitBreakerState:
         if self._guardian is None or caller != self._guardian:
@@ -741,7 +753,6 @@ class InMemoryCapabilityLedger:
             raise CapabilityError("AgentNotFound", agent)
         prev = self._circuit_breakers.get(agent, CircuitBreakerState())
         state = replace(prev, quarantined=True, quarantined_at=self._now, last_deny_reason="AgentQuarantined")
-        self._circuit_breakers[agent] = state
         self._advance_audit_chain(
             event_kind=AUDIT_KIND_GUARDIAN_ACTION,
             reason="AgentQuarantined",
@@ -750,6 +761,7 @@ class InMemoryCapabilityLedger:
             agent=agent,
             merchant=caller,
         )
+        self._circuit_breakers[agent] = state
         return state
 
     def _advance_audit_chain(
@@ -800,6 +812,7 @@ class InMemoryCapabilityLedger:
         return self._audit_chain
 
     def revoke_capability(self, cap_id: str) -> Capability:
+        cap_id = _cap_key(cap_id)
         existing = self._capabilities.get(cap_id)
         if existing is None:
             raise CapabilityError("CapabilityNotFound", cap_id)
@@ -810,7 +823,9 @@ class InMemoryCapabilityLedger:
     def configure_circuit_breaker(self, agent: str, max_consecutive_denials: int, *, owner: str = "owner") -> CircuitBreakerState:
         if agent not in self._policies:
             raise CapabilityError("AgentNotFound", agent)
-        threshold = max(0, int(max_consecutive_denials))
+        if type(max_consecutive_denials) is not int or not 0 <= max_consecutive_denials < 2**32:
+            raise ValueError("max_consecutive_denials must fit u32")
+        threshold = max_consecutive_denials
         prev = self._circuit_breakers.get(agent, CircuitBreakerState())
         if threshold == 0:
             state = CircuitBreakerState(
@@ -823,9 +838,9 @@ class InMemoryCapabilityLedger:
             )
         else:
             state = replace(prev, max_consecutive_denials=threshold)
-        self._circuit_breakers[agent] = state
         if threshold == 0 and prev.quarantined:
             self.clear_quarantine(agent, owner=owner)
+        self._circuit_breakers[agent] = state
         return state
 
     def clear_quarantine(self, agent: str, *, owner: str = "owner") -> CircuitBreakerState:
@@ -833,7 +848,6 @@ class InMemoryCapabilityLedger:
             raise CapabilityError("AgentNotFound", agent)
         prev = self._circuit_breakers.get(agent, CircuitBreakerState())
         state = replace(prev, consecutive_denials=0, quarantined=False, quarantined_at=0)
-        self._circuit_breakers[agent] = state
         self._advance_audit_chain(
             event_kind=AUDIT_KIND_QUARANTINE_CLEARED,
             reason="None",
@@ -842,6 +856,7 @@ class InMemoryCapabilityLedger:
             agent=agent,
             merchant=owner,
         )
+        self._circuit_breakers[agent] = state
         self.quarantine_trail.append(
             {"kind": "AgentQuarantineCleared", "agent": agent, "ledger": self._ledger, "timestamp": self._now}
         )
@@ -851,7 +866,7 @@ class InMemoryCapabilityLedger:
         return self._circuit_breakers.get(agent, CircuitBreakerState())
 
     def get_delegation_meta(self, cap_id: str) -> DelegationMeta | None:
-        return self._delegations.get(cap_id)
+        return self._delegations.get(_cap_key(cap_id))
 
     def is_agent_quarantined(self, agent: str) -> bool:
         return self.get_circuit_breaker(agent).quarantined
@@ -866,7 +881,7 @@ class InMemoryCapabilityLedger:
                     not self.is_agent_quarantined(agent))
 
     def _lineage_denied(self, cap_id: str, forbidden_agent: str | None = None) -> bool:
-        current = cap_id
+        current = _cap_key(cap_id)
         for _ in range(MAX_DELEGATION_DEPTH):
             meta = self._delegations.get(current)
             if meta is None or meta.parent_cap_id is None:
@@ -880,9 +895,10 @@ class InMemoryCapabilityLedger:
         return False
 
     def enable_delegation(self, cap_id: str, max_depth: int) -> DelegationMeta:
-        depth_limit = int(max_depth)
-        if depth_limit < 0 or depth_limit > MAX_DELEGATION_DEPTH:
-            raise CapabilityError("DelegationDepthExceeded", f"max_depth {depth_limit} > {MAX_DELEGATION_DEPTH}")
+        cap_id = _cap_key(cap_id)
+        depth_limit = max_depth
+        if type(depth_limit) is not int or not 0 <= depth_limit <= MAX_DELEGATION_DEPTH:
+            raise CapabilityError("DelegationDepthExceeded", f"max_depth must be 0..{MAX_DELEGATION_DEPTH}")
         if cap_id not in self._capabilities:
             raise CapabilityError("CapabilityNotFound", cap_id)
         if cap_id in self._canaries:
@@ -907,6 +923,8 @@ class InMemoryCapabilityLedger:
         child_expiry_ledger: int,
         child_intent_hash: str,
     ) -> Capability:
+        parent_cap_id = _cap_key(parent_cap_id)
+        child_cap_id = _cap_key(child_cap_id)
         parent = self._capabilities.get(parent_cap_id)
         if parent is None:
             raise CapabilityError("CapabilityNotFound", parent_cap_id)
@@ -951,6 +969,14 @@ class InMemoryCapabilityLedger:
 
         updated_parent = replace(parent, max_amount=parent.max_amount - child_max_amount)
         updated_meta = replace(parent_meta, delegated_amount=parent_meta.delegated_amount + child_max_amount)
+        self._advance_audit_chain(
+            event_kind=AUDIT_KIND_CAPABILITY_DELEGATED,
+            reason="None",
+            amount=child_max_amount,
+            cap_id=child_cap_id,
+            agent=sub_agent,
+            merchant=parent.merchant,
+        )
         self._capabilities[parent_cap_id] = updated_parent
         self._delegations[parent_cap_id] = updated_meta
 
@@ -962,14 +988,6 @@ class InMemoryCapabilityLedger:
         )
         self._capabilities[child_cap_id] = child
         self._delegations[child_cap_id] = child_meta
-        self._advance_audit_chain(
-            event_kind=AUDIT_KIND_CAPABILITY_DELEGATED,
-            reason="None",
-            amount=child_max_amount,
-            cap_id=child_cap_id,
-            agent=sub_agent,
-            merchant=parent.merchant,
-        )
         self.delegation_trail.append(
             {
                 "kind": "CapabilityDelegated",
@@ -1062,6 +1080,7 @@ class InMemoryCapabilityLedger:
         can model a capability that was registered under different rules (e.g.
         a token mismatch that registration would normally reject).
         """
+        capability = replace(capability, cap_id=_cap_key(capability.cap_id))
         self._capabilities[capability.cap_id] = capability
         if consumed:
             self._nullifiers[capability.cap_id] = ConsumedNullifier(
@@ -1082,11 +1101,16 @@ class InMemoryCapabilityLedger:
     def spend_with_capability(
         self, *, agent: str, merchant: str, amount: int, cap_id: str, intent_hash: str
     ) -> Decision:
+        cap_id = _cap_key(cap_id)
         decision = self.preview_spend_with_capability(
             agent=agent, merchant=merchant, amount=amount, cap_id=cap_id, intent_hash=intent_hash
         )
         if decision.error is not None:
             return decision
+        # Encode before changing balances, nullifiers or quarantine state.
+        address_to_xdr_bytes(agent)
+        address_to_xdr_bytes(merchant)
+        cap_id.encode("utf-8")
         entry = {
             "cap_id": cap_id,
             "agent": agent,
@@ -1135,13 +1159,16 @@ class InMemoryCapabilityLedger:
     # -- views --------------------------------------------------------------
 
     def capability_status(self, cap_id: str) -> str:
+        cap_id = _cap_key(cap_id)
         cap = self._capabilities.get(cap_id)
         if cap is None:
             return "missing"
         if not cap.active:
             return "revoked"
         if cap_id in self._canaries:
-            return "canary_triggered" if self._canaries[cap_id].triggered else "canary_armed"
+            if self._canaries[cap_id].triggered:
+                return "canary_triggered"
+            return "expired" if self._ledger > cap.expiry_ledger else "canary_armed"
         if self.has_revoked_ancestor(cap_id):
             return "parent_revoked"
         if self.is_nullifier_consumed(cap_id):
@@ -1254,7 +1281,7 @@ def _check_vector(vector: dict[str, Any]) -> None:
 
 def _load_capability_cases(target: Path) -> list[dict[str, Any]]:
     doc = json.loads(target.read_text(encoding="utf-8"))
-    if not isinstance(doc, dict) or not isinstance(doc.get("vectors"), list):
+    if not isinstance(doc, dict) or not isinstance(doc.get("vectors"), list) or not doc["vectors"]:
         raise ValueError("invalid capability case list")
     if type(doc.get("version")) is not int or doc["version"] != 1:
         raise ValueError("invalid capability fixture version")
@@ -1319,6 +1346,7 @@ def run_capability_parity_vectors(path: Path | str | None = None) -> dict[str, A
             # the parity vectors isolate the spend decision.
             adapter.inject_capability(cap, consumed=vector["nullifier_consumed"])
 
+        consumed_before = adapter.is_nullifier_consumed(request["cap_id"])
         decision = adapter.spend_with_capability(
             agent=request["agent"],
             merchant=request["merchant"],
@@ -1354,9 +1382,9 @@ def run_capability_parity_vectors(path: Path | str | None = None) -> dict[str, A
                 or adapter.paid_out != ({request["merchant"]: paid} if paid else {})):
             ok = False
             actual["balance_mismatch"] = True
-        if "error" in expect and adapter.is_nullifier_consumed(request["cap_id"]):
+        if "error" in expect and adapter.is_nullifier_consumed(request["cap_id"]) != consumed_before:
             ok = False
-            actual["nullifier_after"] = True
+            actual["nullifier_changed"] = True
         if ok:
             passed += 1
         else:

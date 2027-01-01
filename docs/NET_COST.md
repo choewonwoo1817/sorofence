@@ -6,6 +6,21 @@
 
 **If the buyer can sign once before dispatch**, [compare three workers on Testnet](HANDOFF.md). An actual shared SQLite claim and three copies of a single signed transaction both cost 0.0062021 test XLM in payment fees. That trial measures recovery of one approved payment. The model below includes a wrong-item request and uses a proxy for the database payment.
 
+## Who bears a second payout?
+
+A [Stellar SDK payment workflow issue](https://github.com/stellar/js-stellar-sdk/issues/1624) identifies concurrent submissions and uncertain transaction status as integration problems for wallets, exchanges and treasury software. A useful first buyer is a team that already approves a purchase, needs separate signatures after dispatch and cannot require all runners to share a writable order database.
+
+| Public record | What changed hands | Who carries the cost |
+|---|---|---|
+| [Two Stellar API payments](BUYER_CHECK.md#what-two-stellar-debits-tell-us) | The buyer sent 0.02 USDC twice. The publisher reports that the first request delivered no data and the payment was left unrefunded by agreement. | The [signed fee-bump transactions](stellar-fees.json) charge another account 23,579 stroops each. The sponsor paid 0.0047158 XLM in total. |
+| [Chainflip Proposal 008](https://chainflip.io/blog/proposal-008-passed-making-tron-usdt-lps-whole) | The operator reports that six withdrawals were paid twice on Tron, removing 736,442.17 USDT. | The approved compensation plan shows a vault surplus moving from about $1,334,083 to $585,147.84 after covering a $748,935.16 shortfall. |
+
+The second row is an operator disclosure. The reported withdrawal loss and the compensation provision measure different things. Do not add them or treat the difference as a fee. The incident involved another network and a different payout path. It establishes the operator's exposure and gives no basis for assigning that loss to a SoroFence deployment. No customer savings are attributed to either case.
+
+The [Stellar receipt check](../scripts/retry-evidence.py) verifies the same sponsor’s signature on both mainnet transactions, each inner signature, successful results and their net fees. Run `python scripts/retry-evidence.py --live` to check the public records. No exchange rate is needed. A policy that holds the second request still leaves the buyer without data if the first reply never arrived.
+
+**What can the buyer control?** Keep the original order key across workers. A separately approved withdrawal or refund with a new order key is outside this protection. [Compare payment IDs, a shared claim, signed copies and one grant](HANDOFF.md#compare-the-four-routes) before changing the payment path.
+
 ## A real bill can be paid twice and still be recovered
 
 The [US Department of Homeland Security, FY2012 Q3](https://www.dhs.gov/sites/default/files/publications/FY12%20Q3%20High%20Dollar%20Overpayments%20Report_0.pdf#page=2) lists five entity overpayments and three individual payments. We included all five entity rows in the current quarter table. These are selected high-dollar errors. There is no denominator of successful orders.

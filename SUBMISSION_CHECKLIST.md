@@ -4,6 +4,8 @@
 
 After installing the console requirements and Node.js 22.12+, run `./verify.sh` from the repository root for the offline purchase checks. The [27 buyer desk records](docs/FIELD_TRIAL.md#buyer-desk), [13 direct session records](docs/FIELD_TRIAL.md#direct-session) and [15 browser records](docs/BATCH_TRIAL.md#spending-session) are separate from the four relay purchases and the 137 historical vault transactions.
 
+Run `python scripts/verify-handoff.py` to check 13 shutdown-trial transactions and the [four records for two separately signed calls](docs/HANDOFF.md#recover-from-the-grant). Add `--live` to compare them with Horizon. The [browser lookup](https://choewonwoo1817.github.io/sorofence/#race) finds the calls from the grant.
+
 [Check a buyer’s order log](docs/BUYER_CHECK.md) with `python3 -I -S scripts/order_audit.py --example` (Python 3.10+, no packages). Expect three orders to review out of four synthetic orders. After installing console requirements, run `python3 scripts/verify-buyer.py` to compare shared and independent reservations. Add `--live` to recount two Mainnet recipients and read four Testnet offers without paying.
 
 Use the checks below to inspect the submitted vault without signing. Section 4 covers optional new deployments.
@@ -18,7 +20,7 @@ Use the checks below to inspect the submitted vault without signing. Section 4 c
 
 ## 2. Independent Verification Commands
 
-The live RPC check covers 11 deployment files. The owner-XDR and red-team rehearsals contribute vault configurations only. Smart account, ZK and registry proofs contribute transaction checks only. A successful transaction can record a denied purchase. Check the decision events separately.
+The live check covers 137 transactions across 11 deployment files and reads eight vault owners. The inventory includes four owner-XDR transactions and 11 red-team transactions, including one expected failure. A successful transaction can still record a denied purchase. Use `--horizon` or `--archive` to check the 37 purchase decisions separately.
 
 Rebuild the [registry trial contracts](AGENTS.md#rebuild-the-registry-trial-contracts) or [check the repository build](AGENTS.md#verify-the-contract-build).
 

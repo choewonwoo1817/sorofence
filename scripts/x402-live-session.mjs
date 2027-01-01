@@ -22,7 +22,6 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import * as StellarSdk from "@stellar/stellar-sdk";
@@ -209,40 +208,11 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
     return record;
   };
 
-  // Estimate + top up owner testnet XLM if needed (storage rent is dynamic).
-  const salt = crypto.randomBytes(32);
-  const constructorArgs = [og.scv.address(pub("owner")), og.scv.address(og.NATIVE_SAC_TESTNET)];
-  async function simulateFeeStroops(operation) {
-    const account = await rpc.getAccount(pub("owner"));
-    const tx = new StellarSdk.TransactionBuilder(account, { fee: StellarSdk.BASE_FEE, networkPassphrase: og.TESTNET.networkPassphrase })
-      .addOperation(operation)
-      .setTimeout(60)
-      .build();
-    const sim = await rpc.simulateTransaction(tx);
-    if (StellarSdk.rpc.Api.isSimulationError(sim)) throw new Error(`fee estimate simulation failed: ${sim.error}`);
-    return BigInt(sim.minResourceFee);
-  }
-  const uploadFee = await simulateFeeStroops(StellarSdk.Operation.uploadContractWasm({ wasm }));
-  const createFee = await simulateFeeStroops(
-    StellarSdk.Operation.createCustomContract({
-      address: StellarSdk.Address.fromString(pub("owner")),
-      wasmHash: Uint8Array.from(Buffer.from(wasmHashHex, "hex")),
-      salt,
-      constructorArgs,
-    }),
-  );
-  log(`estimated testnet resource fees: upload ${og.formatUnits(uploadFee)} XLM, create ${og.formatUnits(createFee)} XLM`);
   const depositUnits = 20n * XLM;
-  const required = uploadFee + createFee + depositUnits + 300n * XLM;
-  const balanceBefore = await og.xlmBalanceOf(pub("owner"));
-  if (balanceBefore < required) {
-    log(`owner holds ${og.formatUnits(balanceBefore)} testnet XLM, needs ~${og.formatUnits(required)} — topping up from Friendbot faucet accounts…`);
-    const collected = await og.collectTestnetXlm({ rpc, recipient: pub("owner"), targetBalanceStroops: required, log });
-    log(`owner topped up to ${og.formatUnits(collected.balance)} testnet XLM (${collected.faucetAccounts.length} faucet account(s), keys discarded)`);
-  }
-
-  // Deploy.
-  const deploy = await og.deployContract({ rpc, ownerKeypair: keys.owner, wasm, constructorArgs, salt });
+  const constructorArgs = [og.scv.address(pub("owner")), og.scv.address(og.NATIVE_SAC_TESTNET)];
+  const deploy = await og.deployContract({
+    rpc, ownerKeypair: keys.owner, wasm, constructorArgs, log, reserve: depositUnits + 300n * XLM,
+  });
   const contractId = deploy.contractId;
   addTx({ hash: deploy.uploadHash, ledger: deploy.uploadLedger }, { kind: "deploy", label: `upload WASM (sha256 ${wasmHashHex.slice(0, 16)}…)` });
   addTx(
@@ -275,10 +245,8 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
   }
   async function write(client, method, fnArgs, label, kind) {
     const assembled = await og.retryRpc(() => client[method](fnArgs), { label });
-    const sent = await og.retryRpc(() => assembled.signAndSend(), { label });
-    const result = unwrap(sent.result, `${method} ${label}`);
-    const hash = sent.sendTransactionResponse?.hash ?? sent.getTransactionResponse?.txHash;
-    const ledger = sent.getTransactionResponse?.ledger;
+    const { hash, ledger, result: raw } = await og.submitCall(rpc, assembled, label);
+    const result = unwrap(raw, `${method} ${label}`);
     addTx({ hash, ledger }, { kind, label });
     return { hash, ledger, result };
   }
@@ -362,7 +330,7 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
       serverProc = spawn(python, ["-m", "uvicorn", "console.app:create_session_app", "--factory",
         "--host", "127.0.0.1", "--port", url.port || "80"], {
         cwd: ROOT,
-        env: { ...process.env, ORBITGUARD_SESSION_CONFIG: configPath, ORBITGUARD_DB_PATH: ":memory:" },
+        env: { ...process.env, SOROFENCE_SESSION_CONFIG: configPath, SOROFENCE_X402_SETTLEMENT_MODE: "vault" },
         windowsHide: true,
         stdio: "ignore",
       });
@@ -382,10 +350,8 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
       const assembled = await og.retryRpc(() => clients[agent.role].spend({ agent: pub(agent.role), merchant: pub(merchant.role), amount }), {
         label: `spend ${scenario.id}`,
       });
-      const sent = await og.retryRpc(() => assembled.signAndSend(), { label: `spend ${scenario.id}` });
-      const receipt = og.spendReceiptFromNative(unwrap(sent.result, `spend ${scenario.id}`));
-      const hash = sent.sendTransactionResponse?.hash ?? sent.getTransactionResponse?.txHash;
-      const ledger = sent.getTransactionResponse?.ledger;
+      const { hash, ledger, result } = await og.submitCall(rpc, assembled, `spend ${scenario.id}`);
+      const receipt = og.spendReceiptFromNative(unwrap(result, `spend ${scenario.id}`));
       const ok = receipt.approved === scenario.approved && receipt.reason === scenario.reason;
       if (!ok) {
         throw new Error(`spend expectation failed for ${scenario.id}: expected ${scenario.approved}/${scenario.reason}, got ${JSON.stringify(receipt)}`);
@@ -450,6 +416,13 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
       const paymentRequired = decodeHeaderBase64(challenge.headers.get("payment-required")) ?? challenge.body;
       const requirement = paymentRequired.accepts[0];
       const extra = requirement.extra;
+      if (paymentRequired.x402Version !== 2 || requirement.network !== "stellar:testnet" ||
+          requirement.scheme !== "exact" || requirement.asset !== og.NATIVE_SAC_TESTNET ||
+          requirement.payTo !== pub(merchant.role) || requirement.amount !== String(amount) ||
+          extra?.contract_id !== contractId || extra.merchant_id !== scenario.merchant ||
+          extra.settlement !== "orbitguard-policy-vault" || !extra.nonce) {
+        throw new Error(`${scenario.id}: quote differs from the session order`);
+      }
 
       // preview_spend against the deployed contract (before the payment).
       const sim = await og.simulateCall({
@@ -547,7 +520,7 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
     const config = await read("get_config", {});
     const stats = await read("get_stats", {});
     const vaultBalance = await read("vault_balance", {});
-    const now = Math.floor(Date.now() / 1000);
+    const now = await og.ledgerTime(rpc);
     const today = Math.floor(now / 86400);
     const merchantIdByAddress = Object.fromEntries(Object.entries(MERCHANTS).map(([id, m]) => [pub(m.role), id]));
     const agentSnapshots = [];
@@ -602,10 +575,10 @@ Saves a new report under output/testnet-<run>/. For a read-only check use python
 
     const spendTxs = transactions.filter((t) => t.kind === "spend");
     const checks = [
-      { name: "all transactions SUCCESS", ok: transactions.every((t) => t.status === "SUCCESS"), detail: `${transactions.length} transactions` },
-      { name: "spend receipts matched expectations", ok: spendTxs.every((t) => t.expectation_ok === true), detail: `${spendTxs.length} spend attempts (${spendTxs.filter((t) => t.approved).length} approved, ${spendTxs.filter((t) => !t.approved).length} denied)` },
-      { name: "x402 scenarios returned the expected HTTP status", ok: scenarioRecords.every((s) => s.http_status === (s.code === "settled" ? 200 : 403)), detail: `${scenarioRecords.length} scenarios` },
-      { name: "x402 receipts verified on-chain by the merchant", ok: scenarioRecords.filter((s) => s.http_status === 200).every((s) => s.receipt?.approved === true && s.checks.every((c) => c.ok)), detail: `${scenarioRecords.filter((s) => s.http_status === 200).length} settled payments` },
+      { name: "all transactions SUCCESS", ok: transactions.length === 19 && new Set(transactions.map(t => t.hash)).size === 19 && transactions.every((t) => t.status === "SUCCESS"), detail: `${transactions.length} transactions` },
+      { name: "spend receipts matched expectations", ok: spendTxs.length === SCENARIOS.length && spendTxs.every((t) => t.expectation_ok === true), detail: `${spendTxs.length} spend attempts (${spendTxs.filter((t) => t.approved).length} approved, ${spendTxs.filter((t) => !t.approved).length} denied)` },
+      { name: "x402 scenarios returned the expected HTTP status", ok: scenarioRecords.length === SCENARIOS.length && scenarioRecords.every((s) => s.http_status === (s.code === "settled" ? 200 : 403)), detail: `${scenarioRecords.length} scenarios` },
+      { name: "x402 receipts verified on-chain by the merchant", ok: scenarioRecords.filter((s) => s.http_status === 200).every((s) => s.receipt?.approved === true && s.checks.length > 0 && s.checks.every((c) => c.ok)), detail: `${scenarioRecords.filter((s) => s.http_status === 200).length} settled payments` },
       { name: "on-chain policy denials surfaced as 403", ok: scenarioRecords.filter((s) => s.http_status === 403).every((s) => s.checks.some((c) => c.id === "outcome" && !c.ok)), detail: `${scenarioRecords.filter((s) => s.http_status === 403).length} denials` },
       { name: "replay attempts blocked", ok: scenarioRecords.flatMap((s) => s.replay).every((r) => r.ok), detail: `${scenarioRecords.flatMap((s) => s.replay).length} replay attempts` },
       { name: "vault balance matches deposit minus approved spends", ok: snapshot.vault_balance === String(depositUnits - spendTxs.filter((t) => t.approved).reduce((sum, t) => sum + BigInt(t.amount), 0n)), detail: `vault_balance=${snapshot.vault_balance}` },

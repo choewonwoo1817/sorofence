@@ -1,4 +1,4 @@
-"""Cross-file call graph for GuardLint (v3).
+"""Cross-file call graph for GuardLint.
 
 GuardLint's rules run per file, but Soroban contracts are routinely split across
 modules (``src/lib.rs`` + ``src/guard.rs`` / ``src/guard/mod.rs``). An entrypoint
@@ -178,7 +178,7 @@ class CrateIndex:
     def __init__(self, files: list[ParsedFile]):
         self.files = files
         self._infos: dict[int, _FileInfo] = {}
-        self._modules: dict[tuple[str, str], list[_FileInfo]] = defaultdict(list)
+        self._modules: dict[tuple[str, tuple[str, ...]], list[_FileInfo]] = defaultdict(list)
         for parsed in files:
             src_dir = _crate_src_dir(parsed)
             # Normalize the file path relative to the crate src directory for module paths.

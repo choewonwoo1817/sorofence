@@ -33,6 +33,8 @@ test("recorded policy decisions stay separate from receipt checks", () => {
 test("a successful HTTP response alone cannot confirm a payment", () => {
   const r = fromRecord(session.scenarios.find((row) => row.http_status === 200));
   for (const patch of [
+    { tx: { ...r.tx, hash: "unknown" }, receipt: { ...r.receipt, transaction: "unknown" } },
+    { tx: { ...r.tx, ledger: 0 }, receipt: { ...r.receipt, ledger: 0 } },
     { receipt: null }, { tx: null }, { tx: { ...r.tx, ledger: 0 } },
     { steps: [] }, { steps: [{ ...r.steps[0], ok: false }] },
     { checks: [] }, { checks: r.checks.filter((c) => c.id !== "outcome") },
@@ -49,10 +51,13 @@ test("a successful HTTP response alone cannot confirm a payment", () => {
 
 test("local budget results must describe the displayed request", () => {
   const pass = {
+    bit_width: 16, plaintext_budget_onchain_bytes: 0,
     ok: true, approved: true, new_spent_units: 90, remaining_units: 10, limit_commitment_hex: "aa".repeat(64),
   };
   const held = { ...pass, ok: false, approved: false, new_spent_units: 110, remaining_units: -10 };
   assert.equal(matchesBudgetRequest(pass, 100, 40, 50), true);
+  assert.equal(matchesBudgetRequest({ ...pass, bit_width: 12 }, 100, 40, 50), false);
+  assert.equal(matchesBudgetRequest({ ...pass, plaintext_budget_onchain_bytes: 4 }, 100, 40, 50), false);
   assert.equal(matchesBudgetRequest(held, 100, 90, 20), true);
   assert.equal(matchesBudgetRequest(pass, 100, 90, 20), false);
   assert.equal(matchesBudgetRequest({ ...held, approved: true }, 100, 90, 20), false);

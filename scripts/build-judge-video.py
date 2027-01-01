@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import os
 import subprocess
 import sys
 import tempfile
@@ -153,11 +152,10 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
         folder = Path(tmp).resolve()
-        os.environ["ORBITGUARD_DB_PATH"] = ":memory:"
         sys.path.insert(0, str(ROOT))
-        from console.app import app
+        from console.app import create_app
 
-        with TestClient(app) as client, sync_playwright() as pw:
+        with TestClient(create_app(db_path=":memory:")) as client, sync_playwright() as pw:
             browser = pw.chromium.launch(channel="chrome" if args.chrome else None)
             panels = capture(browser.new_page(viewport={"width": 1440, "height": 900},
                                               device_scale_factor=2, locale="en-US"), client)

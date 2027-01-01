@@ -41,7 +41,7 @@ export const TESTNET = Object.freeze({
   explorerBase: "https://stellar.expert/explorer/testnet",
 });
 
-/** DenyReason enum order — must match contracts/orbitguard-policy/src/lib.rs. */
+/** DenyReason enum order — must match contracts/orbitguard-policy/src/types.rs. */
 export const DENY_REASONS = Object.freeze([
   "None",
   "VaultPaused",
@@ -71,7 +71,7 @@ export const DENY_REASONS = Object.freeze([
   "ImmuneBlocked",
 ]);
 
-/** Error enum order — must match contracts/orbitguard-policy/src/lib.rs. */
+/** Error enum order — must match contracts/orbitguard-policy/src/types.rs. */
 export const ERROR_CODES = Object.freeze({
   1: "InvalidAmount",
   2: "InvalidPolicy",
@@ -389,9 +389,15 @@ export function createRpcServer(rpcUrl = TESTNET.rpcUrl) {
   return new StellarSdk.rpc.Server(rpcUrl);
 }
 
+export async function ledgerTime(rpc) {
+  const now = Number((await retryRpc(() => rpc.getLatestLedger())).closeTime);
+  if (!Number.isSafeInteger(now) || now <= 0) throw new Error("Missing ledger close time");
+  return now;
+}
+
 export async function fundWithFriendbot(address, { friendbotUrl = TESTNET.friendbotUrl, fetchImpl = fetch } = {}) {
   const url = `${friendbotUrl}?addr=${encodeURIComponent(address)}`;
-  const res = await fetchImpl(url);
+  const res = await fetchImpl(url, { signal: AbortSignal.timeout(30000) });
   const text = await res.text();
   if (res.ok) return { address, funded: true, already: false };
   if (/already exist|op_already_exists|account already funded|createAccount/i.test(text)) {
@@ -438,7 +444,7 @@ export async function retryRpc(fn, { attempts = 8, baseDelayMs = 1200, label = "
 
 /** Native XLM balance of a classic account via Horizon (0 if the account does not exist). */
 export async function xlmBalanceOf(publicKey, { horizonUrl = TESTNET.horizonUrl, fetchImpl = fetch } = {}) {
-  const res = await fetchImpl(`${horizonUrl}/accounts/${publicKey}`);
+  const res = await fetchImpl(`${horizonUrl}/accounts/${publicKey}`, { signal: AbortSignal.timeout(15000) });
   if (res.status === 404) return 0n;
   if (!res.ok) throw new Error(`horizon account lookup failed for ${publicKey}: HTTP ${res.status}`);
   const data = await res.json();
@@ -503,6 +509,43 @@ export function decodeContractId(scVal) {
   return null;
 }
 
+// Retry only an explicit deferral of the same envelope. A lost HTTP response
+// may mean the transaction settled, so follow the locally computed ID.
+export async function sendSigned(rpc, tx, label) {
+  const hash = Buffer.from(tx.hash()).toString("hex");
+  for (let i = 0; i < 6; i++) {
+    let sent;
+    try {
+      sent = await rpc.sendTransaction(tx);
+    } catch {
+      break;
+    }
+    if (sent.hash !== hash || ["PENDING", "DUPLICATE"].includes(sent.status)) break;
+    if (sent.status !== "TRY_AGAIN_LATER" || i === 5) {
+      throw new Error(`[${label}] transaction ${hash}: ${sent.status}`);
+    }
+    await new Promise(resolve => setTimeout(resolve, 2000 + i * 1000));
+  }
+  let final;
+  try {
+    final = await retryRpc(() => rpc.pollTransaction(hash, { attempts: 45 }), { label, attempts: 3 });
+  } catch {
+    throw new Error(`[${label}] unconfirmed transaction ${hash}`);
+  }
+  if (final?.txHash !== hash || !Number.isSafeInteger(final.ledger) || final.ledger <= 0) {
+    throw new Error(`[${label}] unconfirmed transaction ${hash}`);
+  }
+  if (final.status !== "SUCCESS") throw new Error(`[${label}] transaction ${hash}: ${final.status}`);
+  return final;
+}
+
+export async function submitCall(rpc, assembled, label) {
+  await assembled.sign();
+  const final = await sendSigned(rpc, assembled.signed, label);
+  if (!final.returnValue) throw new Error(`[${label}] missing return value for ${final.txHash}`);
+  return { hash: final.txHash, ledger: final.ledger, result: assembled.options.parseResultXdr(final.returnValue) };
+}
+
 /** Build, simulate/prepare, sign, submit and poll a transaction with the given operations. */
 export async function submitOps({
   rpc,
@@ -533,21 +576,9 @@ export async function submitOps({
     preparedTx = await buildFeeBumpFallback({ rpc, tx, sourceKeypair, networkPassphrase, label });
   }
 
-  let sent = await retryRpc(() => rpc.sendTransaction(preparedTx), { label });
-  for (let i = 0; sent.status === "TRY_AGAIN_LATER" && i < 5; i += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 2000 + i * 1000));
-    sent = await retryRpc(() => rpc.sendTransaction(preparedTx), { label });
-  }
-  if (sent.status !== "PENDING" && sent.status !== "DUPLICATE") {
-    const detail = sent.errorResult ? JSON.stringify(sent.errorResult) : "";
-    throw new Error(`[${label}] sendTransaction returned ${sent.status} ${detail}`);
-  }
-  const final = await rpc.pollTransaction(sent.hash, { attempts: 90 });
-  if (final.status !== "SUCCESS") {
-    throw new Error(`[${label}] transaction ${sent.hash} ended with status ${final.status}`);
-  }
+  const final = await sendSigned(rpc, preparedTx, label);
   return {
-    hash: sent.hash,
+    hash: final.txHash,
     ledger: final.ledger,
     returnValue: final.returnValue,
     resultXdr: final.resultXdr,
@@ -630,30 +661,31 @@ export async function simulateCall({ rpc, sourcePublicKey, contractId, method, a
   return { ok: true, native: retval === undefined ? undefined : scValToNative(retval), retval };
 }
 
-/** Upload WASM and deploy a contract with its constructor args. Returns the new contract id. */
-export async function deployContract({ rpc, ownerKeypair, wasm, constructorArgs = [], networkPassphrase = TESTNET.networkPassphrase, salt = crypto.randomBytes(32) }) {
+/** Estimate each operation immediately before it runs. A first-time WASM
+ * upload must already exist on the ledger to simulate its constructor. */
+export async function deployContract({
+  rpc, ownerKeypair, wasm, constructorArgs = [], networkPassphrase = TESTNET.networkPassphrase,
+  salt = crypto.randomBytes(32), reserve = null, log = () => {},
+}) {
   const wasmHash = Uint8Array.from(crypto.createHash("sha256").update(wasm).digest());
-  const upload = await submitOps({
-    rpc,
-    sourceKeypair: ownerKeypair,
-    operations: [Operation.uploadContractWasm({ wasm })],
-    networkPassphrase,
-    label: "upload WASM",
-  });
-  const create = await submitOps({
-    rpc,
-    sourceKeypair: ownerKeypair,
-    operations: [
-      Operation.createCustomContract({
-        address: Address.fromString(ownerKeypair.publicKey()),
-        wasmHash,
-        salt,
-        constructorArgs,
-      }),
-    ],
-    networkPassphrase,
-    label: "create contract",
-  });
+  const recipient = ownerKeypair.publicKey();
+  async function execute(operation, label) {
+    if (reserve !== null) {
+      const source = await retryRpc(() => rpc.getAccount(recipient), { label });
+      const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase })
+        .addOperation(operation).setTimeout(60).build();
+      const sim = await retryRpc(() => rpc.simulateTransaction(tx), { label });
+      if (StellarSdk.rpc.Api.isSimulationError(sim)) throw new Error(`[${label}] fee estimate failed: ${sim.error}`);
+      const fee = BigInt(sim.minResourceFee);
+      log(`${label} estimated resource fee: ${formatUnits(fee)} test XLM`);
+      await collectTestnetXlm({ rpc, recipient, targetBalanceStroops: fee + reserve, log });
+    }
+    return submitOps({ rpc, sourceKeypair: ownerKeypair, operations: [operation], networkPassphrase, label });
+  }
+  const upload = await execute(Operation.uploadContractWasm({ wasm }), "upload WASM");
+  const create = await execute(Operation.createCustomContract({
+    address: Address.fromString(recipient), wasmHash, salt, constructorArgs,
+  }), "create contract");
   const contractId = decodeContractId(create.returnValue);
   if (!contractId) {
     throw new Error("contract was created but its address could not be decoded from the return value");

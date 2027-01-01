@@ -116,6 +116,13 @@ class CapabilityConsole:
     def _cap_id(self, label: str) -> str:
         return hashlib.sha256(f"sorofence-console:cap:{label}".encode()).hexdigest()
 
+    def _require_unused_order(self, task_id: str) -> None:
+        for cap_id, intent in self.intents.items():
+            if intent.task_id == task_id:
+                raise CapabilityConsoleError(
+                    409, "order_already_issued", f"Task {task_id} already has approval {cap_id}. Inspect it."
+                )
+
     def _new_cap_id(self, resource: str, task_id: str) -> str:
         self._counter += 1
         return hashlib.sha256(
@@ -408,6 +415,7 @@ class CapabilityConsole:
             if isinstance(expiry_offset, bool) or not isinstance(expiry_offset, int) or not (1 <= expiry_offset <= 17_280):
                 raise CapabilityConsoleError(422, "invalid_expiry", "expiry_offset_ledgers must be an integer between 1 and 17280")
             label = str(payload.get("label") or "manual")[:32]
+            self._require_unused_order(task_id)
             cap_id = self._new_cap_id(resource, task_id)
             intent = intent_for_x402(
                 resource_id=resource,
@@ -496,6 +504,7 @@ class CapabilityConsole:
                 child_expiry = self.ledger.current_ledger() + expiry_offset
             else:
                 child_expiry = parent.expiry_ledger
+            self._require_unused_order(task_id)
             child_cap_id = self._new_cap_id(f"sub-{resource}", task_id)
             child_intent = intent_for_x402(
                 resource_id=resource,

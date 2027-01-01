@@ -85,7 +85,7 @@ class MerchantService:
             db_path=db_path if db_path is not None else default_db_path(),
         )
         # extra_rpcs enables the multi-RPC cross-check (status/ledger/created_at
-        # must agree across endpoints); when None, ORBITGUARD_EXTRA_RPC_URLS is read.
+        # must agree across endpoints); when None, SOROFENCE_EXTRA_RPC_URLS is read.
         self.verifier = SettlementVerifier(config, self.rpc, extra_rpcs=extra_rpcs)
         # Optional observer called with the denial context whenever the on-chain
         # policy denies a settlement (SpendDenied). The console wires this to its
@@ -236,7 +236,9 @@ class MerchantService:
                 return requirement
 
             try:
-                record = self.state.issue(spec.id, make_requirement, client=client)
+                record = self.state.issue(spec.id, make_requirement, client=client, delivery_commitment=commitment)
+            except ReplayError as exc:
+                return self._error(status=409, code=exc.code, detail=exc.detail)
             except ClientQuotaError as exc:
                 response = self._error(status=429, code="client_quota", detail="Too many open payment requests")
                 response.headers["Retry-After"] = str(exc.retry_after)

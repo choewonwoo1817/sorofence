@@ -255,7 +255,7 @@ def test_live_evidence_cannot_select_its_own_rpc(monkeypatch):
     assert checks[0]["ok"] is False and "noncanonical" in checks[0]["detail"]
 
 
-@pytest.mark.parametrize("kind", ["live", "live-reason", "live-replay", "evaluation"])
+@pytest.mark.parametrize("kind", ["live", "live-reason", "live-replay", "live-incomplete", "evaluation"])
 def test_individual_outcomes_cannot_hide_behind_unchanged_summary(tmp_path, kind):
     from console import verification
     if kind.startswith("live"):
@@ -265,7 +265,9 @@ def test_individual_outcomes_cannot_hide_behind_unchanged_summary(tmp_path, kind
             shutil.copyfile(ROOT / source, dest)
         path = tmp_path / "redteam/results/testnet_live.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
-        if kind == "live-reason":
+        if kind == "live-incomplete":
+            del doc["scenarios"][-1]["evidence"]
+        elif kind == "live-reason":
             next(row for row in doc["scenarios"] if row["id"] == "over-per-tx")["evidence"]["spend"]["approved"] = True
         elif kind == "live-replay":
             next(row for row in doc["scenarios"] if row["id"] == "settlement-replay")["evidence"]["x402_steps"][-1]["http_status"] = 200
@@ -341,7 +343,7 @@ def test_capability_cases_check_identity_and_settlement(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("issue", [
-    "valid", "missing", "duplicate", "status", "error", "flag", "malformed", "scenario", "code", "incomplete",
+    "valid", "missing", "duplicate", "status", "error", "flag", "malformed", "scenario", "code", "incomplete", "extra", "wrong_receipt",
 ])
 def test_recorded_x402_outcomes(issue):
     from console.verification import check_x402_session
@@ -366,6 +368,10 @@ def test_recorded_x402_outcomes(issue):
         scenarios.append(market)
     elif issue == "code":
         market["code"] = "policy_denied"
+    elif issue == "extra":
+        attempts.append(dict(attempts[0]))
+    elif issue == "wrong_receipt":
+        market["receipt"]["transaction"] = "f" * 64
     elif issue == "incomplete":
         attempts.pop()
     scenarios.reverse()

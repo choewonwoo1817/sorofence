@@ -183,3 +183,42 @@ def test_live_confirmation_agrees_with_five_recorded_purchases():
         assert not _confirmed_payment(body, "", tx, **expected)
         assert not _confirmed_payment({**body, "checks": []}, header, tx, **expected)
         assert not _confirmed_payment({**body, "checks": [{"ok": False}]}, header, tx, **expected)
+
+
+@pytest.mark.parametrize("outcome", ["confirmed", "different", "no_ledger", "unavailable", "failed"])
+def test_lost_send_acknowledgement_polls_the_journaled_hash_once(outcome):
+    from types import SimpleNamespace
+
+    from x402_demo.live_testnet import _Chain
+
+    tx_hash = "ab" * 32
+    events = []
+
+    class OfflineServer:
+        def prepare_transaction(self, tx):
+            return SimpleNamespace(sign=lambda signer: None, hash_hex=lambda: tx_hash)
+
+        def send_transaction(self, tx):
+            events.append("send")
+            raise TimeoutError("timed out after acceptance")
+
+        def poll_transaction(self, digest, max_attempts):
+            events.append(("poll", digest))
+            if outcome == "unavailable":
+                raise ConnectionError("offline")
+            return SimpleNamespace(transaction_hash="00" * 32 if outcome == "different" else digest,
+                                   status="FAILED" if outcome == "failed" else "SUCCESS",
+                                   ledger=None if outcome == "no_ledger" else 123)
+
+    chain = _Chain.__new__(_Chain)
+    chain.server = OfflineServer()
+    chain.transactions = []
+    params = dict(kind="spend", label="sample", before_send=events.append)
+    if outcome == "confirmed":
+        assert chain.submit_tx(None, None, **params)["hash"] == tx_hash
+    else:
+        with pytest.raises(LiveDemoError, match=tx_hash) as error:
+            chain.submit_tx(None, None, **params)
+        assert error.value.code == ("tx_failed" if outcome == "failed" else "tx_unconfirmed")
+        assert not chain.transactions
+    assert events == [tx_hash, "send", ("poll", tx_hash)]

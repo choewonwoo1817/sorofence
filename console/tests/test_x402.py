@@ -265,7 +265,10 @@ def test_paid_delivery_survives_a_lost_response(env):
     client = env["client"]
     key = secrets.token_hex(32)
     path = "/x402/market-intel"
-    quote = client.get(path, headers={"X-Delivery-Commitment": hashlib.sha256(key.encode()).hexdigest()})
+    headers = {"X-Delivery-Commitment": hashlib.sha256(key.encode()).hexdigest()}
+    quote = client.get(path, headers=headers)
+    assert client.get(path, headers=headers).headers[HEADER_REQUIRED] == quote.headers[HEADER_REQUIRED]
+    assert client.get("/x402/threat-feed", headers=headers).status_code == 409
     request = decode_header(quote.headers[HEADER_REQUIRED])
     requirement = request["accepts"][0]
     nonce = requirement["extra"]["nonce"]
@@ -274,6 +277,9 @@ def test_paid_delivery_survives_a_lost_response(env):
     proof = _proof_headers(request, requirement, tx_hash_for(SPECS_BY_ID["market-intel"]), AGENT_ADDR["agent-research"])
     first = client.get(path, headers=proof)
     assert first.status_code == 200 and key not in first.text
+    duplicate = client.get(path, headers=headers)
+    assert duplicate.status_code == 409 and duplicate.json()["error"] == "already_paid"
+    assert HEADER_REQUIRED not in duplicate.headers
     before = env["service"].state.stats()
     assert client.get(path, headers=proof).status_code == 402
     for headers in ({}, {**delivery, "X-Delivery-Key": "0" * 64}, {**delivery, "X-Payment-Nonce": "0" * 32}):

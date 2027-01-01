@@ -52,6 +52,7 @@ deploy/*wallets*.json
 /REVIEW_SCOPE.ko.md
 *.sqlite
 *.sqlite3
+*.sqlite3-journal
 *.db
 *.db-wal
 *.db-shm

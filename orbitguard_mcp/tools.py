@@ -17,8 +17,11 @@ import hashlib
 import os
 import secrets
 import sys
+import threading
 import time
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
+from functools import wraps
 from pathlib import Path
 from typing import Any
 
@@ -213,7 +216,7 @@ TOOL_DEFINITIONS: tuple[ToolDefinition, ...] = (
                 },
                 "task_id": {
                     "type": "string",
-                    "description": "Task id bound into the intent commitment (default mcp-task-001).",
+                    "description": "One order per task ID, including after use or revocation (default mcp-task-001).",
                 },
                 "max_amount_xlm": {
                     "type": "string",
@@ -382,7 +385,7 @@ TOOL_DEFINITIONS: tuple[ToolDefinition, ...] = (
             "action=configure_breaker enables or disables the simulated circuit breaker, "
             "action=clear_quarantine releases a quarantined agent, action=register_canary plants a simulated decoy "
             "canary capability trap, action=probe_canary simulates a compromised agent touching a canary (0 XLM "
-            "transferred + instant quarantine), action=verify_audit_chain cryptographically verifies the O(1) "
+            "transferred + instant quarantine), action=verify_audit_chain recomputes the "
             "SHA-256 audit hash-chain, and action=status summarizes all breakers, canaries, and audit head."
         ),
         input_schema={
@@ -570,6 +573,15 @@ def _error_result(code: str, detail: str, extra: dict[str, Any] | None = None) -
     return payload, f"error {code}: {detail}"
 
 
+def _serialized_ledger_call(method):
+    """Keep order checks, ledger changes and intent indexing in one local critical section."""
+    @wraps(method)
+    def call(self, args):
+        with self._ledger_lock:
+            return method(self, args)
+    return call
+
+
 class McpToolService:
     """MCP tool implementations for the configured deployment."""
 
@@ -579,6 +591,7 @@ class McpToolService:
         self._rpc = rpc
         self._capability_ledger: InMemoryCapabilityLedger | None = None
         self._capability_intents: dict[str, Intent] = {}
+        self._ledger_lock = threading.Lock()
         self._capability_counter = 0
         self._last_capability_id: str | None = None
 
@@ -714,22 +727,18 @@ class McpToolService:
             accounts = dict(config.accounts or {})
         policy: Policy | None = None
         if isinstance(policy_raw, dict):
-            allowed: list[str] = []
-            for entry in policy_raw.get("allowed_merchants") or []:
-                role = MERCHANT_ROLE_BY_ID.get(str(entry))
-                allowed.append(accounts.get(role, str(entry)) if role else str(entry))
-            policy = Policy(
-                active=bool(policy_raw.get("active", True)),
-                per_tx_limit=int(str(policy_raw.get("per_tx_limit", "0"))),
-                daily_limit=int(str(policy_raw.get("daily_limit", "0"))),
-                allowed_merchants=tuple(allowed),
-                expires_at=int(policy_raw.get("expires_at", 0)),
-            )
+            try:
+                policy = Policy.from_dict(policy_raw)
+            except (KeyError, ValueError, TypeError):
+                return _error_result("invalid_snapshot", "Invalid recorded agent policy")
+            policy = replace(policy, allowed_merchants=tuple(
+                accounts.get(MERCHANT_ROLE_BY_ID.get(entry), entry) for entry in policy.allowed_merchants
+            ))
         spent_today = int(str((agent_entry or {}).get("spent_today", "0")) or 0)
         decision = evaluate_rules(
             paused=bool(snapshot.get("paused", False)),
             policy=policy,
-            spent_day=int(snapshot.get("day", 0) or 0),
+            spent_day=int((agent_entry or {}).get("day", snapshot.get("day", 0)) or 0),
             spent_today=spent_today,
             vault_balance=int(str(snapshot.get("vault_balance", "0")) or 0),
             now=int(snapshot.get("now", 0) or 0),
@@ -1014,20 +1023,22 @@ class McpToolService:
 
         clock = evidence_replay_clock(config.evidence, rpc=self.rpc)
         state = X402State(ttl_seconds=QUOTE_TTL_SECONDS, clock=clock, db_path=":memory:")
-        service = MerchantService(config, rpc=self.rpc, state=state, clock=clock)
-        try:
-            result = run_scenario(
-                DirectTransport(service),
-                config,
-                scenario_id,
-                rpc=self.rpc,
-                merchant_service=service,
-                reset_state=True,
-            )
-        except (KeyError, ValueError):
-            return {"scenario": scenario_id, "matches_expected": False, "error": "Incomplete rehearsal record"}
-        finally:
-            state.close()
+        with state, ExitStack() as resources:
+            service = MerchantService(config, rpc=self.rpc, state=state, clock=clock)
+            # The service borrows the primary RPC from MCP and creates its own secondary clients.
+            for client in service.verifier.extra_rpcs:
+                resources.callback(client.close)
+            try:
+                result = run_scenario(
+                    DirectTransport(service),
+                    config,
+                    scenario_id,
+                    rpc=self.rpc,
+                    merchant_service=service,
+                    reset_state=True,
+                )
+            except (KeyError, ValueError):
+                return {"scenario": scenario_id, "matches_expected": False, "error": "Incomplete rehearsal record"}
         data = result.to_dict()
         return {
             "scenario": scenario_id,
@@ -1251,6 +1262,13 @@ class McpToolService:
             "spend_trail": list(ledger.spend_trail),
         }
 
+    def _existing_order(self, task_id):
+        for cap_id, intent in self._capability_intents.items():
+            if intent.task_id == task_id:
+                return _error_result("order_already_issued", "Inspect the existing approval", {"cap_id": cap_id})
+        return None
+
+    @_serialized_ledger_call
     def capability(self, args: dict[str, Any]) -> tuple[dict[str, Any], str]:
         action = str(args.get("action") or "")
         if action not in ("mint", "inspect", "revoke", "redeem"):
@@ -1409,6 +1427,8 @@ class McpToolService:
         except IntentError as exc:
             raise ToolError("invalid_intent", str(exc), protocol=True) from exc
 
+        if existing := self._existing_order(task_id):
+            return existing
         raw_cap_id = args.get("cap_id")
         if raw_cap_id is not None:
             cap_id = str(raw_cap_id).lower()
@@ -1420,7 +1440,7 @@ class McpToolService:
                 f"sorofence-mcp:cap:{self._capability_counter}:{resource}:{task_id}".encode()
             ).hexdigest()
         if ledger.get_capability(cap_id) is not None:
-            return _error_result("capability_exists", f"capability {cap_id} already exists; mint a fresh cap_id")
+            return _error_result("capability_exists", f"capability {cap_id} already exists. Inspect the original approval")
 
         capability = Capability(
             cap_id=cap_id,
@@ -1507,6 +1527,7 @@ class McpToolService:
 
     # -- tool: orbitguard_delegate_capability ------------------------------
 
+    @_serialized_ledger_call
     def delegate_capability(self, args: dict[str, Any]) -> tuple[dict[str, Any], str]:
         action = str(args.get("action") or "")
         if action not in ("enable", "delegate", "inspect", "revoke_root"):
@@ -1545,6 +1566,8 @@ class McpToolService:
                 raise ToolError("invalid_expiry", "expiry_offset_ledgers must be an integer between 1 and 17280", protocol=True)
             resource = str(args.get("resource") or "market-intel")
             task_id = str(args.get("task_id") or "mcp-subtask-001")
+            if existing := self._existing_order(task_id):
+                return existing
             next_counter = self._capability_counter + 1
             child_id = hashlib.sha256(
                 f"sorofence-mcp:child:{next_counter}:{parent_id}:{sub_agent}".encode()
@@ -1620,6 +1643,7 @@ class McpToolService:
 
     # -- tool: orbitguard_active_defense -----------------------------------
 
+    @_serialized_ledger_call
     def active_defense(self, args: dict[str, Any]) -> tuple[dict[str, Any], str]:
         action = str(args.get("action") or "")
         allowed = (

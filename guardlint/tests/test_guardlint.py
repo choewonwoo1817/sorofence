@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 
@@ -305,7 +306,7 @@ def test_cli_sarif_format_is_valid_sarif_2_1_0(capsys):
     for result in run["results"]:
         assert result["level"] in {"error", "warning", "note"}
         loc = result["locations"][0]["physicalLocation"]
-        assert loc["artifactLocation"]["uri"] == VULNERABLE_FIXTURE.as_posix()
+        assert loc["artifactLocation"]["uri"] == quote(VULNERABLE_FIXTURE.as_posix(), safe="/:")
         assert loc["region"]["startLine"] >= 1
         assert result["ruleId"] in RULES_BY_ID
 
@@ -334,7 +335,7 @@ def test_module_entrypoint_runs_as_subprocess():
         [sys.executable, "-m", "guardlint", "scan", str(CONTRACT_SOURCE.parent), "--format", "json"],
         cwd=str(GUARDLINT_ROOT),
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=60,
     )
     assert proc.returncode == 0, proc.stderr
@@ -344,7 +345,7 @@ def test_module_entrypoint_runs_as_subprocess():
 
 
 # ---------------------------------------------------------------------------
-# v2: helper call-graph authorization (OG001) and string constant folding (OG010)
+# Helper call-graph authorization (OG001) and string constant folding (OG010)
 # ---------------------------------------------------------------------------
 
 SPLIT_SEED_A = "SCZANGBA5YHTNYVVV4C3U252E2B6P6"  # 30 chars
@@ -481,7 +482,7 @@ fn greet() -> String {
 MULTIFILE_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "multifile_vault" / "src"
 
 
-def test_v3_cross_file_call_graph_tracks_require_auth_across_modules():
+def test_cross_file_call_graph_tracks_require_auth_across_modules():
     result = scan_paths([MULTIFILE_FIXTURE])
     assert len(result.files) == 2
     og001 = {f.function: f for f in result.findings if f.rule_id == "OG001"}
@@ -495,7 +496,7 @@ def test_v3_cross_file_call_graph_tracks_require_auth_across_modules():
         assert finding.file.endswith("lib.rs")
 
 
-def test_v3_cross_file_scan_does_not_cross_crate_boundaries(tmp_path):
+def test_cross_file_scan_does_not_cross_crate_boundaries(tmp_path):
     # Two unrelated crates each with a `guard.rs`: one with auth, one without.
     for crate, with_auth in (("a", True), ("b", False)):
         src = tmp_path / crate / "src"
@@ -526,7 +527,7 @@ def test_v3_cross_file_scan_does_not_cross_crate_boundaries(tmp_path):
     assert [Path(f.file).parts[-3] for f in og001] == ["b"], [f.to_dict() for f in og001]
 
 
-def test_v3_baseline_write_and_diff_only_gates_new_findings(tmp_path, capsys):
+def test_baseline_write_and_diff_only_gates_new_findings(tmp_path, capsys):
     baseline = tmp_path / "guardlint-baseline.json"
     code = cli_main(
         ["scan", str(VULNERABLE_FIXTURE), "--write-baseline", str(baseline), "--exit-zero"]
@@ -580,7 +581,7 @@ impl NewVault {
     assert "drain_all" in out
 
 
-def test_v3_baseline_rejects_malformed_file(tmp_path, capsys):
+def test_baseline_rejects_malformed_file(tmp_path, capsys):
     bad = tmp_path / "bad.json"
     bad.write_text('{"schema": "nope"}', encoding="utf-8")
     code = cli_main(["scan", str(VULNERABLE_FIXTURE), "--baseline", str(bad)])
@@ -592,7 +593,7 @@ def test_v3_baseline_rejects_malformed_file(tmp_path, capsys):
     assert code == 2
 
 
-def test_v3_markdown_format_is_a_dry_github_table(capsys):
+def test_markdown_format_is_a_dry_github_table(capsys):
     code = cli_main(["scan", str(VULNERABLE_FIXTURE), "--format", "markdown"])
     assert code == 1  # markdown output still honours the default fail-on high gate
     out = capsys.readouterr().out
@@ -604,10 +605,10 @@ def test_v3_markdown_format_is_a_dry_github_table(capsys):
     assert "| --- |" in out
     # No emoji or ANSI escapes in the dry report.
     assert "\x1b[" not in out
-    assert all(ord(ch) < 0x2600 for ch in out)
+    assert all(ord(ch) < 0x2600 for ch in out.replace(str(VULNERABLE_FIXTURE), ""))
 
 
-def test_v3_markdown_clean_and_baseline_variants(capsys, tmp_path):
+def test_markdown_clean_and_baseline_variants(capsys, tmp_path):
     code = cli_main(["scan", str(CONTRACT_SOURCE.parent), "--format", "markdown", "--fail-on", "low"])
     assert code == 0
     out = capsys.readouterr().out
@@ -703,7 +704,7 @@ def test_tree_sitter_and_regex_backends_agree_on_repository_sources():
         assert ast_fns == regex_fns, str(path)
 
 
-def test_tree_sitter_parses_const_generic_signature_that_regex_skips():
+def test_both_parsers_handle_const_generic_signatures():
     from guardlint import ast_backend
     from guardlint.parsing import parse_rust
 
@@ -896,7 +897,7 @@ def test_og018_flags_unbounded_delegation_in_vulnerable_fixture():
     assert og018[0].severity == Severity.HIGH
 
 
-def test_og018_passes_clean_v6_sorofence_contract():
+def test_og018_passes_clean_sorofence_contract():
     findings = scan_paths([CONTRACT_SOURCE.parent]).findings
     assert findings == [], [f.to_dict() for f in findings]
 
@@ -1018,7 +1019,7 @@ def test_og020_flags_unsafe_merkle_in_vulnerable_fixture():
     assert og020[0].severity == Severity.HIGH
 
 
-def test_og020_passes_clean_v8_policy_contract_and_catches_unbounded_merkle():
+def test_og020_passes_clean_policy_contract_and_catches_unbounded_merkle():
     clean = scan_paths([CONTRACT_SOURCE.parent]).findings
     assert clean == [], [f.to_dict() for f in clean]
 
@@ -1281,3 +1282,16 @@ def test_storage_helpers_and_rent_calculation():
         "    let short = capability.expiry_ledger.saturating_sub(env.ledger().sequence()) <= DAY_IN_LEDGERS;\n",
     )
     assert any(f.rule_id == "OG016" for f in scan_source(rent))
+
+
+def test_baseline_fingerprint_format(tmp_path):
+    from guardlint.baseline import BASELINE_SCHEMA, load_baseline
+
+    target = tmp_path / "baseline.json"
+    for key in ("", "1" * 31, "g" * 32, "2" * 33, None, "a" * 32):
+        target.write_text(json.dumps({"schema": BASELINE_SCHEMA, "entries": [{"fingerprint": key}]}), encoding="utf-8")
+        if key == "a" * 32:
+            assert load_baseline(target) == {key}
+        else:
+            with pytest.raises(ValueError, match="malformed"):
+                load_baseline(target)

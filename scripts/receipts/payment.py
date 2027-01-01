@@ -90,7 +90,7 @@ def verify(doc, records, *, optimized=False):
             "challenge is not bound to this grant")
     ledger, closed = txs[-1]["ledger"], int(records[-1]["createdAt"])
     expiry = doc["expiry_ledger"]
-    require(ledger < expiry and extra["expires_at"] - quote["maxTimeoutSeconds"] <= closed <= extra["expires_at"],
+    require(ledger <= expiry and extra["expires_at"] - quote["maxTimeoutSeconds"] <= closed <= extra["expires_at"],
             "payment outside grant or quote lifetime")
 
     policy = {"active": True, "allowed_merchants": [merchant], "daily_limit": 2 * PRICE,

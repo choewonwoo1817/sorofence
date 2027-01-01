@@ -475,6 +475,7 @@ class OwnerPrepareRequest(ConsoleRequest):
 
 class OwnerSubmitRequest(ConsoleRequest):
     signed_xdr: str
+    expected_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class EscalationRequest(ConsoleRequest):
@@ -503,7 +504,7 @@ class CapabilityMintRequest(ConsoleRequest):
     resource: str = Field(default="market-intel", min_length=1, max_length=64)
     task_id: str = Field(default="task-console-001", min_length=1, max_length=64)
     max_amount_xlm: str = Field(default="1.5", min_length=1, max_length=32)
-    expiry_offset_ledgers: int = Field(default=120, ge=1, le=17280)
+    expiry_offset_ledgers: StrictInt = Field(default=120, ge=1, le=17280)
     label: str | None = Field(default=None, max_length=32)
 
 
@@ -517,13 +518,13 @@ class CapabilityRedeemRequest(ConsoleRequest):
 
 
 class EnableDelegationRequest(ConsoleRequest):
-    max_depth: int = Field(default=2, ge=0, le=3)
+    max_depth: StrictInt = Field(default=2, ge=0, le=3)
 
 
 class DelegateCapabilityRequest(ConsoleRequest):
     sub_agent_id: str = Field(default="agent-data", min_length=1, max_length=64)
     child_max_amount_xlm: str = Field(default="0.5", min_length=1, max_length=32)
-    child_expiry_offset_ledgers: int | None = Field(default=None, ge=1, le=17280)
+    child_expiry_offset_ledgers: StrictInt | None = Field(default=None, ge=1, le=17280)
     resource: str = Field(default="market-intel", min_length=1, max_length=64)
     task_id: str = Field(default="task-sub-001", min_length=1, max_length=64)
     label: str | None = Field(default=None, max_length=32)
@@ -531,7 +532,7 @@ class DelegateCapabilityRequest(ConsoleRequest):
 
 class CircuitBreakerConfigRequest(ConsoleRequest):
     agent_id: str = Field(default="agent-research", min_length=1, max_length=64)
-    max_consecutive_denials: int = Field(default=3, ge=0, le=100)
+    max_consecutive_denials: StrictInt = Field(default=3, ge=0, le=100)
 
 
 class CircuitBreakerClearRequest(ConsoleRequest):
@@ -581,6 +582,7 @@ def create_app(
     own_merchant: bool = False,
     ui_dist_dir: Path | None = None,
     db_path: str | None = None,
+    rehearsal_vault: tuple[str, str] | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app):
@@ -916,6 +918,7 @@ def create_app(
                 action=req.action,
                 params=req.params,
                 rpc=console.live.rpc,
+                rehearsal_vault=rehearsal_vault,
             )
         except OwnerActionError as exc:
             raise _error(exc.status, exc.code, exc.detail) from exc
@@ -923,7 +926,10 @@ def create_app(
     @app.post("/api/owner/submit")
     def owner_submit(req: OwnerSubmitRequest) -> dict[str, Any]:
         try:
-            return submit_signed_tx(req.signed_xdr, rpc=console.live.rpc)
+            return submit_signed_tx(
+                req.signed_xdr, rpc=console.live.rpc, expected_hash=req.expected_hash,
+                rehearsal_vault=rehearsal_vault,
+            )
         except OwnerActionError as exc:
             raise _error(exc.status, exc.code, exc.detail) from exc
 
@@ -1152,7 +1158,7 @@ def create_app(
     @app.post("/api/capabilities/canary")
     def capabilities_register_canary(req: CapabilityMintRequest) -> dict[str, Any]:
         try:
-            return console.capabilities.register_canary(req.model_dump())
+            return console.capabilities.register_canary(req.model_dump(exclude_unset=True))
         except CapabilityConsoleError as exc:
             raise _error(exc.status, exc.code, exc.detail) from exc
 

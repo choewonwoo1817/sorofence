@@ -113,7 +113,7 @@ def test_readme_contract_links_and_smart_account_simulations():
             assert any(label in row for row in rows), (filename, section)
 
 
-def test_v7_followup_denial_is_a_separate_transaction_in_the_next_ledger():
+def test_canary_followup_denial_is_a_separate_transaction_in_the_next_ledger():
     steps = recorded_steps()
     trigger = steps["ad91fa6c52af99a3874b9147c87a7687c3cde2202300926020947b8d71699e7c"]
     followup = steps["a10baa6ffa128c886e25c1c5ad1f68e41bd68082626364409dd8543be83e31e0"]
@@ -221,7 +221,10 @@ def test_demo_navigation_matches_the_published_records():
     assert source and source.group() in page
     assert "/docs/BATCH_TRIAL.md" in page and "assets/order-demo.mp4" in page
     sections = re.findall(r'<section id="([^"]+)">', page)
-    assert sections[0] == "comparison" and sections[-1] == "film"
+    assert sections[:2] == ["race", "comparison"] and sections[-1] == "film"
+    for asset in ("recover.mjs", "route-cost.mjs", "worker-race.json"):
+        assert f'"{asset}"' in page and (ROOT / "docs" / asset).is_file()
+    assert all(f'id="{name}"' in page for name in ("recover-race", "saved-race", "costs"))
     assert len(sections) == len(set(sections))
     assert all(not label[:2].isdigit() for label in re.findall(r'<section id="[^"]+">\s*<small>([^<]+)', page))
     for link in re.finditer(r'<a href="#([\w-]+)">[^<]*([↑↓])</a>', page):

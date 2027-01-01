@@ -72,7 +72,7 @@ def test_ui_build_preserves_and_compares_the_bundled_demo():
 
 def test_ci_builds_and_runs_the_final_image():
     runs = _job_runs(_load()["jobs"]["container"]).splitlines()
-    build = runs.index("docker build -t sorofence:ci .")
+    build = runs.index("docker build --no-cache -t sorofence:ci .")
     check = runs.index("python3 scripts/verify-container.py sorofence:ci")
     assert build < check
 

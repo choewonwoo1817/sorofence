@@ -318,6 +318,14 @@ def test_budget_proof_width_boundaries(width, units):
     proof = prove_zk_budget_spend(**params, limit_units=units, blinding=blind, spent_before_units=0,
                                   spend_amount_units=1, bit_width=width)
     assert len(proof.bits) == width
+    wire = proof.to_hex_dict()
+    assert ZkRangeProof.from_hex_dict(wire) == proof
+    assert ZkRangeProof.from_hex_dict({"bits": wire["bits"]}) == proof
+    for wrong in (28 - width, str(width), float(width), None):
+        with pytest.raises(ValueError, match="bit_width"):
+            ZkRangeProof.from_hex_dict({**wire, "bit_width": wrong})
+    with pytest.raises(ValueError, match="vector"):
+        ZkRangeProof.from_hex_dict({"bits": wire["bits"][:-1]})
     assert verify_zk_budget_proof(**params, limit_commitment=limit, new_spent_units=1, proof=proof)
     with pytest.raises(ValueError, match="bit proof"):
         prove_zk_budget_spend(**params, limit_units=units, blinding=blind, spent_before_units=0,

@@ -109,7 +109,7 @@ def load_baseline(path: str | Path) -> set[str]:
         raise ValueError(f"baseline file does not exist: {path}")
     try:
         data = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise ValueError(f"baseline file is not valid JSON: {path} ({exc})") from exc
     if not isinstance(data, dict) or data.get("schema") != BASELINE_SCHEMA:
         raise ValueError(f"baseline file has an unsupported schema (expected {BASELINE_SCHEMA}): {path}")
@@ -118,7 +118,8 @@ def load_baseline(path: str | Path) -> set[str]:
         raise ValueError(f"baseline file has no entries list: {path}")
     fingerprints: set[str] = set()
     for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("fingerprint"), str):
+        if (not isinstance(entry, dict) or not isinstance(entry.get("fingerprint"), str)
+                or not re.fullmatch("[a-f0-9]{32}", entry["fingerprint"])):
             raise ValueError(f"baseline file has a malformed entry: {path}")
         fingerprints.add(entry["fingerprint"])
     return fingerprints

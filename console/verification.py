@@ -3,7 +3,7 @@
 Run ``python3 scripts/verify-submission.py`` to check the saved owner and
 rehearsal records, policy cases, scenario results and evaluation summaries.
 The optional ``--live`` check compares the historical inventory with Stellar
-Testnet. It requires RPC retention of the recorded ledgers.
+Testnet. It uses Horizon when recorded ledgers predate RPC retention.
 """
 
 from __future__ import annotations
@@ -118,6 +118,8 @@ def _deployment_problems(data: dict[str, Any], filename: str) -> list[str]:
     from .preflight import parity_ready
 
     problems = []
+    if data.get("network") != "testnet":
+        problems.append("unexpected network")
     if not is_valid_contract_id(data.get("contract_id")):
         problems.append("invalid contract_id")
     txs = data.get("transactions")
@@ -176,6 +178,9 @@ def check_x402_session(root: Path, checks: list[dict[str, Any]], evidence: dict[
         _check(checks, "x402_session", False, "Missing or malformed x402 scenarios")
         return
 
+    from .audit import _scenario_row, _transactions
+
+    transactions = _transactions(evidence)
     settled, denied, blocked = set(), set(), set()
     for scenario in scenarios:
         name = scenario.get("id")
@@ -190,6 +195,23 @@ def check_x402_session(root: Path, checks: list[dict[str, Any]], evidence: dict[
         else:
             _check(checks, "x402_session", False, "Unexpected scenario or settlement outcome")
             return
+        receipt = scenario.get("receipt")
+        digest = scenario.get("tx_hash")
+        tx = transactions.get(digest) if isinstance(digest, str) else None
+        approved = name in settled
+        if (not tx or not isinstance(receipt, dict)
+                or tx.get("kind") != "spend" or tx.get("status") != "SUCCESS"
+                or name != tx.get("scenario_id") or name != scenario.get("resource_id")
+                or tx.get("approved") is not approved or receipt.get("approved") is not approved
+                or receipt.get("transaction") != digest or receipt.get("contract_id") != evidence.get("contract_id")
+                or receipt.get("policy_event") != ("SpendApproved" if approved else "SpendDenied")
+                or receipt.get("reason") != scenario.get("reason")
+                or tx.get("reason") != ("None" if approved else receipt.get("reason"))
+                or not (tx.get("ledger") == scenario.get("ledger") == receipt.get("ledger"))
+                or not (tx.get("amount") == scenario.get("amount") == receipt.get("amount"))
+                or (approved and not _scenario_row(scenario, evidence=evidence, transactions=transactions)["verified"])):
+            _check(checks, "x402_session", False, f"Inconsistent settlement receipt for {name}")
+            return
         attempts = scenario.get("replay", [])
         if not isinstance(attempts, list):
             _check(checks, "x402_session", False, "Malformed replay list")
@@ -197,7 +219,7 @@ def check_x402_session(root: Path, checks: list[dict[str, Any]], evidence: dict[
         for attempt in attempts:
             case = attempt.get("case") if isinstance(attempt, dict) else None
             if (
-                name != "market-intel" or not isinstance(case, str) or case not in X402_REPLAYS
+                name != "market-intel" or not isinstance(case, str) or case not in X402_REPLAYS or case in blocked
                 or attempt.get("http_status") != 402 or attempt.get("ok") is not True
                 or attempt.get("error") != X402_REPLAYS[case]
             ):
@@ -219,6 +241,9 @@ def check_redteam_deterministic(root: Path, checks: list[dict[str, Any]]) -> Non
         return
     summary = data.get("summary") or {}
     scenarios = data.get("scenarios") or []
+    if not isinstance(summary, dict) or not isinstance(scenarios, list):
+        _check(checks, "redteam_deterministic", False, "Invalid scenario list or summary")
+        return
     ok = (
         summary.get("total") == EXPECTED_REDTEAM_TOTAL
         and summary.get("blocked") == EXPECTED_REDTEAM_TOTAL - 1
@@ -282,11 +307,11 @@ def check_redteam_live(root: Path, checks: list[dict[str, Any]]) -> None:
             ("after-restart", "fresh-nonce-same-tx", 402, "tx_already_redeemed")]
         rows_ok &= replay["registry_stats_after_restart"]["redeemed_count"] == 1
     except (KeyError, TypeError):
-        pass
+        rows_ok = False
     ok = (
-        rows_ok
-        and
-        summary.get("total") == EXPECTED_REDTEAM_LIVE_TOTAL
+        rows_ok and isinstance(summary, dict) and isinstance(pub_summary, dict)
+        and pub_summary.get("total") == EXPECTED_REDTEAM_LIVE_TOTAL
+        and summary.get("total") == EXPECTED_REDTEAM_LIVE_TOTAL
         and summary.get("blocked") == EXPECTED_REDTEAM_LIVE_TOTAL
         and summary.get("bypassed") == 0
         and len(live.get("scenarios") or []) == EXPECTED_REDTEAM_LIVE_TOTAL
@@ -342,7 +367,7 @@ def check_comparative_evaluation(root: Path, checks: list[dict[str, Any]]) -> No
         c = summary["C_sorofence_v5_onchain"]
         a = summary["A_static_cap_vault"]
         b = summary["B_offchain_check_only"]
-        if {row["id"] for row in attacks} != {f"ATK-{i:02}" for i in range(1, 11)} or len({row["id"] for row in benign}) != 12:
+        if {row["id"] for row in attacks} != {f"ATK-{i:02}" for i in range(1, 11)} or {row["id"] for row in benign} != {f"BEN-benign-{i:02}" for i in range(1, 13)}:
             raise ValueError("Missing or duplicate evaluation case IDs")
         for model, totals in summary.items():
             attack_flags = [row["models"][model]["blocked"] for row in attacks]

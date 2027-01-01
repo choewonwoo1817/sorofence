@@ -11,7 +11,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from console.history import HORIZON, fetch  # noqa: E402
-from scripts.receipts import handoff_proof, payment  # noqa: E402
+from scripts.receipts import handoff_proof, payment, worker_race  # noqa: E402
 from scripts.receipts.payment import require  # noqa: E402
 from x402_demo.dispatch import PRICE, RESOURCE, open_order, report_digest  # noqa: E402
 from x402_demo.handoff import Ticket  # noqa: E402
@@ -87,6 +87,8 @@ def main():
             fees = receipt["grant_stroops"] + receipt["payment_stroops"]
             print(f"{arm}: reported broadcasts {doc['attempts'][arm]['dispatches']}, 1 transfer of 1.5 test XLM,"
                   f" {fees} order fee + {receipt['setup_stroops']} setup fee in stroops")
+        fees = worker_race.verify(*worker_race.load(), live=args.live)
+        print(f"Separate race: two authorizations in one ledger, one transfer, {fees} stroops including grant")
         if args.export:
             with args.export.open("x", encoding="utf8") as out:
                 json.dump(packages[args.arm], out)

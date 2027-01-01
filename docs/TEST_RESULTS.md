@@ -4,6 +4,8 @@
 
 After installing the console requirements and Node.js 22.12+, run `./verify.sh` from the repository root for the offline purchase checks. The [27 buyer desk records](FIELD_TRIAL.md#buyer-desk), [13 direct session records](FIELD_TRIAL.md#direct-session) and [15 browser records](BATCH_TRIAL.md#spending-session) are separate from the four relay purchases and the 137 historical vault transactions.
 
+Run `python scripts/verify-handoff.py` to check 13 shutdown-trial transactions and the [four records for two separately signed calls](HANDOFF.md#recover-from-the-grant). Add `--live` to compare them with Horizon. The [browser lookup](https://choewonwoo1817.github.io/sorofence/#race) finds the calls from the grant.
+
 [Check a buyer’s order log](BUYER_CHECK.md) with `python3 -I -S scripts/order_audit.py --example` (Python 3.10+, no packages). Expect three orders to review out of four synthetic orders. After installing console requirements, run `python3 scripts/verify-buyer.py` to compare shared and independent reservations. Add `--live` to recount two Mainnet recipients and read four Testnet offers without paying.
 
 [Simulate a spend against the four deployed contracts](https://choewonwoo1817.github.io/sorofence/live.html#desk) to inspect the current registry decision. The simulation is unsigned. Its result can change when a block expires. The [27 signed transactions](FIELD_TRIAL.md#buyer-desk) preserve the outcome at the time of the purchase.

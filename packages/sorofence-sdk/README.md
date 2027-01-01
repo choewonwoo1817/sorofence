@@ -2,7 +2,7 @@
 
 TypeScript/JavaScript SDK with no runtime library dependencies for integrating **SoroFence** active defense into `@x402/stellar`, Vercel AI SDK, LangChain JS, or custom autonomous Stellar Soroban agents.
 
-Use Node.js 22.12+. The package includes Node type declarations for TypeScript consumers. The SDK uses Node buffers and `node:crypto`. The `immuneChecker` callback receives the merchant as a string or Buffer and a context with the target hash. The SDK passes a Buffer copy for other Uint8Array inputs. The examples below run locally and never sign or submit a payment.
+Use Node.js 22.12+. The package includes Node type declarations for TypeScript consumers. The SDK uses Node buffers and `node:crypto`. The `immuneChecker` callback receives the merchant as a string or Buffer and a context with the target hash. The SDK passes a separate Buffer copy for every binary address, including Buffer inputs. The examples below run locally and never sign or submit a payment.
 
 ## Try a four-payment workflow
 
@@ -24,7 +24,7 @@ Pass your own daily caps as arguments, for example `6 6.9999999 7 --json` for fu
 - **`evaluatePolicy`** runs the basic spending rules against a supplied snapshot. It mirrors Python's `evaluate_rules`.
 - **`createSoroFenceGuard`** checks the configured merchant list, immunity callback and co-signing threshold separately. The caller supplies the callback and any co-signature status.
 
-Before using `signWebAuthnAssertion` with the current smart account, the owner must authorize `set_owner_passkey` and `set_webauthn_policy(Some({rp_id_hash, origin}))`. Set `rp_id_hash` to SHA-256 of the RP ID and `origin` to the exact HTTPS site origin. Assertions require both UP and UV. Configuring this policy disables the raw `PasskeyP256` variant; owner Ed25519 recovery remains available.
+The software helper `signWebAuthnAssertion` takes a 32-byte Soroban authorization payload. It does not prompt a hardware authenticator or demonstrate user presence. Before using it with the current smart account, the owner must authorize `set_owner_passkey` and `set_webauthn_policy(Some({rp_id_hash, origin}))`. Set `rp_id_hash` to SHA-256 of the RP ID and `origin` to the exact HTTPS site origin. Assertions require both UP and UV. Configuring this policy disables the raw `PasskeyP256` variant; owner Ed25519 recovery remains available.
 
 The [smart account](../../contracts/sorofence-smart-account/src/lib.rs) requires `type: "webauthn.get"`, `challenge` and `origin`. It accepts optional `crossOrigin: false`, a matching `topOrigin`, Chromium’s `other_keys_can_be_added_here` string and a bounded `tokenBinding` object. Field order and JSON whitespace can vary. Duplicate or unknown fields, escaped or non-ASCII strings and cross-origin ceremonies are rejected. The SDK helper uses a software-generated signature. Browser registration, attestation and hardware verification are outside its scope.
 

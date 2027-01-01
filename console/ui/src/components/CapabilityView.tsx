@@ -66,6 +66,7 @@ export function CapabilityView({ lang }: { lang: Lang }) {
   const [simMerchant, setSimMerchant] = useState("");
   const [delSubAgent, setDelSubAgent] = useState("agent-data");
   const [delAmount, setDelAmount] = useState("0.5");
+  const [delTask, setDelTask] = useState("task-sub-001");
   const [delResource, setDelResource] = useState("market-intel");
   const [benchmark, setBenchmark] = useState<CapabilityBenchmark | null>(null);
   const [canaryProof, setCanaryProof] = useState<CanaryProof | null>(null);
@@ -136,6 +137,7 @@ export function CapabilityView({ lang }: { lang: Lang }) {
       setDelSubAgent("agent-data");
       setDelAmount("0.5");
       setDelResource("market-intel");
+      setDelTask("task-sub-001");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -275,6 +277,7 @@ export function CapabilityView({ lang }: { lang: Lang }) {
     try {
       const res = await endpoints.delegateCapability(cap.cap_id, {
         sub_agent_id: chosenSubAgent,
+        task_id: delTask.trim(),
         child_max_amount_xlm: delAmount.trim(),
         resource: delResource.trim() || "market-intel",
       });
@@ -729,6 +732,10 @@ export function CapabilityView({ lang }: { lang: Lang }) {
                   />
                 </label>
                 <label className="field">
+                  <span className="field-label">{t("cap.mint.task")}</span>
+                  <input className="input" value={delTask} onChange={(ev) => setDelTask(ev.target.value)} maxLength={64} />
+                </label>
+                <label className="field">
                   <span className="field-label">{t("cap.delegation.a2a.resource")}</span>
                   <input
                     className="input"
@@ -763,7 +770,7 @@ export function CapabilityView({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   className="btn btn-sm"
-                  disabled={busy || !canDelegate || !chosenSubAgent || !selectedCap.delegation ||
+                  disabled={busy || !canDelegate || !chosenSubAgent || !delTask.trim() || !selectedCap.delegation ||
                     selectedCap.delegation.depth >= selectedCap.delegation.max_depth}
                   onClick={() => void delegateChild(selectedCap)}
                 >

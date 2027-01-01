@@ -63,10 +63,15 @@ def use_demo_environment(*, check: bool, stage: str | None) -> int:
 async def check_startup() -> None:
     import httpx
 
-    from console.app import app
+    from console.app import create_app
+
+    app = create_app(db_path=":memory:")
 
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=transport, base_url="http://localhost") as client,
+    ):
         ready = await client.get("/api/ready")
         ready.raise_for_status()
         (await client.get("/")).raise_for_status()

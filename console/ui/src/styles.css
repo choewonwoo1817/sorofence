@@ -524,6 +524,8 @@ select.input {
 
 .seg {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 1px;
   padding: 1px;
@@ -916,6 +918,8 @@ select.input {
   padding-top: 2px;
 }
 .kv-k {
+  max-width: 62%;
+  overflow-wrap: anywhere;
   color: var(--text-3);
   flex-shrink: 0;
 }
@@ -1708,6 +1712,7 @@ select.input {
   gap: 6px;
 }
 .check-item {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2061,7 +2066,7 @@ select.input {
   }
 }
 
-/* ---------------------------------------------------------------- v5 capabilities */
+/* ---------------------------------------------------------------- capabilities */
 .cap-stats {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2235,7 +2240,18 @@ select.input {
   .rpc-ledger { display: none; }
   .topbar-right { gap: 6px; }
   .page-actions, .table-actions { justify-content: flex-start; flex-wrap: wrap; max-width: 100%; }
-  .panel-head { flex-wrap: wrap; }
+  .panel-head, .kv-row { flex-wrap: wrap; row-gap: 6px; }
+  .kv-k, .kv-v, .note-line { max-width: 100%; overflow-wrap: anywhere; }
+  .kv-v { text-align: left; }
+  .panel-title { flex-wrap: wrap; }
+  .panel-body .badge, .panel-actions .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
   .panel-actions { min-width: 0; max-width: 100%; }
 }
 @media (max-width: 370px) {

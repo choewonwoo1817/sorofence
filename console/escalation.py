@@ -28,7 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from x402_demo.storage import connect, default_db_path, is_memory_path
-from x402_demo.validation import is_valid_account_id
+from x402_demo.validation import ValidationError, is_valid_account_id, normalize_tx_hash
 
 from .policy_diff import ANALYSIS_VERSION, analyze_escalation_item, format_xlm
 from .preflight import DAY_SECONDS, I128_MAX, Policy, evaluate_rules
@@ -261,7 +261,7 @@ class EscalationQueue:
     """Thread-safe owner approval queue persisted in SQLite (WAL mode).
 
     Items are stored as JSON rows in the shared SoroFence SQLite database
-    (``ORBITGUARD_DB_PATH``, default ``.data/sorofence.db``) so a restart or a
+    (``SOROFENCE_DB_PATH``, default ``.data/sorofence.db``) so a restart or a
     second console process sees the same open/prepared/resolved items. Every
     mutation uses ``BEGIN IMMEDIATE`` under a ``threading.Lock``; ``db_path=":memory:"``
     gives an isolated throwaway queue for tests.
@@ -400,6 +400,14 @@ class EscalationQueue:
         }
         # Keep the existing SQLite index and match the recorded decision context
         # too. Different deployments or UTC budgets can share payment details.
+        source = str(denial.get("source") or "x402")
+        digest = denial.get("tx_hash")
+        if digest is not None:
+            try:
+                digest = normalize_tx_hash(digest)
+            except ValidationError:
+                outcome["detail"] = "invalid denial transaction hash"
+                return outcome
         dedupe_key = (agent_address, merchant_address, amount, reason)
         dedupe_json = json.dumps(list(dedupe_key), separators=(",", ":"))
         now = int(self._clock())
@@ -407,9 +415,8 @@ class EscalationQueue:
             conn = self._conn_for_write()
             conn.execute("BEGIN IMMEDIATE")
             try:
-                digest = denial.get("tx_hash")
-                if (denial.get("source", "x402") == "x402" and digest and
-                        conn.execute("SELECT 1 FROM escalation_closed WHERE tx_hash=?", (digest.lower(),)).fetchone()):
+                if (source == "x402" and digest and
+                        conn.execute("SELECT 1 FROM escalation_closed WHERE tx_hash=?", (digest,)).fetchone()):
                     conn.execute("COMMIT")
                     outcome.update(outcome="already_reviewed", deduplicated=True, detail="Payment already reviewed")
                     return outcome
@@ -422,7 +429,10 @@ class EscalationQueue:
                     existing = self._decode(row)
                     saved = existing.get("proposal") or {}
                     if (
-                        existing.get("contract_id") != context.get("contract_id")
+                        existing.get("source") != source
+                        or (existing.get("denial_tx_hash") or "").lower() != (digest or "")
+                        or existing.get("resource_id") != denial.get("resource_id")
+                        or existing.get("contract_id") != context.get("contract_id")
                         or existing.get("policy_before") != policy_before
                         or saved.get("params") != proposed_update["params"]
                         or saved.get("projected_decision") != proposed_update["projected_decision"]
@@ -456,7 +466,7 @@ class EscalationQueue:
                     "id": item_id,
                     "created_at": now,
                     "status": "open",
-                    "source": str(denial.get("source") or "x402"),
+                    "source": source,
                     "resource_id": denial.get("resource_id"),
                     "agent_id": denial.get("agent_id"),
                     "agent_address": agent_address,
@@ -467,7 +477,7 @@ class EscalationQueue:
                     "amount_xlm": format_xlm(amount),
                     "reason": reason,
                     "reason_label": REASON_LABELS.get(reason, reason),
-                    "denial_tx_hash": denial.get("tx_hash"),
+                    "denial_tx_hash": digest,
                     "contract_id": context.get("contract_id"),
                     "policy_source": context.get("policy_source"),
                     "policy_before": policy_before,
@@ -536,7 +546,7 @@ class EscalationQueue:
                 data.pop("blast_radius", None)
                 if prepared:
                     data["prepared"] = {k: v for k, v in prepared.items() if k not in ("policy_diff", "blast_radius")}
-                data["analysis_error"] = "Invalid policy snapshot. Dismiss this request and retry the payment."
+                data["analysis_error"] = "Invalid policy snapshot. Check the original receipt before requesting a new review."
         elif prepared.get("policy_diff"):
             data.update(policy_diff=prepared["policy_diff"], blast_radius=snapshot)
         return data

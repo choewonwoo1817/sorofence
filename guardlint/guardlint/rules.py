@@ -1513,7 +1513,7 @@ def detect_unbounded_delegation(parsed: ParsedFile) -> list[Finding]:
                 message=(
                     f"`{fn.name}` sub-delegates authority without enforcing both monotonic attenuation "
                     "(child amount <= parent amount and child expiry <= parent expiry) and budget conservation "
-                    "(deducting the delegated budget via checked_sub/saturating_sub or consuming the parent nullifier), "
+                    "(deducting the delegated amount from the stored parent budget), "
                     "allowing a sub-agent to inflate budget or outlive the parent grant."
                 ),
                 remediation=(
@@ -1809,7 +1809,7 @@ RULES: list[Rule] = [
         title="Delegated spend entrypoint missing replay nullifier",
         severity=Severity.HIGH,
         description=(
-            "A public delegated spend/execute entrypoint (capability/nonce/intent parameter or *;for principal) "
+            "A public delegated spend/execute entrypoint (capability/nonce/intent parameter or a principal in a *_for call) "
             "mutates state with no storage-backed single-use nullifier in the function or its helper call graph."
         ),
         remediation="Persist a per-capability nullifier and deny already-consumed ids deterministically before moving tokens.",
@@ -1846,7 +1846,7 @@ RULES: list[Rule] = [
         severity=Severity.HIGH,
         description=(
             "A public A2A capability delegation entrypoint does not enforce monotonic amount/expiry attenuation "
-            "and parent budget conservation (checked_sub / nullifier consumption), risking authority inflation."
+            "and parent budget conservation, risking authority inflation."
         ),
         remediation="Bound child amount & expiry by parent limits and deduct delegated budget with checked_sub.",
         reference=REFS["auth_framework"],

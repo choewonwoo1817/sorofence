@@ -18,6 +18,7 @@ def test_configured_path_reopens_same_database(monkeypatch, tmp_path, as_uri):
     assert not is_memory_path(configured)
     with closing(connect(default_db_path())) as db:
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert db.execute("PRAGMA synchronous").fetchone()[0] == 2
         db.execute("CREATE TABLE example (n INTEGER)")
         db.execute("INSERT INTO example VALUES (17)")
     assert target.is_file()
@@ -45,3 +46,33 @@ def test_disk_uri_named_like_memory_is_not_temporary():
     assert not is_memory_path("file:jobs?name=mode=memory")
     assert is_memory_path(":memory:")
     assert is_memory_path("file:jobs?mode=memory&cache=private")
+
+
+def test_same_delivery_order_across_seller_connections_and_restart(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from x402_demo.registry import ReplayError
+
+    db = tmp_path / "seller.db"
+    commitment = "a" * 64
+
+    def issue(state):
+        return state.issue("report", lambda nonce, expiry: {
+            "extra": {"delivery_commitment": commitment, "nonce": nonce, "expires_at": expiry}
+        }, delivery_commitment=commitment)
+
+    with X402State(db_path=db) as first, X402State(db_path=db) as second:
+        with ThreadPoolExecutor(max_workers=6) as workers:
+            records = list(workers.map(issue, [first, second] * 5))
+        assert len({r["nonce"] for r in records}) == first.stats()["issued_total"] == 1
+        first.commit(records[0]["nonce"], "b" * 64, resource_id="report", delivery={"ok": True})
+
+    # Reopen a database whose purchases predate the quote index.
+    with closing(connect(db)) as conn:
+        conn.execute("DROP TABLE x402_order_quotes")
+        conn.execute("DELETE FROM x402_meta WHERE key='quotes_indexed'")
+    with X402State(db_path=db) as reopened:
+        with pytest.raises(ReplayError) as error:
+            issue(reopened)
+        assert error.value.code == "already_paid"
+        assert reopened.stats()["issued_total"] == reopened.stats()["redeemed_count"] == 1

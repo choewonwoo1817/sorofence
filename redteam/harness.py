@@ -383,7 +383,7 @@ def rt05_payment_signature_replay() -> dict[str, Any]:
         },
         residual_limits=[
             "The on-chain SpendApproved event does not carry the x402 nonce; replay defence is anchored on the single-use nonce and the single-use settlement tx hash in the merchant registry, so one settlement can be redeemed at most once.",
-            "Production uses a WAL-mode SQLite registry (ORBITGUARD_DB_PATH, default .data/sorofence.db) so redemptions survive restarts; this deterministic harness uses an isolated in-memory store per scenario for reproducibility. Restart survival is proven in console/tests/test_persistence.py and redteam/results/testnet_live.json.",
+            "The console uses SQLite (SOROFENCE_DB_PATH, default .data/sorofence.db). Each scenario here uses isolated memory. See console/tests/test_persistence.py for restart checks.",
         ],
     )
 
@@ -571,7 +571,7 @@ def rt07_expired_timestamps() -> dict[str, Any]:
             "probe_e": _http(res_late) | {"tx_time_check": [c for c in res_late.body.get("checks", []) if c.get("id") == "tx_time"]},
         },
         residual_limits=[
-            "The challenge window check relies on the transaction's created_at (ledger close time) as reported by Soroban RPC, with a ±60 s skew allowance; an equivocating RPC is out of scope in v1 (same single-RPC trust assumption as the rest of verification).",
+            "The reported ledger close time must be at or after quote issuance. The 60-second tolerance applies only to expiry. This scenario uses one simulated RPC.",
         ],
     )
 
@@ -1583,8 +1583,8 @@ def rt20_autonomous_circuit_breaker_self_quarantine() -> dict[str, Any]:
             "to an authentic spend inside limits before the human owner intervenes."
         ),
         defense_layer=(
-            "SoroFence non-silent autonomous circuit breaker (impossible on reverting EVM gates): "
-            "3 consecutive denials commit AgentAutoQuarantined on-chain → AgentQuarantined"
+            "Local circuit breaker model: "
+            "3 consecutive denials trigger AgentAutoQuarantined → AgentQuarantined"
         ),
         expected="3 probes trip auto-quarantine · 4th authentic spend denied AgentQuarantined · owner clear resumes",
         outcome="blocked" if blocked else "bypassed",
@@ -1674,7 +1674,7 @@ def rt21_onchain_canary_capability_honeypot() -> dict[str, Any]:
             "planted decoy canary capability once, then attempts to drain a legitimate capability."
         ),
         defense_layer=(
-            "SoroFence on-chain canary trap (impossible on reverting EVM gates): 0 XLM transferred, "
+            "Local canary model: 0 XLM transferred, "
             "zero-tolerance immediate quarantine (CanaryTriggered → AgentQuarantined)"
         ),
         expected="Canary touch denied CanaryTriggered (0 XLM) + instant quarantine; real capability frozen AgentQuarantined",

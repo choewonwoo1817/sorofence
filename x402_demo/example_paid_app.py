@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from contextlib import ExitStack, asynccontextmanager
 from typing import Any
 
 from fastapi import Depends, FastAPI
@@ -36,8 +37,18 @@ DEFAULT_PORT = 8791
 
 
 def create_app(guard: OrbitGuardX402 | None = None) -> FastAPI:
-    app = FastAPI(title="SoroFence paid endpoint example", version="1.0.0")
-    active_guard = (guard or OrbitGuardX402.from_evidence()).install(app)
+    active_guard = guard or OrbitGuardX402.from_evidence()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            yield
+        finally:
+            if guard is None:
+                active_guard.service.close()
+
+    app = FastAPI(title="SoroFence paid endpoint example", version="1.0.0", lifespan=lifespan)
+    active_guard.install(app)
     premium_dependency = Depends(active_guard.paid("market-intel"))
     partner_dependency = Depends(active_guard.paid("partner-feed"))
 
@@ -61,8 +72,9 @@ async def check_routes() -> list[dict[str, Any]]:
     import httpx
 
     results = []
-    with X402State(db_path=":memory:") as state:
+    with X402State(db_path=":memory:") as state, ExitStack() as resources:
         guard = OrbitGuardX402.from_evidence(state=state)
+        resources.callback(guard.service.close)
         transport = httpx.ASGITransport(app=create_app(guard))
         async with httpx.AsyncClient(transport=transport, base_url=f"http://127.0.0.1:{DEFAULT_PORT}") as client:
             (await client.get("/health")).raise_for_status()

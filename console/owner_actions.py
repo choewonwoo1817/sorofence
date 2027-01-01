@@ -120,6 +120,15 @@ def build_call_args(action: str, params: dict[str, Any]) -> tuple[str, list[Any]
     raise OwnerActionError("unknown_action", f"action must be one of {', '.join(ACTIONS)}")
 
 
+def _vault_owner(contract_id: str, rehearsal_vault: tuple[str, str] | None) -> str | None:
+    """The standalone rehearsal accepts only its own in-memory deployment."""
+    if rehearsal_vault is not None:
+        vault, owner = rehearsal_vault
+        return owner if contract_id == vault else None
+    evidence = evidence_for_contract(contract_id)
+    return evidence.get("accounts", {}).get("owner") if evidence else None
+
+
 def prepare_owner_tx(
     *,
     contract_id: str,
@@ -128,6 +137,7 @@ def prepare_owner_tx(
     params: dict[str, Any] | None = None,
     rpc: SorobanRpcClient | None = None,
     rpc_url: str = RPC_URL,
+    rehearsal_vault: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     try:
         contract_id = validate_contract_id(contract_id)
@@ -135,10 +145,10 @@ def prepare_owner_tx(
     except ValidationError as exc:
         code = "invalid_contract_id" if exc.code == "invalid_contract_id" else "invalid_owner"
         raise OwnerActionError(code, exc.detail) from exc
-    deployment = evidence_for_contract(contract_id)
-    if not deployment:
+    recorded_owner = _vault_owner(contract_id, rehearsal_vault)
+    if not recorded_owner:
         raise OwnerActionError("unknown_vault", "Select a recorded SoroFence vault", status=403)
-    if deployment.get("accounts", {}).get("owner") != owner:
+    if recorded_owner != owner:
         raise OwnerActionError("not_vault_owner", "Select the recorded vault owner", status=403)
     method, args, summary = build_call_args(action, params or {})
     try:
@@ -193,11 +203,15 @@ def prepare_owner_tx(
         "network": "stellar:testnet",
         "network_passphrase": NETWORK_PASSPHRASE,
         "xdr": xdr_text,
+        "hash": prepared.hash_hex(),
         "explorer_base": "https://stellar.expert/explorer/testnet",
     }
 
 
-def submit_signed_tx(signed_xdr: str, *, rpc: SorobanRpcClient | None = None, rpc_url: str = RPC_URL) -> dict[str, Any]:
+def submit_signed_tx(
+    signed_xdr: str, *, rpc: SorobanRpcClient | None = None, rpc_url: str = RPC_URL, expected_hash: str | None = None,
+    rehearsal_vault: tuple[str, str] | None = None,
+) -> dict[str, Any]:
     if not isinstance(signed_xdr, str) or not signed_xdr or len(signed_xdr) > MAX_SIGNED_XDR_CHARS:
         raise OwnerActionError("invalid_transaction", "signed transaction XDR is empty or too large")
     try:
@@ -213,12 +227,14 @@ def submit_signed_tx(signed_xdr: str, *, rpc: SorobanRpcClient | None = None, rp
     if not call or op.source is not None:
         raise OwnerActionError("invalid_transaction", "expected one owner invocation from the transaction source")
     contract_id = Address.from_xdr_sc_address(call.contract_address).address
-    evidence = evidence_for_contract(contract_id)
-    if (not evidence or call.function_name.sc_symbol not in {action.encode() for action in ACTIONS}
-            or tx.source.account_id != evidence.get("accounts", {}).get("owner")):
+    recorded_owner = _vault_owner(contract_id, rehearsal_vault)
+    if (not recorded_owner or call.function_name.sc_symbol not in {action.encode() for action in ACTIONS}
+            or tx.source.account_id != recorded_owner):
         raise OwnerActionError("invalid_transaction", "expected a known vault, owner and control action")
     owner_key = Keypair.from_public_key(tx.source.account_id)
     digest = envelope.hash()
+    if expected_hash is not None and digest.hex() != expected_hash:
+        raise OwnerActionError("transaction_changed", "signed transaction differs from the prepared action")
     for signature in envelope.signatures:
         if signature.signature_hint != owner_key.signature_hint():
             continue
@@ -230,38 +246,35 @@ def submit_signed_tx(signed_xdr: str, *, rpc: SorobanRpcClient | None = None, rp
     else:
         raise OwnerActionError("invalid_transaction", "expected a valid Testnet owner signature")
     with closing(SorobanServer(rpc.rpc_url if rpc else rpc_url)) as server:
-        return _submit_and_poll(server, signed_xdr)
+        return _submit_and_poll(server, signed_xdr, digest.hex())
 
 
-def _submit_and_poll(server: SorobanServer, signed_xdr: str) -> dict[str, Any]:
-    try:
-        sent = server.send_transaction(signed_xdr)
-    except Exception as exc:  # noqa: BLE001
-        raise OwnerActionError("submit_failed", "sendTransaction failed", status=502) from exc
-    status = sent.status
-    status = str(getattr(status, "value", status)).upper()
-    tx_hash = sent.hash
-    if status not in ("PENDING", "DUPLICATE"):
-        detail = getattr(sent, "error_result_xdr", None) or ""
-        return {
-            "ok": False,
-            "status": status,
-            "hash": tx_hash,
-            "error": f"RPC rejected the transaction ({status}) {detail}"[:MAX_ERROR_DETAIL_CHARS],
-        }
-    # Once RPC has accepted the transaction, a read failure cannot tell us
-    # whether the operation succeeded. Keep the hash available for follow-up.
+def _submit_and_poll(server: SorobanServer, signed_xdr: str, tx_hash: str) -> dict[str, Any]:
+    """A lost acknowledgement may follow acceptance. Only poll the signed transaction."""
     result = {
         "ok": False,
         "status": "UNCONFIRMED",
         "hash": tx_hash,
-        "explorer_url": f"https://stellar.expert/explorer/testnet/tx/{tx_hash}" if tx_hash else None,
+        "explorer_url": f"https://stellar.expert/explorer/testnet/tx/{tx_hash}",
     }
     try:
+        sent = server.send_transaction(signed_xdr)
+    except Exception:  # The original transaction may still settle.
+        sent = None
+    if sent is not None and sent.hash == tx_hash:
+        status = str(getattr(sent.status, "value", sent.status)).upper()
+        if status == "ERROR":
+            detail = getattr(sent, "error_result_xdr", None) or ""
+            result.update(status=status, error=f"RPC rejected the transaction ({status}) {detail}"[:MAX_ERROR_DETAIL_CHARS])
+            return result
+    try:
         final = server.poll_transaction(tx_hash)
-    except Exception:  # noqa: BLE001
+    except Exception:
+        return result
+    if getattr(final, "transaction_hash", None) != tx_hash:
         return result
     final_status = str(getattr(final.status, "value", final.status)).upper()
-    if final_status in ("SUCCESS", "FAILED"):
-        result.update(ok=final_status == "SUCCESS", status=final_status, ledger=getattr(final, "ledger", None))
+    ledger = getattr(final, "ledger", None)
+    if final_status in ("SUCCESS", "FAILED") and type(ledger) is int and ledger > 0:
+        result.update(ok=final_status == "SUCCESS", status=final_status, ledger=ledger)
     return result

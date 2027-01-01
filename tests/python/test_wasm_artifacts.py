@@ -102,7 +102,7 @@ def test_rebuild_stops_before_build_when_rust_override_is_ignored(monkeypatch, c
 
     def version(args, **kwargs):
         assert args == ["rustc", "--version"]
-        assert kwargs["env"]["RUSTUP_TOOLCHAIN"] == module["V10_RUST"]
+        assert kwargs["env"]["RUSTUP_TOOLCHAIN"] == module["BUILD_RUST"]
         return "rustc 1.99.1 (test)"
 
     monkeypatch.setattr(sys, "argv", [str(script), "--rebuild"])
@@ -119,7 +119,7 @@ def test_source_snapshot_is_self_contained_and_rebuild_checks_it_first(tmp_path,
     archive.parent.mkdir()
     shutil.copyfile(ROOT / "docs" / archive.name, archive)
     module = runpy.run_path(str(script))
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == module["V10_DIGEST"]
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == module["REGISTRY_DIGEST"]
     with zipfile.ZipFile(archive) as z:
         expected = {"Cargo.toml", "Cargo.lock", "contracts/orbitguard-policy/src/test.rs",
                     "shared/parity_vectors.json", "shared/capability_parity_vectors.json"}

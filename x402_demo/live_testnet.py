@@ -182,22 +182,29 @@ class _Chain:
         tx_hash = prepared.hash_hex()
         if before_send is not None:
             before_send(tx_hash)
-        sent = _retry(lambda: self.server.send_transaction(prepared), label=f"send {kind}")
-        status = str(getattr(sent.status, "value", sent.status)).upper()
-        if status not in ("PENDING", "DUPLICATE"):
-            detail = getattr(sent, "error_result_xdr", None) or ""
-            raise LiveDemoError(
-                "tx_rejected", f"{label}: sendTransaction {status} {str(detail)[:MAX_LOG_CHARS]}"
-            )
-        final = _retry(lambda: self.server.poll_transaction(tx_hash, max_attempts=25), label=f"poll {kind}")
+        # A transport failure may follow acceptance. Never issue a second send to find out.
+        try:
+            sent = self.server.send_transaction(prepared)
+        except Exception:
+            sent = None
+        if sent is not None and sent.hash == tx_hash and str(getattr(sent.status, "value", sent.status)).upper() == "ERROR":
+            raise LiveDemoError("tx_rejected", f"{label}: RPC rejected transaction {tx_hash}")
+        unknown = f"{label}: unconfirmed transaction {tx_hash}. Check the original receipt before retrying."
+        try:
+            final = _retry(lambda: self.server.poll_transaction(tx_hash, max_attempts=25), label=f"poll {kind}")
+        except LiveDemoError as exc:
+            raise LiveDemoError("tx_unconfirmed", unknown) from exc
         final_status = str(getattr(final.status, "value", final.status)).upper()
-        if final_status != "SUCCESS":
-            raise LiveDemoError("tx_failed", f"{label}: transaction {tx_hash} ended {final_status}")
+        if (getattr(final, "transaction_hash", None) != tx_hash or type(final.ledger) is not int
+                or final.ledger <= 0 or final_status not in ("SUCCESS", "FAILED")):
+            raise LiveDemoError("tx_unconfirmed", unknown)
+        if final_status == "FAILED":
+            raise LiveDemoError("tx_failed", f"{label}: transaction {tx_hash} failed")
         record = {
             "kind": kind,
             "label": label,
             "hash": tx_hash,
-            "ledger": int(final.ledger or 0),
+            "ledger": final.ledger,
             "explorer": f"{EXPLORER_BASE}/tx/{tx_hash}",
         }
         self.transactions.append(record)
@@ -690,6 +697,8 @@ def render_markdown(result: dict[str, Any]) -> str:
     command = "python3 scripts/demo-live-x402.py"
     if result.get("payment_method") == "spend_with_capability":
         command += " --capability"
+    if result.get("delivery"):
+        command += " --recover-delivery"
     lines: list[str] = [
         "# SoroFence live x402 demo — real Stellar Testnet run",
         "",

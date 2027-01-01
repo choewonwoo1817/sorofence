@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import {
   endpoints,
@@ -228,7 +228,7 @@ export function Overview({ lang, live, state, stateError, catalog, loading, refr
                   ))}
                 </div>
               </Panel>
-              <PreviewPanel lang={lang} agents={agents} catalog={catalog} />
+              <PreviewPanel key={live?.contract_id} lang={lang} agents={agents} catalog={catalog} />
             </div>
 
             <div className="stack">
@@ -597,6 +597,7 @@ function PreviewPanel({ lang, agents, catalog }: { lang: Lang; agents: LiveAgent
   const [amount, setAmount] = useState("1.5");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<LivePreviewResponse | null>(null);
+  const previewSequence = useRef(0);
   const [requestError, setRequestError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -609,20 +610,23 @@ function PreviewPanel({ lang, agents, catalog }: { lang: Lang; agents: LiveAgent
   useEffect(() => {
     setResult(null);
     setRequestError(null);
+    setRunning(false);
+    return () => { previewSequence.current++; };
   }, [agentId, merchant, amount]);
 
   const run = async (event: React.FormEvent) => {
     event.preventDefault();
+    const request = ++previewSequence.current;
     setRunning(true);
     setResult(null);
     setRequestError(null);
     try {
-      setResult(await endpoints.livePreview(agentId, merchant, amount));
+      const preview = await endpoints.livePreview(agentId, merchant, amount);
+      if (request === previewSequence.current) setResult(preview);
     } catch (err) {
-      setRequestError(String(err));
-      setResult(null);
+      if (request === previewSequence.current) setRequestError(String(err));
     } finally {
-      setRunning(false);
+      if (request === previewSequence.current) setRunning(false);
     }
   };
 

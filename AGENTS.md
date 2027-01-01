@@ -129,7 +129,8 @@ stellar contract build
 (cd guardlint && python3 -m guardlint scan ../contracts/orbitguard-policy/src ../contracts/sorofence-smart-account/src/lib.rs ../contracts/sorofence-zk-budget/src/lib.rs ../contracts/sorofence-immune-registry/src/lib.rs --fail-on low --no-color)
 
 # Python suites (Core, BN254 ZK, GuardLint, Console, x402, MCP 10 tools, 27 local checks + 1 record check, A/B/C Eval)
-python3 -m pytest -q tests/python redteam/tests guardlint/tests orbitguard_mcp/tests
+python3 -m pytest -q tests/python redteam/tests orbitguard_mcp/tests
+(cd guardlint && python3 -m pytest -q)
 (cd console && python3 -m pytest -q)
 
 # JS helpers + @sorofence/sdk TypeScript/JS SDK

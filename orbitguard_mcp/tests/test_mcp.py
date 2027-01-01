@@ -93,7 +93,6 @@ def test_check_policy_onchain_calls_preview_spend_with_resolved_addresses():
     assert structured["amount"] == str(int(1.5 * XLM))
     assert rpc.calls == [(structured["contract_id"], AGENT_RESEARCH, MERCHANT_DATA_API, 15_000_000)]
     assert "APPROVED" in text and "preview_spend" in structured["authority"]
-    assert "APPROVED" in text
 
 
 def test_check_policy_onchain_reports_denial_and_rpc_failure():
@@ -125,6 +124,23 @@ def test_check_policy_snapshot_mode_evaluates_recorded_deployment():
         {"agent": "agent-unknown", "merchant": "merchant-data-api", "amount_xlm": "1", "mode": "snapshot"}
     )
     assert unknown["reason"] == "AgentNotRegistered"
+
+
+def test_snapshot_uses_each_agents_spending_day(tmp_path):
+    path = Path("deploy/x402-session-evidence.json")
+    doc = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    agent = next(item for item in doc["snapshot"]["agents"] if item["id"] == "agent-research")
+    agent["day"] -= 1
+    (tmp_path / path).parent.mkdir()
+    args = {"agent": "agent-research", "merchant": "merchant-data-api", "amount_xlm": "1", "mode": "snapshot"}
+    (tmp_path / path).write_text(json.dumps(doc), encoding="utf-8")
+    result, _ = _service(DownRpc(), root=tmp_path).check_policy(args)
+    assert result["approved"] and result["spent_today"] == str(XLM)
+    assert result["daily_remaining"] == str(9 * XLM)
+    agent["policy"]["active"] = "false"
+    (tmp_path / path).write_text(json.dumps(doc), encoding="utf-8")
+    invalid, _ = _service(DownRpc(), root=tmp_path).check_policy(args)
+    assert invalid["error"] == "invalid_snapshot"
 
 
 def test_check_policy_rejects_bad_arguments():
@@ -772,7 +788,7 @@ def test_capability_tool_mint_inspect_redeem_swap_replay_and_revoke():
     assert replay["receipt"]["reason"] == "CapabilityReplayed" and "CapabilityReplayed" in replay_text
 
     # Cross-agent hijack, amount above cap, revoke and missing capability.
-    minted2, _ = service.capability({"action": "mint", "resource": "threat-feed", "max_amount_xlm": "1.5"})
+    minted2, _ = service.capability({"action": "mint", "task_id": "second-order", "resource": "threat-feed", "max_amount_xlm": "1.5"})
     cap2 = minted2["cap_id"]
     hijack, _ = service.capability({"action": "redeem", "cap_id": cap2, "agent": "agent-outreach"})
     assert hijack["receipt"]["reason"] == "CapabilityAgentMismatch"
@@ -813,16 +829,16 @@ def test_capability_redteam_tool_runs_all_or_one_scenario():
 
 def test_delegation_reports_only_new_cascades():
     service = _service(StubRpc())
-    for _ in range(2):
-        root, _ = service.capability({"action": "mint", "expiry_offset_ledgers": 7})
+    for index in range(2):
+        root, _ = service.capability({"action": "mint", "task_id": f"order-{index}", "expiry_offset_ledgers": 7})
         service.delegate_capability({"action": "enable"})
-        child, _ = service.delegate_capability({"action": "delegate"})
+        child, _ = service.delegate_capability({"action": "delegate", "task_id": f"child-{index}"})
         assert child["child"]["expiry_ledger"] == root["ledger"] + 7
         parent, _ = service.delegate_capability({"action": "inspect"})
         assert parent["capability"]["max_amount"] == child["parent_remaining_amount"] == str(XLM)
         grandchild, _ = service.delegate_capability({
             "action": "delegate", "parent_cap_id": child["child_cap_id"],
-            "sub_agent": "agent-research", "child_max_amount_xlm": "0.25",
+            "sub_agent": "agent-research", "child_max_amount_xlm": "0.25", "task_id": "grandchild",
         })
         revoked, _ = service.delegate_capability({"action": "revoke_root"})
         assert grandchild["error"] == "SelfDelegationNotAllowed"
@@ -831,7 +847,7 @@ def test_delegation_reports_only_new_cascades():
     assert repeated["cascaded_children"] == []
 
 
-def test_v7_mcp_delegate_and_active_defense_tools(monkeypatch):
+def test_mcp_delegate_and_active_defense_tools(monkeypatch):
     service = _service(StubRpc())
     minted, _ = service.capability({"action": "mint", "resource": "market-intel", "max_amount_xlm": "3"})
     root_id = minted["cap_id"]
@@ -972,7 +988,7 @@ def test_budget_decision_is_distinct_from_tool_failure(monkeypatch):
     assert failed["structuredContent"]["error"] == "ZkProofInvalid"
 
 
-def test_v10_mcp_zk_budget_and_immune_check_tools():
+def test_mcp_zk_budget_and_immune_check_tools():
     service = _service(StubRpc())
 
     # 1. Valid BN254 ZK proof (4.0 + 5.0 <= hidden 10.0 XLM) -> verified
@@ -1093,3 +1109,17 @@ def test_disabling_a_tripped_breaker_records_the_vault_owner():
     service.active_defense({"action": "configure_breaker", "agent": "agent-research", "max_consecutive_denials": 0})
     owner = service._accounts_for(service._default_contract())["owner"]
     assert service._capability_state().audit_chain_entries[-1]["merchant"] == owner
+
+
+def test_mcp_rejects_new_ids_for_a_previously_issued_order():
+    from concurrent.futures import ThreadPoolExecutor
+
+    service = _service(StubRpc())
+    args = {"action": "mint", "task_id": "original"}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        replies = list(pool.map(lambda _: service.capability(args)[0], range(10)))
+    first, = [item for item in replies if item["ok"]]
+    assert {item["cap_id"] for item in replies} == {first["cap_id"]}
+    service.capability({"action": "revoke", "cap_id": first["cap_id"]})
+    other, _ = service.capability({**args, "cap_id": "ab" * 32, "resource": "another"})
+    assert other["error"] == "order_already_issued" and other["cap_id"] == first["cap_id"]

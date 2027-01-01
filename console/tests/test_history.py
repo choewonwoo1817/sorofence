@@ -88,8 +88,11 @@ def test_sponsored_spend_binds_inner_result_to_the_original_call():
     sponsor = Keypair.random()
     outer = TransactionBuilder.build_fee_bump_transaction(sponsor.public_key, 10000000, inner, network)
     outer.sign(sponsor)
+    regular = row.copy()
     row.update(envelope_xdr=outer.to_xdr(), hash=outer.hash_hex())
     tx["hash"] = row["hash"]
+    with pytest.raises(ValueError, match="Expected fee bump"):
+        history.check_transaction(row, tx)
     result = xdr.TransactionResult.from_xdr(row["result_xdr"])
     pair = xdr.InnerTransactionResultPair(xdr.Hash(inner.hash()), xdr.InnerTransactionResult(
         result.fee_charged, xdr.InnerTransactionResultResult(result.result.code, result.result.results),
@@ -97,6 +100,11 @@ def test_sponsored_spend_binds_inner_result_to_the_original_call():
     result.result = xdr.TransactionResultResult(xdr.TransactionResultCode.txFEE_BUMP_INNER_SUCCESS, pair)
     row["result_xdr"] = result.to_xdr()
     assert history.verify_spend(row, doc, tx)["data"]["amount"] == int(tx["amount"])
+    history.check_transaction(row, tx)
+    with pytest.raises(ValueError, match="inner transaction"):
+        history.check_transaction(dict(regular, result_xdr=row["result_xdr"]), dict(tx, hash=regular["hash"]))
     pair.transaction_hash = xdr.Hash(bytes(32))
+    with pytest.raises(ValueError, match="inner transaction"):
+        history.check_transaction(dict(row, result_xdr=result.to_xdr()), tx)
     with pytest.raises(ValueError, match="inner transaction"):
         history.verify_spend(dict(row, result_xdr=result.to_xdr()), doc, tx)

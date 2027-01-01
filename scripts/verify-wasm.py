@@ -15,9 +15,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-V10_SOURCE = ROOT / "docs" / "registry-source.zip"
-V10_DIGEST = "2dd5dc94d74de22be4d0fab1b497415b2864ee6194475e2efb14f82fa5b24528"
-V10_RUST = "1.101.0"
+REGISTRY_SOURCE = ROOT / "docs" / "registry-source.zip"
+REGISTRY_DIGEST = "2dd5dc94d74de22be4d0fab1b497415b2864ee6194475e2efb14f82fa5b24528"
+BUILD_RUST = "1.101.0"
 DEFAULT_DIR = ROOT / "target" / "wasm32v1-none" / "release"
 ARTIFACTS = {
     "orbitguard_policy.wasm": ("org_a_sentinel_policy", "org_d_policy"),
@@ -76,8 +76,8 @@ def current_inputs(*, payment: bool = False, purchase: bool = False, trial: bool
 
 
 def verified_snapshot() -> zipfile.ZipFile:
-    raw = V10_SOURCE.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != V10_DIGEST:
+    raw = REGISTRY_SOURCE.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != REGISTRY_DIGEST:
         raise ValueError("The registry source archive differs from the published snapshot.")
     return zipfile.ZipFile(io.BytesIO(raw))
 
@@ -125,8 +125,8 @@ def main() -> int:
     if args.current or args.payment or args.purchase or args.trial:
         try:
             inputs = current_inputs(payment=args.payment, purchase=args.purchase, trial=args.trial)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"Cannot verify current rehearsal source ({exc})")
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+            print(f"Cannot verify selected build inputs ({exc})")
             return 2
         print(f"{len(inputs)}/{len(inputs)} contract inputs match the selected build.")
     if args.compare_source:
@@ -135,11 +135,11 @@ def main() -> int:
         return compare(args.dir, current=args.current, payment=args.payment, purchase=args.purchase, trial=args.trial)
 
     # Use the exact historical workspace. Do not replace the checkout or its target directory.
-    label = "checkout" if args.current else TRIAL_ARCHIVE.name if args.trial else PURCHASE_ARCHIVE.name if args.purchase else PAYMENT_ARCHIVE.name if args.payment else V10_SOURCE.name
-    print(f"Building {label} with Rust {V10_RUST} and Stellar CLI 30.1.0", flush=True)
+    label = "checkout" if args.current else TRIAL_ARCHIVE.name if args.trial else PURCHASE_ARCHIVE.name if args.purchase else PAYMENT_ARCHIVE.name if args.payment else REGISTRY_SOURCE.name
+    print(f"Building {label} with Rust {BUILD_RUST} and Stellar CLI 30.1.0", flush=True)
     with tempfile.TemporaryDirectory(prefix="sorofence-registry-") as temp:
         workspace = Path(temp)
-        env = {**os.environ, "RUSTUP_TOOLCHAIN": V10_RUST, "CARGO_TARGET_DIR": str(workspace / "target")}
+        env = {**os.environ, "RUSTUP_TOOLCHAIN": BUILD_RUST, "CARGO_TARGET_DIR": str(workspace / "target")}
         try:
             if inputs is None:
                 with verified_snapshot() as snapshot:
@@ -150,8 +150,8 @@ def main() -> int:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(data)
             compiler = subprocess.check_output(["rustc", "--version"], cwd=workspace, env=env, text=True)
-            if compiler.split()[:2] != ["rustc", V10_RUST]:
-                print(f"Expected Rust {V10_RUST}, got {compiler.strip()}. Check rustup and PATH.")
+            if compiler.split()[:2] != ["rustc", BUILD_RUST]:
+                print(f"Expected Rust {BUILD_RUST}, got {compiler.strip()}. Check rustup and PATH.")
                 return 2
             version = subprocess.check_output(["stellar", "--version"], cwd=workspace, env=env, text=True)
             if version.split()[:2] != ["stellar", "30.1.0"]:

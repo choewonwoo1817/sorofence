@@ -63,7 +63,9 @@ def load_json(path: Path) -> dict[str, Any] | None:
 
 
 def _recorded_audit_matches(policy: dict[str, Any]) -> bool:
-    """Compare saved audit metadata to its transaction rows, without recomputing the chain."""
+    """Match the saved transactions and independently recompute their audit head."""
+    from sorofence_core.capability import verify_audit_chain
+
     entries = policy.get("audit_chain_entries")
     verification = policy.get("audit_chain_verification")
     if not isinstance(entries, list) or not entries or not isinstance(verification, dict):
@@ -88,7 +90,7 @@ def _recorded_audit_matches(policy: dict[str, Any]) -> bool:
             return False
         if seq > 1 and entry.get("prev_head") != entries[seq - 2]["new_head"]:
             return False
-    return entries[-1]["new_head"] == head
+    return verify_audit_chain(entries, expected_head=head, expected_seq=len(entries))["ok"]
 
 
 _TRIAL_SCHEMAS = {
@@ -227,7 +229,7 @@ def _timeline(doc: dict[str, Any] | None, single_report: bool) -> dict[str, Any]
     for role in roles:
         contract = contracts.get(role)
         cid = contract.get("contract_id") if isinstance(contract, dict) else None
-        if not isinstance(cid, str) or not re.fullmatch("C[A-Z2-7]{55}", cid):
+        if not is_valid_contract_id(cid):
             return None
         ids[role] = cid
     if len(set(ids.values())) != len(ids):
@@ -390,7 +392,7 @@ def _deployment(path: Path, kind: str) -> dict[str, Any] | None:
         return None
     if data.get("status") == "DEPLOYED":
         cid = data.get("contract_id")
-        if not isinstance(cid, str) or not re.fullmatch("C[A-Z2-7]{55}", cid):
+        if not is_valid_contract_id(cid):
             return None
     return data
 

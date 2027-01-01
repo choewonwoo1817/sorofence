@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from stellar_sdk import Account, Keypair, Network, TransactionBuilder, scval
+from stellar_sdk import Account, Keypair, Network, TransactionBuilder, TransactionEnvelope, scval
 from stellar_sdk.soroban_rpc import GetTransactionStatus, SendTransactionStatus
 
 from console.app import SimulationRuntime, create_app
@@ -212,18 +212,23 @@ def test_f17_update_policy_rejects_floats_and_scientific_notation(policy):
         (SendTransactionStatus.PENDING, GetTransactionStatus.NOT_FOUND, "UNCONFIRMED"),
         (SendTransactionStatus.DUPLICATE, TimeoutError(), "UNCONFIRMED"),
         (SendTransactionStatus.ERROR, None, "ERROR"),
-        (ConnectionError(), None, "submit_failed"),
+        (ConnectionError(), TimeoutError(), "UNCONFIRMED"),
+        (TimeoutError(), GetTransactionStatus.SUCCESS, "SUCCESS"),
+        ("different_hash", GetTransactionStatus.SUCCESS, "SUCCESS"),
+        (SendTransactionStatus.PENDING, "different_hash", "UNCONFIRMED"),
+        (SendTransactionStatus.PENDING, "missing_ledger", "UNCONFIRMED"),
     ],
 )
 def test_owner_rpc_lifetime_and_receipt(monkeypatch, initial, final, expected):
     events = []
-    tx_hash = "ab" * 32
 
     class Server:
         def send_transaction(self, text):
             events.append("send")
             if isinstance(initial, Exception):
                 raise initial
+            if initial == "different_hash":
+                return SimpleNamespace(status=SendTransactionStatus.ERROR, hash="00" * 32)
             return SimpleNamespace(status=initial, hash=tx_hash)
 
         def poll_transaction(self, lookup):
@@ -231,7 +236,11 @@ def test_owner_rpc_lifetime_and_receipt(monkeypatch, initial, final, expected):
             events.append("poll")
             if isinstance(final, Exception):
                 raise final
-            return SimpleNamespace(status=final, ledger=123)
+            if final in ("different_hash", "missing_ledger"):
+                return SimpleNamespace(status=GetTransactionStatus.SUCCESS,
+                                       transaction_hash="00" * 32 if final == "different_hash" else tx_hash,
+                                       ledger=None if final == "missing_ledger" else 123)
+            return SimpleNamespace(status=final, ledger=123, transaction_hash=lookup)
 
         def close(self):
             events.append("close")
@@ -250,21 +259,19 @@ def test_owner_rpc_lifetime_and_receipt(monkeypatch, initial, final, expected):
     assert not events
     envelope.signatures.clear()
     envelope.sign(owner)
-    if expected == "submit_failed":
-        with pytest.raises(OwnerActionError) as error:
-            submit_signed_tx(envelope.to_xdr())
-        assert error.value.code == expected
-    else:
-        result = submit_signed_tx(envelope.to_xdr())
-        assert result["status"] == expected
-        assert result["hash"] == tx_hash
-        assert result["ok"] == (expected == "SUCCESS")
-        if final is not None:
-            assert result["explorer_url"].endswith("/" + tx_hash)
-        if expected == "UNCONFIRMED":
-            assert "ledger" not in result
-        if expected in {"SUCCESS", "FAILED"}:
-            assert result["ledger"] == 123
+    tx_hash = envelope.hash_hex()
+    with pytest.raises(OwnerActionError, match="differs from the prepared action"):
+        submit_signed_tx(envelope.to_xdr(), expected_hash="0" * 64)
+    assert not events
+    result = submit_signed_tx(envelope.to_xdr(), expected_hash=tx_hash)
+    assert result["status"] == expected
+    assert result["hash"] == tx_hash
+    assert result["ok"] == (expected == "SUCCESS")
+    assert result["explorer_url"].endswith("/" + tx_hash)
+    if expected == "UNCONFIRMED":
+        assert "ledger" not in result
+    if expected in {"SUCCESS", "FAILED"}:
+        assert result["ledger"] == 123
     assert events == (["send", "poll", "close"] if final is not None else ["send", "close"])
 
 
@@ -293,6 +300,46 @@ def test_owner_preview_preserves_large_stroop_values_in_unsigned_call(monkeypatc
         params={"agent": RESEARCH, "policy": {"per_tx_limit": str(limit), "daily_limit": str(maximum),
                                               "expires_at": str(expiry), "allowed_merchants": [VALID_MERCHANT]}},
     )
+    assert result["hash"] == TransactionEnvelope.from_xdr(result["xdr"], Network.TESTNET_NETWORK_PASSPHRASE).hash_hex()
     for field, amount in (("per_tx_limit", limit), ("daily_limit", maximum), ("expires_at", expiry)):
         assert captured[0][field] == amount
         assert result["summary"]["policy"][field] == str(amount)
+
+
+def test_isolated_owner_rehearsal_round_trip(monkeypatch):
+    owner = Keypair.random()
+    rpc = FakeRpc(make_evidence())
+    rpc.get_config = lambda cid: {"owner": owner.public_key}
+    live = LiveRpcService(rpc, ttl_seconds=60, clock=lambda: 0.0)
+    monkeypatch.setattr("console.owner_actions.evidence_for_contract", lambda cid: None)
+
+    class Server:
+        def load_account(self, address):
+            return Account(address, 1)
+
+        def prepare_transaction(self, envelope):
+            return envelope
+
+        def send_transaction(self, text):
+            tx = TransactionEnvelope.from_xdr(text, Network.TESTNET_NETWORK_PASSPHRASE)
+            return SimpleNamespace(hash=tx.hash_hex(), status=SendTransactionStatus.PENDING)
+
+        def poll_transaction(self, lookup):
+            return SimpleNamespace(status=GetTransactionStatus.SUCCESS, ledger=123, transaction_hash=lookup)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("console.owner_actions.SorobanServer", lambda url: Server())
+    request = {"contract_id": CONTRACT, "owner": owner.public_key, "action": "set_paused", "params": {"paused": True}}
+    app = create_app(live_service=live, db_path=":memory:", rehearsal_vault=(CONTRACT, owner.public_key))
+    with TestClient(app) as rehearsal, TestClient(create_app(live_service=live, db_path=":memory:")) as normal:
+        assert normal.post("/api/owner/prepare", json=request).json()["detail"]["code"] == "unknown_vault"
+        other = rehearsal.post("/api/owner/prepare", json={**request, "owner": RESEARCH})
+        assert other.json()["detail"]["code"] == "not_vault_owner"
+        preview = rehearsal.post("/api/owner/prepare", json=request).json()
+        envelope = TransactionEnvelope.from_xdr(preview["xdr"], Network.TESTNET_NETWORK_PASSPHRASE)
+        envelope.sign(owner)
+        body = {"signed_xdr": envelope.to_xdr(), "expected_hash": preview["hash"]}
+        assert normal.post("/api/owner/submit", json=body).status_code == 400
+        assert rehearsal.post("/api/owner/submit", json=body).json()["status"] == "SUCCESS"

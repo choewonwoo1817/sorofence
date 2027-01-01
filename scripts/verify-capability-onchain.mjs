@@ -5,7 +5,7 @@
  *
  * Runs with ephemeral Friendbot accounts. Checks the returned decisions for
  * single-use spending, delegated amounts, parent revocation, quarantine and
- * recovery. This run does not read back the remaining parent balance.
+ * recovery. Checks the remaining parent allowance after each delegation.
  *
  * Records simulation budgets and transaction results for measured calls.
  * Fields include tx_hash, ledger, fee_charged_stroops, min_resource_fee_stroops,
@@ -81,7 +81,7 @@ export function rehearsalOutcome(method, native, expectedReason, expectedAmount)
   throw new Error(`Unexpected return value from ${method}`);
 }
 
-async function callAndMeasure({ rpc, contractId, signer, method, args, id, label, expectedReason, expectedAmount }) {
+async function callAndMeasure({ rpc, contractId, signer, method, args, id, label, expectedReason, expectedAmount, expectedRemaining }) {
   const contract = new Contract(contractId);
   const op = contract.call(method, ...args);
 
@@ -113,7 +113,22 @@ async function callAndMeasure({ rpc, contractId, signer, method, args, id, label
   const native = scValToNative(submitted.returnValue);
   const outcomeText = rehearsalOutcome(method, native, expectedReason, expectedAmount);
 
+  let remaining;
+  if (method === "delegate_capability") {
+    const read = method => og.simulateCall({
+      rpc, contractId, sourcePublicKey: signer.publicKey(), method, args: [args[0]],
+    });
+    const parent = await read("get_capability");
+    const lineage = await read("get_delegation_meta");
+    remaining = parent.native?.max_amount;
+    const delegated = lineage.native?.delegated_amount;
+    if (!parent.ok || !lineage.ok || typeof remaining !== "bigint" || typeof delegated !== "bigint" ||
+        remaining !== expectedRemaining || remaining + delegated !== 5n * XLM) {
+      throw new Error(`[${id}] parent and delegated amounts do not match the original 5 XLM grant`);
+    }
+  }
   const step = {
+    ...(remaining === undefined ? {} : { parent_remaining_stroops: String(remaining) }),
     id,
     label,
     method,
@@ -277,6 +292,7 @@ async function main() {
   // 3. Planner delegates 2 XLM to the worker.
   const s3 = await callAndMeasure({
     expectedAmount: 2n * XLM,
+    expectedRemaining: 3n * XLM,
     rpc,
     contractId,
     signer: keys.planner,
@@ -354,6 +370,7 @@ async function main() {
   // 7. Planner delegates 1 XLM child B -> Owner revokes root -> Child B denied CapabilityParentRevoked!
   const s7 = await callAndMeasure({
     expectedAmount: 1n * XLM,
+    expectedRemaining: 2n * XLM,
     rpc,
     contractId,
     signer: keys.planner,
@@ -507,7 +524,7 @@ async function main() {
   if (secretHits.length > 0) {
     throw new Error(`ABORT: secret-like values found: ${secretHits.join(", ")}`);
   }
-  fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(report, null, 2)}\n`, { flag: "wx" });
   log(`WROTE ${OUTPUT_PATH} (${steps.length} verified Testnet transactions, 0 secrets).`);
 }
 

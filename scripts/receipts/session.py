@@ -1,18 +1,20 @@
 """Disposable Testnet session. The smart account is the payer in the x402 transfer."""
-import base64
 import gzip
 import json
 import os
+import re
 import time
 from dataclasses import replace
+from datetime import datetime
 from decimal import Decimal
 
+import httpx
 from stellar_sdk import Asset, Keypair, Server, TransactionBuilder, auth, scval, xdr
 
 from sorofence_core.zk_budget import commit_budget, prove_zk_budget_spend
 from x402_demo.live_testnet import _Chain, _fund_with_friendbot, contract_id_from_create_tx
 
-from . import direct, payment, shop
+from . import direct, fulfillment, payment, recovery, shop
 from .recovery import Journal, dispatch, write_once
 from .shop import NETWORK, check
 
@@ -51,6 +53,7 @@ def buy(journal, uploads):
 
     order = journal.order
     check(order == session_order() and order.amount == 10_000, "Expected pinned session order")
+    journal.start_issuance(order.commitment())
     quote(order)
     signer, session = Keypair.random(), Keypair.random()
     owner, token = signer.public_key, order.quote["asset"]
@@ -115,15 +118,37 @@ def buy(journal, uploads):
     offer, _ = quote(order)
     expiry = chain.rpc.latest_ledger()["sequence"] + 40
     payload = shop.request_payment(session, offer, order, expiry, smart_account=wallet)
-    encoded = json.loads(base64.b64decode(payload))["payload"]["transaction"]
-    op = TransactionBuilder.from_xdr(encoded, NETWORK).transaction.operations[0]
+    op = journal.bind_authorization(payload)
     simulation = chain.build_tx(signer, lambda b: b.append_invoke_contract_function_op(
         token, "transfer", op.host_function.invoke_contract.args, auth=op.auth))
     check(not chain.server.simulate_transaction(simulation).error, "Session simulation failed")
-    dispatch(journal, payload)
+    try:
+        dispatch(journal, payload)
+    except httpx.TransportError:
+        print("Connection interrupted. Checking the seller history.")
 
 
-def run(order, out, *, start):
+def find_payment(journal):
+    """The payer is a contract. Search the seller account back to session creation."""
+    order = journal.order
+    wallet = journal.read("wallet")
+    since = int(journal.read("records")[-1]["createdAt"])
+    cursor = ""
+    matches = []
+    for _ in range(10):
+        url = f"/accounts/{order.merchant}/operations?order=desc&limit=200{cursor}"
+        page = recovery.read_horizon(url)["_embedded"]["records"]
+        matches.extend(recovery.matching_payments(page, wallet, order))
+        check(len(matches) <= 1, "Multiple matching session payments")
+        if len(page) < 200 or datetime.fromisoformat(page[-1]["created_at"].replace("Z", "+00:00")).timestamp() < since:
+            return matches[0] if matches else None
+        token = page[-1]["paging_token"]
+        check(re.fullmatch("[0-9]+", token) and cursor != "&cursor=" + token, "Invalid seller history cursor")
+        cursor = "&cursor=" + token
+    raise ValueError("Incomplete seller history. Reconcile this session without paying again")
+
+
+def run(order, out, *, start, accept_delivery=None):
     from .runner import read_record
 
     journal = Journal(order)
@@ -133,18 +158,27 @@ def run(order, out, *, start):
         if journal.claim():
             buy(journal, uploads)
     journal.validate()
-    if not journal.has("reported"):
-        print("No confirmed seller receipt. Do not send another payment.")
-        if journal.has("wallet"):
-            print("Check the smart account:", journal.read("wallet"))
-        return None
-    if not journal.has("seller_record"):
-        journal.save("seller_record", read_record(journal.read("reported")))
-    rows = [*journal.read("records"), journal.read("seller_record")]
-    check(journal.read("reported") == rows[-1]["txHash"], "Merchant receipt mismatch")
+    sale = journal.read("seller_record") if journal.has("seller_record") else None
+    txid = journal.read("reported") if journal.has("reported") else None
+    if sale is None:
+        if txid is None and journal.has("dispatched"):
+            txid = find_payment(journal)
+        if txid is None:
+            print("No confirmed seller receipt. Do not send another payment.")
+            return None
+        check(re.fullmatch("[0-9a-f]{64}", txid), "Invalid seller transaction")
+        sale = read_record(txid)
+    check(txid is None or txid == sale["txHash"], "Merchant receipt mismatch")
+    rows = [*journal.read("records"), sale]
     wallet = direct.verify(rows, order)
     check(wallet == journal.read("wallet"), "Session account mismatch")
-    journal.response()
+    paid = dict(transaction=sale["txHash"], payer=wallet, envelope_xdr=sale["envelopeXdr"],
+                result_xdr=sale["resultXdr"], ledger=sale["ledger"])
+    journal.verify_payment(paid)
+    journal.remember("seller_record", sale)
+    if fulfillment.needs_recovery(journal, accept_delivery):
+        print("PAID", sale["txHash"])
+        return fulfillment.recover(journal, paid, accept_delivery)
     out.mkdir(parents=True, exist_ok=True)
     path = out / "session-xdr.json.gz"
     if path.exists():

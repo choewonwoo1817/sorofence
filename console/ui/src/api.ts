@@ -69,12 +69,13 @@ export function apiGet<T>(path: string): Promise<T> {
   });
 }
 
-export function apiPost<T>(path: string, payload?: unknown): Promise<T> {
+export function apiPost<T>(path: string, payload?: unknown, signal?: AbortSignal): Promise<T> {
   if (!path.startsWith("/api/") || path.includes("\\") || path.includes("..")) {
     return Promise.reject(new Error("API writes require a local /api/ path"));
   }
   return request<T>(path, {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/json", Accept: "application/json", ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {}) },
     redirect: "error",
     body: payload === undefined ? undefined : JSON.stringify(payload),
@@ -366,6 +367,7 @@ export interface ScanResponse {
 }
 
 export interface OwnerPrepareResponse {
+  hash: string;
   ok: boolean;
   contract_id: string;
   owner: string;
@@ -1119,6 +1121,27 @@ async function checkedGet<T>(path: string, valid: (body: T) => boolean): Promise
   return body;
 }
 
+async function submitOwnerAction(signedXdr: string, hash: string): Promise<OwnerSubmitResponse> {
+  if (!/^[a-f0-9]{64}$/.test(hash)) throw new Error("Missing prepared transaction hash");
+  const explorer_url = "https://stellar.expert/explorer/testnet/tx/" + hash;
+  try {
+    const result = await apiPost<OwnerSubmitResponse>("/api/owner/submit", {
+      signed_xdr: signedXdr, expected_hash: hash,
+    }, AbortSignal.timeout(90_000));
+    if (result.hash === hash) {
+      const final = result.status === "SUCCESS" || result.status === "FAILED";
+      if ((final && Number.isSafeInteger(result.ledger) && Number(result.ledger) > 0 &&
+           result.ok === (result.status === "SUCCESS")) || (result.status === "ERROR" && result.ok === false)) {
+        return { ...result, explorer_url };
+      }
+    }
+  } catch (error) {
+    if (error instanceof ApiError && [400, 401, 403, 422].includes(error.status)) throw error;
+  }
+  // Delivery may have succeeded even when the console response was lost.
+  return { ok: false, status: "UNCONFIRMED", hash, explorer_url };
+}
+
 export const endpoints = {
   state: () => checkedGet<StateResponse>("/api/state", (body) =>
     typeof body.mode === "string" && typeof body.evidence?.status === "string" &&
@@ -1161,7 +1184,7 @@ export const endpoints = {
   parity: () => apiGet<{ total: number; passed: number; failed: unknown[] }>("/api/parity"),
   ownerPrepare: (payload: { owner: string; action: string; params: Record<string, unknown> }) =>
     apiPost<OwnerPrepareResponse>("/api/owner/prepare", payload),
-  ownerSubmit: (signedXdr: string) => apiPost<OwnerSubmitResponse>("/api/owner/submit", { signed_xdr: signedXdr }),
+  ownerSubmit: submitOwnerAction,
   redteam: () => apiGet<RedteamReport>("/api/redteam"),
   runRedteam: () => apiPost<RedteamReport>("/api/redteam/run"),
   escalations: () => apiGet<EscalationListResponse>("/api/escalations"),

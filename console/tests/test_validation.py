@@ -186,3 +186,12 @@ def test_amount_units_match_across_clients_with_reduced_decimal_precision():
         amount_to_units("1.001", decimals=2)
     with pytest.raises(ValidationError):
         _ = replace(RESOURCE_SPECS[0], amount_xlm="1.00000009").amount
+
+
+@pytest.mark.parametrize("header", ["PAYMENT-SIGNATURE", "X-PAYMENT", "X-Payment-Proof", "X-Payment-Tx"])
+def test_an_empty_payment_header_is_not_a_new_order(header):
+    from x402_demo.protocol import extract_payment_proof
+
+    assert extract_payment_proof({}) is None
+    with pytest.raises(ProtocolError):
+        extract_payment_proof({header: ""})

@@ -97,7 +97,7 @@ function dummyZkProofScVal() {
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("s1"), val: zero32 }),
   ]);
   return xdr.ScVal.scvMap([
-    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("bits"), val: xdr.ScVal.scvVec(Array(12).fill(bit)) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("bits"), val: xdr.ScVal.scvVec(Array(16).fill(bit)) }),
   ]);
 }
 
@@ -271,6 +271,9 @@ async function main() {
   async function invoke(id, org, contractId, signer, method, args, label) {
     const sub = await og.submitOps({ rpc, sourceKeypair: signer, operations: [new Contract(contractId).call(method, ...args)], label: id });
     const decoded = sub.returnValue ? scValToNative(sub.returnValue) : null;
+    if (method === "spend_with_capability" && og.spendReceiptFromNative(decoded).reason !== "CanaryTriggered") {
+      throw new Error(`[${id}] expected a canary receipt from the reporting vault`);
+    }
     const step = {
       id,
       org,
@@ -320,10 +323,10 @@ async function main() {
   {
     const intentC = sha256Buf(Buffer.from("quorum-orgC-zk"));
     const { step, decoded } = await invoke("q2-04-orgC-zk-blocked", "Org C SoroFenceZKBudget (BN254)", orgCId, agentC, "spend_with_zk_proof", [addrScVal(agentC.publicKey()), addrScVal(merchantM.publicKey()), u32ScVal(10), bytesScVal(intentC), dummyZkProofScVal()], "Org C BN254 ZK Vault auto-blocks Merchant M after federated 2-of-2 quorum");
-    const rawR = Array.isArray(decoded.reason) ? decoded.reason[0] : decoded.reason;
-    const rName = ZK_DENY_REASONS[Number(rawR)] ?? String(rawR);
-    if (decoded.approved !== false || rName !== "ImmuneBlocked") {
-      throw new Error(`Expected a denial with ImmuneBlocked, got approved=${decoded.approved}, reason=${rName}`);
+    const reason = decoded?.reason;
+    const code = Array.isArray(reason) && reason.length === 1 ? reason[0] : reason;
+    if (decoded?.approved !== false || !Number.isInteger(code) || ZK_DENY_REASONS[code] !== "ImmuneBlocked") {
+      throw new Error("Expected a denial with ImmuneBlocked");
     }
     step.outcome = "DENIED:ImmuneBlocked";
     steps.push(step);
@@ -352,7 +355,7 @@ async function main() {
     },
     steps,
   };
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", "utf8");
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", { flag: "wx" });
   log(`Wrote ${OUTPUT_PATH} (4 live Federated Quorum=2 Testnet txs, 0 secrets).`);
 }
 

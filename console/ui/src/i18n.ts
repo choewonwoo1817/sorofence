@@ -115,7 +115,6 @@ const EN: Dict = {
   "x402.run": "Run scenario",
   "x402.runAll": "Run all",
   "x402.reset": "Clear demo results",
-  "x402.resetDone": "Replay registry cleared",
   "x402.selectHint": "Select a scenario and run it.",
   "x402.running": "Running scenario over Soroban RPC…",
   "x402.step.request": "402 Payment Required",
@@ -256,7 +255,7 @@ const EN: Dict = {
   "wallet.action.prepared": "Prepared unsigned transaction",
   "wallet.action.result": "Result",
   "wallet.action.ledger": "Ledger",
-  "wallet.action.unconfirmed": "The transaction was submitted. Its final status is still unknown. Check the transaction link before trying again.",
+  "wallet.action.unconfirmed": "The submission result is unknown. Check this transaction on Testnet before trying again.",
   "wallet.action.xdr": "Unsigned transaction XDR",
   "wallet.action.policyNote": "Limits are stored as token base units (7 decimals for XLM). The console converts the XLM inputs exactly.",
   "wallet.binding.title": "Contract binding",
@@ -386,7 +385,7 @@ const EN: Dict = {
   "cap.revoke": "Revoke",
   "cap.busy": "Working…",
   "cap.proofs.title": "Intent-swap & replay proof",
-  "cap.proofs.sub": "Every redemption attempt (approved or denied) is recorded: the exact intent_hash diff for a swap attempt and the nullifier state after the call.",
+  "cap.proofs.sub": "Compare the authorized and requested purchases, their intent hashes and the single-use status after each recorded attempt.",
   "cap.proofs.empty": "No redemption attempts yet.",
   "cap.proof.approved": "APPROVED",
   "cap.proof.denied": "DENIED",
@@ -410,7 +409,7 @@ const EN: Dict = {
   "cap.mint.agent": "Agent",
   "cap.mint.merchant": "Merchant",
   "cap.mint.expiry": "Expiry offset (ledgers)",
-  "cap.mint.task": "Task id",
+  "cap.mint.task": "Task ID",
   "cap.mint.submit": "Mint capability",
   "cap.sim.title": "Simulate redemption / attack",
   "cap.sim.sub": "Redeem a capability, optionally swapping the intent fields or agent/merchant to reproduce IntentMismatch, CapabilityReplayed, CapabilityExpired, CapabilityAgentMismatch or CapabilityAmountExceeds.",
@@ -536,7 +535,7 @@ const EN: Dict = {
   "esc.col.reason": "Denied reason",
   "esc.col.changes": "Proposed policy patch",
   "esc.previewOnly": "Preview only · no deployed vault",
-  "esc.invalidSnapshot": "Policy data is incomplete or invalid. Dismiss the request and retry the payment.",
+  "esc.invalidSnapshot": "Policy data is incomplete or invalid. Check the original receipt before requesting a new review.",
   "esc.col.status": "Status",
   "esc.col.actions": "Actions",
   "esc.status.open": "OPEN",
@@ -555,7 +554,7 @@ const EN: Dict = {
   "esc.prepared.contract": "Contract",
   "esc.prepared.xdr": "Unsigned transaction XDR",
   "esc.prepared.note": "Only the vault owner can sign the change. Marking it resolved updates the local queue only. It neither submits a transaction nor checks its status.",
-  "esc.prepared.projected": "Using the {date} UTC snapshot, the proposed policy would allow this payment. Total spent would be {spent}, leaving {remaining}. No payment was sent.",
+  "esc.prepared.projected": "Using the {date} snapshot, the proposed policy would allow this payment. Total spent would be {spent}, leaving {remaining}. No payment was sent.",
   "esc.error": "Escalation action failed",
   "esc.diff.title": "Policy diff & blast radius",
   "esc.diff.sub": "Compare spending limits, expiry and allowed merchants before and after the proposed change.",
@@ -760,7 +759,6 @@ const KO: Dict = {
   "x402.run": "시나리오 실행",
   "x402.runAll": "전체 실행",
   "x402.reset": "시연 결과 지우기",
-  "x402.resetDone": "리플레이 레지스트리 초기화됨",
   "x402.selectHint": "시나리오를 선택하고 실행하세요.",
   "x402.running": "소로반 RPC로 시나리오 실행 중…",
   "x402.step.request": "402 결제 필요",
@@ -901,7 +899,7 @@ const KO: Dict = {
   "wallet.action.prepared": "서명 전 트랜잭션 생성됨",
   "wallet.action.result": "결과",
   "wallet.action.ledger": "원장 번호",
-  "wallet.action.unconfirmed": "거래를 제출했지만 최종 결과를 아직 확인하지 못했습니다. 다시 시도하기 전에 아래 거래 링크에서 처리 상태를 확인하세요.",
+  "wallet.action.unconfirmed": "거래 전송 결과를 확인하지 못했습니다. 다시 시도하기 전에 아래 링크에서 Testnet 거래 상태를 확인하세요.",
   "wallet.action.xdr": "서명 전 트랜잭션 XDR",
   "wallet.action.policyNote": "한도는 토큰 최소 단위(XLM은 소수 7자리)로 저장되며 콘솔이 입력 XLM을 정확히 변환합니다.",
   "wallet.binding.title": "컨트랙트 연결",
@@ -1031,7 +1029,7 @@ const KO: Dict = {
   "cap.revoke": "철회",
   "cap.busy": "처리 중…",
   "cap.proofs.title": "의도 스왑 · 재전송 증명",
-  "cap.proofs.sub": "승인·거절 모든 사용 시도가 기록됩니다: 스왑 시도의 정확한 intent_hash 차이와 호출 후 널리파이어 상태.",
+  "cap.proofs.sub": "기록된 시도별로 승인한 구매와 요청한 구매, 두 거래의 의도 해시와 권한 사용 여부를 비교합니다.",
   "cap.proofs.empty": "아직 사용 시도가 없습니다.",
   "cap.proof.approved": "승인",
   "cap.proof.denied": "거절",
@@ -1181,7 +1179,7 @@ const KO: Dict = {
   "esc.col.reason": "거부 사유",
   "esc.col.changes": "제안된 정책 패치",
   "esc.previewOnly": "미리보기 전용 · 연결된 보관소 없음",
-  "esc.invalidSnapshot": "정책 기록이 누락됐거나 올바르지 않습니다. 요청을 기각하고 결제를 다시 시도하세요.",
+  "esc.invalidSnapshot": "정책 기록이 누락됐거나 올바르지 않습니다. 재검토를 요청하기 전에 원래 거래의 영수증을 확인하세요.",
   "esc.col.status": "상태",
   "esc.col.actions": "작업",
   "esc.status.open": "대기",
@@ -1200,7 +1198,7 @@ const KO: Dict = {
   "esc.prepared.contract": "컨트랙트",
   "esc.prepared.xdr": "미서명 트랜잭션 XDR",
   "esc.prepared.note": "변경안은 보관소 소유자가 서명해야 합니다. 처리 완료 버튼은 로컬 대기열만 갱신하며 거래 제출이나 결과 조회는 수행하지 않습니다.",
-  "esc.prepared.projected": "{date} UTC 기록에 변경안을 적용하면 이 결제가 승인됩니다. 결제 후 예상 누적 지출은 {spent}, 남은 한도는 {remaining}입니다. 실제 결제는 실행하지 않았습니다.",
+  "esc.prepared.projected": "{date} 기록에 변경안을 적용하면 이 결제가 승인됩니다. 결제 후 예상 누적 지출은 {spent}, 남은 한도는 {remaining}입니다. 실제 결제는 실행하지 않았습니다.",
   "esc.error": "에스컬레이션 작업 실패",
   "esc.diff.title": "정책 차이·최대 노출 범위",
   "esc.diff.sub": "기존 정책과 변경안의 지출 한도, 만료 시각, 허용 가맹점을 비교합니다.",
@@ -1302,7 +1300,8 @@ export function translate(lang: Lang, key: string): string {
 
 export function interpolate(text: string, vars?: Record<string, string | number>): string {
   if (!vars) return text;
-  if (Number(vars.n) === 1) {
+  if (text === "{n} days" && /^[+-]1$/.test(String(vars.n))) return String(vars.n) + " day";
+  if (String(vars.n) === "1") {
     if (text === "{n} proofs") return "1 proof";
     if (text === "{n} days") return "1 day";
   }

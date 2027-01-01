@@ -2,12 +2,15 @@
 import hashlib
 import json
 import re
+import sqlite3
+from contextlib import closing
 from dataclasses import asdict
 
 from stellar_sdk import Keypair
 from stellar_sdk.exceptions import BadSignatureError
 
 from .catalog import resource_payload
+from .checkout_store import checkout_home
 from .handoff import Ticket
 from .merchant import capability_terms
 from .validation import validate_account_id
@@ -36,9 +39,52 @@ def _approval(ticket, order):
 
 
 def issue(owner, ticket, order):
-    """Only the original issuer signs. Persist these public bytes before dispatch."""
-    return {"order": order, "ticket": asdict(ticket),
-            "signature": owner.sign(_approval(ticket, order)).hex()}
+    """Commit one packet per issuer/order before any runner can receive it."""
+    message = _approval(ticket, order)
+    issuer = owner.public_key
+    path = checkout_home() / "approvals.sqlite3"
+    path.touch(mode=0o600, exist_ok=True)
+    with closing(sqlite3.connect(path, timeout=10)) as db, db:
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("""CREATE TABLE IF NOT EXISTS approvals(
+            issuer TEXT NOT NULL, order_id TEXT NOT NULL, txid TEXT NOT NULL UNIQUE,
+            packet BLOB NOT NULL, PRIMARY KEY (issuer, order_id))""")
+        existing = _stored(db, issuer, order)
+        if existing is not None:
+            if existing["ticket"] != asdict(ticket):
+                raise ValueError("Order already approved for a different payment")
+            return existing
+        txid = ticket.txid
+        if db.execute("SELECT 1 FROM approvals WHERE txid=?", (txid,)).fetchone():
+            raise ValueError("Payment already assigned to another order")
+        packet = {"order": order, "ticket": asdict(ticket), "signature": owner.sign(message).hex()}
+        open_order(packet, issuer=issuer, order=order)
+        db.execute("INSERT INTO approvals VALUES (?, ?, ?, ?)", (issuer, order, txid, canonical(packet)))
+    return packet
+
+
+def _stored(db, issuer, order):
+    row = db.execute("SELECT txid, packet FROM approvals WHERE issuer=? AND order_id=?",
+                     (issuer, order)).fetchone()
+    if row is None:
+        return None
+    packet = json.loads(row[1])
+    if open_order(packet, issuer=issuer, order=order).txid != row[0]:
+        raise ValueError("Stored payment differs from original approval")
+    return packet
+
+
+def recall(*, issuer, order):
+    """Recover the original packet after interruption, without access to a signing key."""
+    path = checkout_home() / "approvals.sqlite3"
+    if not path.is_file():
+        raise ValueError("Issuer journal unavailable")
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        packet = _stored(db, issuer, order)
+    if packet is None:
+        raise ValueError("No recorded approval for this order")
+    return packet
 
 
 def open_order(bundle, *, issuer, order):

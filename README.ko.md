@@ -1,8 +1,12 @@
 # SoroFence
 
-**승인한 주문만 한 번 결제합니다.** 리서치팀이 보고서 B를 승인했습니다. 에이전트가 같은 가격의 A를 잘못 요청하고, B를 산 뒤 다시 결제해도 금고는 B 한 건만 지급합니다.
+**작업자 둘, 지급은 한 번.** 구매자가 보고서 한 건을 승인합니다. 두 작업자가 서로 다른 서명을 받은 거래를 같은 Stellar 원장에 보냅니다. 두 호출 모두 성공하지만 판매자는 1.5 테스트 XLM을 한 번만 받습니다.
 
-**[테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html)** · [거래 비교](https://choewonwoo1817.github.io/sorofence/#comparison) · [1분 영상](https://choewonwoo1817.github.io/sorofence/#film) · [English](README.md)
+**[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race)** · [결제 방식 네 가지 비용 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
+
+[영수증 조회](docs/HANDOFF.md#recover-from-the-grant)는 두 작업자의 결제 해시를 모르는 상태에서 시작합니다. 구매자의 승인 기록에서 판매자를 찾고 주문 조건과 실제 지급 내역을 대조합니다. 지갑은 필요 없습니다.
+
+**다른 보고서를 요청하면 어떻게 될까요?** 별도의 [결제 정책 비교 실험](https://choewonwoo1817.github.io/sorofence/#comparison)에서 가격과 판매자를 고정하고 보고서 B만 승인했습니다. [1분 영상](https://choewonwoo1817.github.io/sorofence/#film)에서 결과를 확인하세요.
 
 | Stellar 테스트넷 · 결제 정책 | 다른 보고서 A | 승인한 보고서 B | B 재시도 | 판매자 수령액 |
 |---|---:|---:|---:|---:|
@@ -10,7 +14,7 @@
 | 결제 ID로 중복 확인 | 1.5 | 1.5 | 0 | 3 XLM |
 | SoroFence 일회성 주문 권한 | 0 | 1.5 | 0 | 1.5 XLM |
 
-결제 ID로는 재시도를 걸러낼 수 있습니다. 구매자가 서명한 주문을 대조하면 처음부터 다른 상품에 지급하는 일도 막을 수 있습니다. 여러 작업자가 한 주문을 처리하는 팀이라면 이미 결재를 받은 데이터 구매부터 적용해 보세요.
+이미 승인된 주문을 여러 작업자가 공유 DB 없이 각자 새로운 서명으로 처리할 때 일회성 권한을 사용하세요. [중복 지급 비용은 누가 부담하나요?](docs/NET_COST.md#who-bears-a-second-payout)
 
 - **[장애 후 복구](https://choewonwoo1817.github.io/sorofence/#handoff)** · 공유 DB 없이 세 프로세스가 같은 거래를 전송하고 종료됐습니다. 네 번째 프로세스가 영수증을 복구했습니다. [결제 수수료](docs/HANDOFF.md)는 공유 SQLite를 쓴 경우와 같은 62,021스트룹이었습니다.
 - **[외부 판매자 결제](https://choewonwoo1817.github.io/sorofence/#weather)** · Rail402에서 서울과 이스탄불 날씨의 가격은 같았습니다. 사전 승인한 서울 요청에만 0.001 테스트 USDC가 지급됐습니다.
@@ -25,6 +29,8 @@
 **[새 패스키 세션](https://choewonwoo1817.github.io/sorofence/live.html#session)** 한 번으로 0.01 테스트 XLM 조회 두 건을 자동 결제합니다. 1.5 XLM 보고서에는 별도 승인이 필요합니다. 같은 가격의 다른 보고서와 재시도에는 돈이 나가지 않습니다. [거래 15건 확인](docs/BATCH_TRIAL.md#spending-session)
 
 **[별도 Mooring 직접 결제](docs/FIELD_TRIAL.md#direct-session)** 실험에서 비공개 예산 금고가 스마트 계정에 자금을 공급했습니다. 세션 키가 승인한 이체 한 건으로 판매자에게 0.001 테스트 USDC가 지급됐습니다. 두 계약은 같은 차단 목록을 조회합니다. 예산 금고의 한도는 비공개이고 세션 한도와 이체액은 공개됩니다.
+
+**결제 응답을 잃었을 때** [발급처](docs/HANDOFF.md#issue-one-payment-per-order)는 같은 주문 번호로 원래 서명한 결제만 복구합니다. 외부 결제는 [이체와 서비스 수령을 따로 확인](docs/FIELD_TRIAL.md#recover-a-missing-seller-response)합니다. 판매자가 서명한 응답을 다시 보내면 추가 결제 없이 검증할 수 있습니다. 이 절차는 로컬에서 검증했으며 외부 판매자의 지원 여부는 확인되지 않았습니다.
 
 **[별도 중계 결제 4건](https://choewonwoo1817.github.io/sorofence/#shop)** 기록에서 Stellar·Mooring·Nirium·Rail402에 지급한 총 0.062 테스트 USDC를 확인할 수 있습니다. Node.js 22.12 이상을 설치한 뒤 `python3 scripts/verify-checkout.py`로 구매 데스크와 별도 직접 결제, 중계 결제 4건, 브라우저 주문, [Rail402 날씨 주문 거래 8건](docs/BUYER_CHECK.md#one-approval-two-cities)을 확인합니다. `python3 scripts/verify-field.py`는 [CSV 주문 세 건과 중단 후 복구 기록](docs/FIELD_TRIAL.md#three-external-sellers)을 검증합니다.
 

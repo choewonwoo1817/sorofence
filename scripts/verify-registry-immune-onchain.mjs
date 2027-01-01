@@ -2,7 +2,7 @@
 /**
  * SoroFence on Stellar Testnet — Shared merchant registry.
  *
- * Record the ledger of each action separately. Org C is simulated only.
+ * Record the ledger of each action separately. Org C has two confirmed transfers and one rejection simulation.
  *
  * Deploys ALL 4 compiled Soroban Protocol 30 contracts using ephemeral in-memory Friendbot
  * keys (0 secrets written anywhere) and proves LIVE cross-contract collective immunity:
@@ -34,6 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as StellarSdk from "@stellar/stellar-sdk";
+import { authorize } from "../docs/passkey.mjs";
 import * as og from "./lib/orbitguard.mjs";
 
 const {
@@ -41,9 +42,7 @@ const {
   BASE_FEE,
   Contract,
   Keypair,
-  Operation,
   TransactionBuilder,
-  authorizeEntry,
   nativeToScVal,
   scValToNative,
   xdr,
@@ -82,14 +81,14 @@ const u64ScVal = (val) => nativeToScVal(BigInt(val), { type: "u64" });
 const boolScVal = (val) => nativeToScVal(Boolean(val));
 
 export function currentSourceDigests(root = ROOT) {
-  const inputs = ["Cargo.toml", "Cargo.lock", "contracts/orbitguard-policy/src/test.rs",
-    "shared/parity_vectors.json", "shared/capability_parity_vectors.json"];
+  const inputs = ["Cargo.toml", "Cargo.lock", "shared/parity_vectors.json", "shared/capability_parity_vectors.json"];
   for (const name of ["orbitguard-policy", "sorofence-smart-account", "sorofence-zk-budget", "sorofence-immune-registry"]) {
-    inputs.push(`contracts/${name}/Cargo.toml`, `contracts/${name}/src/lib.rs`);
-  }
-  const policy = "contracts/orbitguard-policy/src";
-  for (const file of fs.readdirSync(path.join(root, policy))) {
-    if (file.endsWith(".rs") && !["lib.rs", "test.rs"].includes(file)) inputs.push(policy + "/" + file);
+    const src = `contracts/${name}/src`;
+    inputs.push(`contracts/${name}/Cargo.toml`);
+    for (const file of fs.readdirSync(path.join(root, src), { recursive: true })) {
+      if (file.endsWith(".rs")) inputs.push(src + "/" + file.split(path.sep).join("/"));
+    }
+    if (!inputs.includes(src + "/lib.rs")) throw new Error(`Missing ${src}/lib.rs`);
   }
   return Object.fromEntries(inputs.sort().map((name) => {
     const bytes = fs.readFileSync(path.join(root, name));
@@ -155,7 +154,7 @@ function dummyZkProofScVal() {
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("s1"), val: zero32 }),
   ]);
   return xdr.ScVal.scvMap([
-    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("bits"), val: xdr.ScVal.scvVec(Array(12).fill(bit)) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("bits"), val: xdr.ScVal.scvVec(Array(16).fill(bit)) }),
   ]);
 }
 
@@ -208,36 +207,7 @@ async function invokeWithSmartAccountAuth({
   if (StellarSdk.rpc.Api.isSimulationError(recSim)) {
     throw new Error(`[${id}] recording simulation failed: ${recSim.error}`);
   }
-  const latestLedger = (await rpc.getLatestLedger()).sequence;
-  const validUntil = latestLedger + 100;
-  const rawAuths = recSim.result?.auth || [];
-  if (rawAuths.length === 0) throw new Error(`[${id}] expected >=1 auth entry`);
-
-  const signedAuths = [];
-  for (const entry of rawAuths) {
-    const signed = await authorizeEntry(entry, signerFn, validUntil, og.TESTNET.networkPassphrase, smartAccountId);
-    signedAuths.push(signed);
-  }
-
-  const invokeOp = Operation.invokeHostFunction({
-    func: xdr.HostFunction.hostFunctionTypeInvokeContract(
-      new xdr.InvokeContractArgs({
-        contractAddress: Address.fromString(targetContractId).toScAddress(),
-        functionName: method,
-        args,
-      }),
-    ),
-    auth: signedAuths,
-  });
-  const sponsorAccount2 = await og.retryRpc(() => rpc.getAccount(sponsorKeypair.publicKey()), { label: `acct2:${id}` });
-  const signedTx = new TransactionBuilder(sponsorAccount2, {
-    fee: BASE_FEE,
-    networkPassphrase: og.TESTNET.networkPassphrase,
-  })
-    .addOperation(invokeOp)
-    .setTimeout(60)
-    .build();
-
+  const signedTx = await authorize(StellarSdk, recSim, probeTx, smartAccountId, signerFn);
   const enfSim = await og.retryRpc(() => rpc.simulateTransaction(signedTx), { label: `enf:${id}` });
   if (expectSimulationFailure) {
     if (!StellarSdk.rpc.Api.isSimulationError(enfSim)) {
@@ -253,24 +223,10 @@ async function invokeWithSmartAccountAuth({
 
   const assembled = StellarSdk.rpc.assembleTransaction(signedTx, enfSim).build();
   assembled.sign(sponsorKeypair);
-  const sendRes = await og.retryRpc(() => rpc.sendTransaction(assembled), { label: `send:${id}` });
-  if (sendRes.status === "ERROR") throw new Error(`[${id}] sendTransaction error: ${JSON.stringify(sendRes.errorResult)}`);
-
-  let finalTx = null;
-  for (let i = 0; i < 40; i++) {
-    await new Promise((r) => setTimeout(r, 1500));
-    const poll = await og.retryRpc(() => rpc.getTransaction(sendRes.hash), { label: `poll:${id}` });
-    if (poll.status !== "NOT_FOUND") {
-      finalTx = poll;
-      break;
-    }
-  }
-  if (!finalTx || finalTx.status !== "SUCCESS") {
-    throw new Error(`[${id}] tx failed: ${finalTx?.status}`);
-  }
+  const finalTx = await og.sendSigned(rpc, assembled, id);
   const metrics = og.transactionMetrics(finalTx);
-  log(`  [${id}] SUCCESS -> ${sendRes.hash.slice(0, 12)}... (L${finalTx.ledger})`);
-  return { hash: sendRes.hash, ledger: finalTx.ledger, status: finalTx.status, ...metrics };
+  log(`  [${id}] SUCCESS -> ${finalTx.txHash.slice(0, 12)}... (L${finalTx.ledger})`);
+  return { hash: finalTx.txHash, ledger: finalTx.ledger, status: finalTx.status, ...metrics };
 }
 
 async function main() {
@@ -370,14 +326,7 @@ async function main() {
       label: id,
     });
     const metrics = submitted.metrics;
-    let decoded = null;
-    if (submitted.returnValue) {
-      try {
-        decoded = scValToNative(submitted.returnValue);
-      } catch {
-        decoded = null;
-      }
-    }
+    const decoded = submitted.returnValue ? scValToNative(submitted.returnValue) : null;
     const step = {
       id,
       org,
@@ -829,7 +778,7 @@ async function main() {
     throw new Error("Contract build inputs changed during the rehearsal; no verified report was written");
   }
 
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", "utf8");
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", { flag: "wx" });
   log(`Wrote ${OUTPUT_PATH} (${steps.length} registry/payment txs + 2 Org C transfer controls + 1 rejected simulation, 0 secrets).`);
 }
 

@@ -4,10 +4,14 @@
 
 ## Buyer walkthrough in one minute
 
-1. **0–15 seconds.** Open the [comparison](https://choewonwoo1817.github.io/sorofence/#comparison). A buyer approved report B. An agent asks for A, then B, then B again. All requests have the same price and seller.
-2. **15–30 seconds.** Click **Verify grant and 8 calls**. Read the seller totals. Amount limits pay 4.5 test XLM. A payment ID cuts this to 3. The order grant pays 1.5 once.
-3. **30–45 seconds.** Open [Which city did the agent pay Rail402 for?](https://choewonwoo1817.github.io/sorofence/#weather). A signed desk order already names Seoul. Istanbul costs exactly the same. The vault releases nothing for Istanbul, funds Seoul once and refuses reuse.
-4. **45–60 seconds.** Click **Verify 8 records on Horizon**. Rail402 received 0.001 test USDC once. The buyer saw Seoul and reopened the saved reply. A test key signed the approval. Payment is public and the response stays with the buyer.
+To use a downloaded copy, run `python -m http.server 8472 --bind 127.0.0.1 --directory docs` from the repository root. Open [local receipt recovery](http://127.0.0.1:8472/#race) and use the navigation on that page. The saved receipts and cost comparison work without Horizon.
+
+1. **0–15 seconds.** Open [receipt recovery](https://choewonwoo1817.github.io/sorofence/#race). Two workers each had a signed transaction for one grant. Imagine both responses were lost. Click **Recover from grant**. The browser starts with neither payment hash.
+2. **15–30 seconds.** Read the two rows. Both calls succeeded in the same ledger. The seller received 1.5 test XLM once. Open the zero row and check its balance changes. The caller paid 21,020 stroops even though the vault refused a second payment.
+3. **30–45 seconds.** Select **Check the item**. This separate trial starts with an unapproved report at the same price. A payment ID catches the repeat. Only the order grant also stops the wrong item. Follow [the two-city checkout](https://choewonwoo1817.github.io/sorofence/#weather) to see a purchase from an external Testnet seller.
+4. **45–60 seconds.** Open [the cost comparison](https://choewonwoo1817.github.io/sorofence/#costs). Keep a stable payment ID if it covers retries. Change the ID and try 12 repeats per 1,000. The grant beats the ID check in that model. A shared order database still costs less if every worker can reach it.
+
+If live history is unavailable, select **View saved receipts**. The browser checks the archive digest and labels the rows as saved. Use `python scripts/verify-handoff.py` to inspect the archived decision and signatures. The [one-minute film](assets/order-demo.mp4) shows the separate wrong-item test.
 
 ## Check the current decision
 

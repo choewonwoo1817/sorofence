@@ -644,3 +644,58 @@ def test_invalid_audit_fields_report_invalid_entry():
                amount="1", timestamp=1, ledger=1, agent="agent", merchant="merchant")
     for invalid in [{}, None, {**row, "reason": True}, {**row, "ledger": 2**32}, {**row, "amount": "invalid"}]:
         assert verify_audit_chain([invalid])["error"] == "invalid_entry"
+
+
+def test_capability_hex_has_one_identity_through_delegation_and_payment():
+    ledger = _ledger()
+    ledger.set_policy("worker", POLICY)
+    root, child = "ab" * 32, "cd" * 32
+    ledger.register_capability(_cap(cap_id=root.upper()))
+    with pytest.raises(CapabilityError) as dup:
+        ledger.register_capability(_cap(cap_id=root))
+    assert dup.value.code == "CapabilityAlreadyExists"
+    ledger.enable_delegation(root.upper(), 1)
+    ledger.delegate_capability(parent_cap_id=root, child_cap_id=child.upper(), sub_agent="worker",
+                               child_max_amount=XLM, child_expiry_ledger=LEDGER + 5, child_intent_hash=H_OK)
+    assert ledger.get_delegation_meta(child.upper()).parent_cap_id == root
+    payment = dict(agent="worker", merchant="merchant_a", amount=XLM, intent_hash=H_OK)
+    assert ledger.spend_with_capability(cap_id=child.upper(), **payment).approved
+    assert ledger.spend_with_capability(cap_id=child, **payment).reason == "CapabilityReplayed"
+    assert ledger.capability_status(child.upper()) == "consumed"
+    assert ledger.get_nullifier(child) == ledger.get_nullifier(child.upper())
+    assert ledger.paid_out == {"merchant_a": XLM}
+    assert ledger.verify_audit_chain()["ok"]
+    ledger.revoke_capability(root.upper())
+    assert ledger.capability_status(root) == "revoked"
+
+
+def test_simulation_rejects_invalid_state_before_writes():
+    ledger = _ledger()
+    ledger.register_canary_capability(_cap(cap_id="CA" * 32))
+    before = ledger.state_snapshot()
+    with pytest.raises(ValueError):
+        ledger.set_clock(ledger=LEDGER + 1, now=-1)
+    with pytest.raises(ValueError):
+        ledger.configure_circuit_breaker("agent", -1)
+    with pytest.raises(CapabilityError):
+        ledger.enable_delegation("ca" * 32, 1.5)
+    assert ledger.state_snapshot() == before
+    ledger.set_clock(ledger=LEDGER + 11)
+    assert ledger.capability_status("ca" * 32) == "expired"
+
+
+def test_encoding_failure_leaves_denial_counters_and_delegated_budget_unchanged():
+    ledger = _ledger()
+    ledger.register_capability(_cap())
+    ledger.enable_delegation("cap-1", 1)
+    ledger.configure_circuit_breaker("agent", 1)
+    bad_address = "G" + "A" * 55
+    ledger.set_policy(bad_address, POLICY)
+    before = ledger.state_snapshot()
+    with pytest.raises(ValueError, match="checksum"):
+        ledger.spend_with_capability(agent="agent", merchant=bad_address, amount=XLM,
+                                     cap_id="cap-1", intent_hash=H_OK)
+    with pytest.raises(ValueError, match="checksum"):
+        ledger.delegate_capability(parent_cap_id="cap-1", child_cap_id="worker-order", sub_agent=bad_address,
+                                   child_max_amount=XLM, child_expiry_ledger=LEDGER + 5, child_intent_hash=H_OK)
+    assert ledger.state_snapshot() == before

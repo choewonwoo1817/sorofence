@@ -93,7 +93,7 @@ test("recovery requires all five recorded steps", async (t) => {
 });
 
 
-test("API tokens attach only to local writes and are cleared explicitly", async (t) => {
+test("API tokens attach to local writes and forced live reads and are cleared explicitly", async (t) => {
   const { setApiToken } = await import("../src/api.ts");
   const mock = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
   t.after(() => setApiToken(""));
@@ -115,4 +115,31 @@ test("API tokens attach only to local writes and are cleared explicitly", async 
   setApiToken("");
   await apiPost("/api/example", {});
   assert.equal(mock.mock.calls[3].arguments[1].headers.Authorization, undefined);
+});
+
+test("wallet keeps the prepared transaction link on a lost response and never resends", async (t) => {
+  const hash = "a".repeat(64);
+  const receipt = { hash, ok: true, status: "SUCCESS", ledger: 52 };
+  const replies = [
+    () => { throw new TypeError("lost response"); },
+    () => new Response("unavailable", { status: 502 }),
+    () => Response.json({ ...receipt, hash: "b".repeat(64) }),
+    () => Response.json({ ...receipt, ledger: 0 }),
+    () => Response.json(receipt),
+    () => new Response("changed", { status: 400 }),
+  ];
+  const mock = t.mock.method(globalThis, "fetch", async (_path, init) => {
+    assert.equal(JSON.parse(init.body).expected_hash, hash);
+    return replies.shift()();
+  });
+  for (let i = 0; i < 4; i++) {
+    const result = await endpoints.ownerSubmit("signed", hash);
+    assert.equal(result.status, "UNCONFIRMED");
+    assert.equal(result.ok, false);
+    assert.ok(result.explorer_url.endsWith("/" + hash));
+  }
+  assert.equal((await endpoints.ownerSubmit("signed", hash)).status, "SUCCESS");
+  await assert.rejects(endpoints.ownerSubmit("signed", hash), ApiError);
+  await assert.rejects(endpoints.ownerSubmit("signed", ""), /Missing prepared/);
+  assert.equal(mock.mock.callCount(), 6);
 });

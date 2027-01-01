@@ -272,6 +272,9 @@ export function computeCosignDigest({ contractXdr, agentXdr, merchantXdr, amount
 
 /** Build a WebAuthn P-256 (secp256r1) assertion payload for SoroFenceSmartAccount `__check_auth`. */
 export function signWebAuthnAssertion({ privateKey, signaturePayload, rpId = "sorofence.stellar.org", origin = "https://sorofence.stellar.org" }) {
+  if (!(signaturePayload instanceof Uint8Array) || signaturePayload.length !== 32) {
+    throw new TypeError("signaturePayload must be a 32-byte Soroban authorization payload");
+  }
   const rpIdHash = sha256(Buffer.from(rpId, "utf8"));
   const authenticatorData = Buffer.concat([rpIdHash, Buffer.from([0x05, 0, 0, 0, 1])]);
   const challenge = Buffer.from(signaturePayload).toString("base64url");
@@ -342,7 +345,7 @@ export function createSoroFenceGuard({
       const encodedMerchant = Buffer.from(encodeAddressOrUtf8(merchantAddress));
       const targetHash = computeThreatHash(encodedMerchant).toString("hex");
       if (immuneChecker) {
-        const blocked = await immuneChecker(typeof merchantAddress === "string" || Buffer.isBuffer(merchantAddress) ? merchantAddress : Buffer.from(encodedMerchant), {
+        const blocked = await immuneChecker(typeof merchantAddress === "string" ? merchantAddress : Buffer.from(encodedMerchant), {
           immuneRegistryId,
           rpcUrl,
           targetHash,

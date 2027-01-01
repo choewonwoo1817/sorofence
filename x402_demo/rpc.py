@@ -307,6 +307,9 @@ class SorobanRpcClient:
         status_name = getattr(status, "value", None) or str(status or "").split(".")[-1]
         if status_name.upper() == "NOT_FOUND":
             return None
+        reported = getattr(tx, "transaction_hash", None)
+        if reported is not None and (not isinstance(reported, str) or reported.lower() != tx_hash.lower()):
+            raise RpcError("getTransaction: response belongs to another transaction")
         events: list[dict[str, Any]] = []
         skipped_events = 0
         ev = getattr(tx, "events", None)
@@ -542,12 +545,19 @@ class SorobanRpcClient:
 
     @staticmethod
     def _receipt(native: dict[str, Any]) -> dict[str, Any]:
-        code = native.get("reason", 0)
-        code = int(code) if not isinstance(code, str) else 0
+        if not isinstance(native, dict) or type(native.get("approved")) is not bool:
+            raise RpcError("Invalid spend decision")
+        code = native.get("reason")
+        if type(code) is not int or code < 0 or native["approved"] != (code == 0):
+            raise RpcError("Inconsistent spend decision")
+        for field, bits in (("spent_today", 127), ("daily_remaining", 127), ("day", 64)):
+            value = native.get(field)
+            if type(value) is not int or not 0 <= value < 1 << bits:
+                raise RpcError(f"Invalid spend receipt field: {field}")
         return {
-            "approved": bool(native.get("approved")),
-            "reason": DENY_REASONS[code] if 0 <= code < len(DENY_REASONS) else f"Unknown({code})",
-            "spent_today": int(native.get("spent_today", 0)),
-            "daily_remaining": int(native.get("daily_remaining", 0)),
-            "day": int(native.get("day", 0)),
+            "approved": native["approved"],
+            "reason": DENY_REASONS[code] if code < len(DENY_REASONS) else f"Unknown({code})",
+            "spent_today": native["spent_today"],
+            "daily_remaining": native["daily_remaining"],
+            "day": native["day"],
         }

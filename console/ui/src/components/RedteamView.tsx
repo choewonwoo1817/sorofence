@@ -10,7 +10,7 @@ import {
   type RedteamScenario,
 } from "../api";
 import type { Lang } from "../i18n";
-import { fmtUtc, shortId, translate } from "../i18n";
+import { fmtUtc, interpolate, shortId, translate } from "../i18n";
 import { Badge, Callout, ExternalLink, JsonBlock, KeyValue, Panel, Spinner, type BadgeTone } from "./primitives";
 
 function outcomeTone(outcome: string): BadgeTone {
@@ -195,16 +195,14 @@ function probesOf(scenario: RedteamScenario | null): RedteamProbe[] {
   return raw.filter((item): item is RedteamProbe => {
     if (typeof item !== "object" || item === null) return false;
     const record = item as Record<string, unknown>;
-    return typeof record.probe === "string" && typeof record.detected === "boolean";
+    return typeof record.probe === "string" && typeof record.detected === "boolean" &&
+      typeof record.expected_detected === "boolean" && typeof record.technique === "string" &&
+      Array.isArray(record.rules) && record.rules.every((rule) => typeof rule === "string");
   });
 }
 
 export function RedteamView({ lang }: { lang: Lang }) {
-  const t = (key: string, vars?: Record<string, string | number>) => {
-    let text = translate(lang, key);
-    for (const [k, v] of Object.entries(vars ?? {})) text = text.replaceAll(`{${k}}`, String(v));
-    return text;
-  };
+  const t = (key: string, vars?: Record<string, string | number>) => interpolate(translate(lang, key), vars);
   const [report, setReport] = useState<RedteamReport | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -417,8 +415,8 @@ export function RedteamView({ lang }: { lang: Lang }) {
                           </thead>
                           <tbody>
                             {probes.map((probe) => {
-                              const clean = probe.kind === "clean";
-                              const mismatch = clean ? probe.detected : !probe.detected;
+                              const clean = !probe.expected_detected;
+                              const mismatch = probe.expected_detected !== probe.detected;
                               return (
                                 <tr key={probe.probe}>
                                   <td className="mono small">{probe.probe}</td>

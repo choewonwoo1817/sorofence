@@ -2,6 +2,7 @@
 import json
 import runpy
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from pathlib import Path
 
@@ -14,6 +15,11 @@ from x402_demo.handoff import Ticket
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = runpy.run_path(str(ROOT / "scripts/verify-handoff.py"))
 MEASURE = runpy.run_path(str(ROOT / "scripts/measure-handoff.py"))
+
+
+@pytest.fixture(autouse=True)
+def issuer_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("SOROFENCE_CHECKOUT_HOME", str(tmp_path))
 
 
 @pytest.fixture(scope="module")
@@ -174,3 +180,40 @@ def test_recover_from_disk_after_claim_before_send(example, tmp_path, arm, monke
     second = MEASURE["reopen"](packet, issuer, order)
     assert first == second and second["receipt"] == receipt
     assert sends == [original.envelope]
+
+
+def test_issue_once_even_when_two_payment_packets_race(example, monkeypatch):
+    _, _, packets = example
+    issuer = Keypair.random()
+    order = packets["sealed"]["order"]
+    tickets = [Ticket(**packets[k]["ticket"]) for k in ("sealed", "sqlite")]
+    signs = []
+    sign = issuer.sign
+    monkeypatch.setattr(issuer, "sign", lambda msg: signs.append(msg) or sign(msg))
+
+    def try_issue(index):
+        try:
+            return dispatch.issue(issuer, tickets[index % 2], order)
+        except ValueError as exc:
+            assert "already approved" in str(exc)
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        attempts = list(pool.map(try_issue, range(16)))
+    assert len(signs) == 1
+    winner = dispatch.recall(issuer=issuer.public_key, order=order)
+    assert attempts.count(None) == attempts.count(winner) == 8
+    original = dispatch.open_order(winner, issuer=issuer.public_key, order=order)
+    assert dispatch.issue(issuer, original, order) == winner
+    with pytest.raises(ValueError, match="another order"):
+        dispatch.issue(issuer, original, "ac" * 16)
+    assert len(signs) == 1
+
+
+def test_unavailable_issuer_store_never_signs(example, tmp_path, monkeypatch):
+    _, _, packets = example
+    issuer = Keypair.random()
+    monkeypatch.setattr(issuer, "sign", lambda msg: pytest.fail("unexpected signature"))
+    monkeypatch.setenv("SOROFENCE_CHECKOUT_HOME", str(tmp_path / "absent"))
+    with pytest.raises(ValueError, match="unavailable"):
+        dispatch.issue(issuer, Ticket(**packets["sealed"]["ticket"]), packets["sealed"]["order"])

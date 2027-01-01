@@ -42,8 +42,20 @@ async function run(useDevice, withSession = false) {
   let paid = false;
   let lookups = 0;
   let issuingSession = withSession;
-  el("pending").hidden = true;
-  el("pending").removeAttribute("href");
+  const pendingLink = el("pending");
+  if (!pendingLink.hidden && pendingLink.hasAttribute("href")) {
+    const row = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = pendingLink.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = el("run-status").dataset.stage + " · " + link.pathname.split("/")[2].slice(0, 12) + " ↗";
+    row.append(link);
+    el("unresolved").append(row);
+    el("previous").hidden = false;
+  }
+  pendingLink.hidden = true;
+  pendingLink.removeAttribute("href");
   el("approval").hidden = true;
   el("approval").removeAttribute("href");
   el("trail").replaceChildren();

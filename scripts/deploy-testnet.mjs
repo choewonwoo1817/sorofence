@@ -12,7 +12,6 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as StellarSdk from "@stellar/stellar-sdk";
 import * as og from "./lib/orbitguard.mjs";
@@ -80,7 +79,7 @@ Create a fresh Testnet vault and submit transactions:
   node scripts/deploy-testnet.mjs --deploy-testnet --from-env
 
 Choose one mode. Rehearsal keys live in memory only. Owner mode requires
-all eight roles in the selected file or ORBITGUARD_<ROLE>_SECRET variables.
+all eight roles in the selected file or SOROFENCE_<ROLE>_SECRET variables.
 Roles: ${ROLE_IDS.join(", ")}. Use uppercase role names in environment variables.
 Optional --wasm <path> selects a built contract. Optional --evidence <new file>
 selects the output instead of a new directory under output/. No files are replaced.`;
@@ -133,7 +132,8 @@ function loadKeys(rehearsal, keysFile) {
     }
   }
   return Object.fromEntries(ROLE_IDS.map(role => {
-    const value = keysFile ? raw?.[role] : process.env[`ORBITGUARD_${role.toUpperCase()}_SECRET`];
+    const value = keysFile ? raw?.[role]
+      : process.env[`SOROFENCE_${role.toUpperCase()}_SECRET`] ?? process.env[`ORBITGUARD_${role.toUpperCase()}_SECRET`];
     if (!value) throw new Error(`Missing Testnet wallet role: ${role}`);
     try {
       return [role, StellarSdk.Keypair.fromSecret(value)];
@@ -163,6 +163,9 @@ async function main() {
   log(`WASM: ${path.basename(wasmPath)} (${wasm.length} bytes, sha256 ${wasmHashHex.slice(0, 16)}…)`);
 
   const keys = loadKeys(rehearsal, keysFile);
+  if (new Set(ROLE_IDS.map(role => keys[role].publicKey())).size !== ROLE_IDS.length) {
+    throw new Error("Each Testnet wallet role needs a distinct account");
+  }
   const evidencePath = output ?? path.join(og.proofRunDirectory(ROOT, ["--deploy-testnet"]),
     rehearsal ? "rehearsal-evidence.json" : "testnet-evidence.json");
   fs.mkdirSync(path.dirname(evidencePath), { recursive: true });
@@ -204,49 +207,9 @@ async function main() {
     return record;
   };
 
-  // 2. Estimate the resource fees (no transaction is sent for estimation) and make
-  // sure the owner holds enough testnet XLM. Testnet storage rent is dynamic: the
-  // 120-day TTL bump in the constructor cost ~268–290 testnet XLM in recent runs.
-  const salt = crypto.randomBytes(32);
   const constructorArgs = [og.scv.address(pub("owner")), og.scv.address(og.NATIVE_SAC_TESTNET)];
-  async function simulateFeeStroops(operation) {
-    const account = await rpc.getAccount(pub("owner"));
-    const tx = new StellarSdk.TransactionBuilder(account, { fee: StellarSdk.BASE_FEE, networkPassphrase: og.TESTNET.networkPassphrase })
-      .addOperation(operation)
-      .setTimeout(60)
-      .build();
-    const sim = await rpc.simulateTransaction(tx);
-    if (StellarSdk.rpc.Api.isSimulationError(sim)) throw new Error(`fee estimate simulation failed: ${sim.error}`);
-    return BigInt(sim.minResourceFee);
-  }
-  const estimatedUploadFee = await simulateFeeStroops(StellarSdk.Operation.uploadContractWasm({ wasm }));
-  const estimatedCreateFee = await simulateFeeStroops(
-    StellarSdk.Operation.createCustomContract({
-      address: StellarSdk.Address.fromString(pub("owner")),
-      wasmHash: Uint8Array.from(Buffer.from(wasmHashHex, "hex")),
-      salt,
-      constructorArgs,
-    }),
-  );
-  log(`estimated testnet resource fees: upload ${og.formatUnits(estimatedUploadFee)} XLM, create contract ${og.formatUnits(estimatedCreateFee)} XLM`);
-  const requiredOwnerBalance = estimatedUploadFee + estimatedCreateFee + 100n * XLM + 500n * XLM; // fees + 100 deposit + buffer
-  const ownerBalanceBefore = await og.xlmBalanceOf(pub("owner"));
-  if (ownerBalanceBefore < requiredOwnerBalance) {
-    log(`owner holds ${og.formatUnits(ownerBalanceBefore)} testnet XLM, needs ~${og.formatUnits(requiredOwnerBalance)} XLM — collecting testnet XLM from Friendbot faucet accounts…`);
-    const collected = await og.collectTestnetXlm({ rpc, recipient: pub("owner"), targetBalanceStroops: requiredOwnerBalance, log });
-    log(`owner balance after top-up: ${og.formatUnits(collected.balance)} testnet XLM (${collected.faucetAccounts.length} faucet account(s), keys discarded)`);
-  } else {
-    log(`owner holds ${og.formatUnits(ownerBalanceBefore)} testnet XLM (enough for ~${og.formatUnits(requiredOwnerBalance)} XLM needed)`);
-  }
-
-  // 3. Upload WASM and deploy OrbitGuardPolicy(owner, native XLM SAC).
-  log("uploading WASM and deploying OrbitGuardPolicy…");
   const deploy = await og.deployContract({
-    rpc,
-    ownerKeypair: keys.owner,
-    wasm,
-    constructorArgs,
-    salt,
+    rpc, ownerKeypair: keys.owner, wasm, constructorArgs, log, reserve: 600n * XLM,
   });
   const contractId = deploy.contractId;
   addTx({ hash: deploy.uploadHash, ledger: deploy.uploadLedger }, { kind: "deploy", label: `upload WASM (sha256 ${wasmHashHex.slice(0, 16)}…)` });
@@ -285,11 +248,8 @@ async function main() {
 
   async function write(client, method, fnArgs, label, kind) {
     const assembled = await og.retryRpc(() => client[method](fnArgs), { label });
-    const sent = await og.retryRpc(() => assembled.signAndSend(), { label });
-    const result = unwrap(sent.result, `${method} ${label}`);
-    if (sent.getTransactionResponse?.status !== "SUCCESS") throw new Error("Missing successful transaction result");
-    const hash = sent.sendTransactionResponse?.hash ?? sent.getTransactionResponse?.txHash;
-    const ledger = sent.getTransactionResponse.ledger;
+    const { hash, ledger, result: raw } = await og.submitCall(rpc, assembled, label);
+    const result = unwrap(raw, `${method} ${label}`);
     addTx({ hash, ledger }, { kind, label });
     return { hash, ledger, result };
   }
@@ -336,13 +296,8 @@ async function main() {
       () => clients[agentRole].spend({ agent: pub(agentRole), merchant: pub(merchant.role), amount }),
       { label: `spend ${agentId}->${merchantId}` },
     );
-    const sent = await og.retryRpc(() => assembled.signAndSend(), { label: `spend ${agentId}->${merchantId}` });
-    // Client decodes the receipt through the contract spec (reason as a number,
-    // amounts as bigint, day as string); normalise to the shared JSON shape.
-    const receipt = og.spendReceiptFromNative(unwrap(sent.result, `spend ${xlm} XLM`));
-    if (sent.getTransactionResponse?.status !== "SUCCESS") throw new Error("Missing successful transaction result");
-    const hash = sent.sendTransactionResponse?.hash ?? sent.getTransactionResponse?.txHash;
-    const ledger = sent.getTransactionResponse.ledger;
+    const { hash, ledger, result } = await og.submitCall(rpc, assembled, `spend ${agentId}->${merchantId}`);
+    const receipt = og.spendReceiptFromNative(unwrap(result, `spend ${agentId}->${merchantId}`));
     const ok = receipt.approved === expect.approved && receipt.reason === expect.reason;
     addTx(
       { hash, ledger },
@@ -417,8 +372,7 @@ async function main() {
     throw new Error("Registered agents differ from the deployment plan");
   }
   const vaultBalance = await read("vault_balance", {});
-  const now = Number((await og.retryRpc(() => rpc.getLatestLedger())).closeTime);
-  if (!Number.isSafeInteger(now) || now <= 0) throw new Error("Missing ledger close time");
+  const now = await og.ledgerTime(rpc);
   const today = Math.floor(now / 86400);
   const merchantIdByAddress = Object.fromEntries(MERCHANTS.map((m) => [pub(m.role), m.id]));
 

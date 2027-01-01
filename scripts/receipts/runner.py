@@ -22,7 +22,7 @@ from x402_demo.live_testnet import (
 )
 from x402_demo.rpc import policy_to_scval
 
-from . import approval, checkout, shop
+from . import approval, checkout, fulfillment, shop
 from .payment import receipt
 from .payment import require as check
 from .recovery import Journal, dispatch, reconcile, return_funds, vault_return, write_once
@@ -51,8 +51,10 @@ def purchase(journal, offer):
     price = order.amount
     intent = shop.approve(offer, order)
     signed_order = order.order_id == approval.ORDER_ID
+    cap_id = (approval.grant_id(order, int(time.time())) if signed_order else
+              hashlib.sha256(b"sorofence.testnet.checkout/" + order.order_id.encode()).hexdigest())
+    journal.start_issuance(cap_id)
     if signed_order:
-        approval.grant_id(order, int(time.time()))
         other, _ = quote(approval.weather("Istanbul"))
     owner, agent, relay = (Keypair.random() for _ in range(3))
     payer = relay.public_key
@@ -107,9 +109,7 @@ def purchase(journal, offer):
     invoke("register_agent", owner, [scval.to_address(agent.public_key), policy_to_scval(policy)])
     if signed_order:
         doc["offers"] = [{k: q[k] for k in ("x402Version", "resource", "accepts")} for q in (offer, other)]
-        cap_id = approval.grant_id(order, int(time.time()))
-    else:
-        cap_id = os.urandom(32).hex()
+        check(approval.grant_id(order, int(time.time())) == cap_id, "Approval changed")
     terms = {"cap_id": cap_id, "intent_hash": intent}
     grant, spend = capability_calls(agent.public_key, payer, price, chain.rpc.latest_ledger()["sequence"] + 100, terms)
     grant[3] = scval.to_address(ASSET)
@@ -122,6 +122,7 @@ def purchase(journal, offer):
             if signed_order:
                 check(approval.grant_id(order, int(time.time())) == cap_id, "Approval changed")
             signed = shop.request_payment(relay, offer, order, expiry)
+            journal.bind_authorization(signed)
             return_xdr = return_funds(server.load_account(payer), relay, owner.public_key, order, expiry)
             journal.save("bridge", {"owner": owner.public_key, "payer": payer,
                                     "expiry": expiry, "return_xdr": return_xdr})
@@ -148,8 +149,6 @@ def export(journal, payment, out):
     doc = journal.read("manifest")
     body = journal.response()
     order = journal.order
-    if order.order_id == approval.ORDER_ID:
-        check(json.loads(body)["city"] == "Seoul", "Unexpected city. Reconcile delivery without paying again.")
     digest = hashlib.sha256(body).hexdigest()
     doc["shop"] = dict(payment, url=order.url, quote=order.quote, intent=doc["intent"],
                        http=[402, 200], body_sha256=digest, bytes=len(body))
@@ -167,13 +166,14 @@ def export(journal, payment, out):
     return doc["shop"]
 
 
-def run(order, out, *, buy=False, return_unspent=False):
+def run(order, out, *, buy=False, return_unspent=False, accept_delivery=None):
+    check(accept_delivery is None or not (buy or return_unspent), "Delivery requires read-only recovery")
     check(RPC_URL == "https://soroban-testnet.stellar.org" and NETWORK_PASSPHRASE == NETWORK, "Testnet only")
     from . import session
 
     if order.order_id == session.SESSION_ID:
         check(not return_unspent, "Direct settlement has no relay return")
-        return session.run(order, out, start=buy)
+        return session.run(order, out, start=buy, accept_delivery=accept_delivery)
     journal = Journal(order)
     if buy and not journal.has("approval"):
         old = ROOT / "output/checkout-claims" / journal.path.name
@@ -190,9 +190,15 @@ def run(order, out, *, buy=False, return_unspent=False):
         print(payment)
         return None
     print("PAID", payment["transaction"])
-    if not journal.has("response"):
-        print("Delivery unconfirmed. Request the original delivery from the seller. Do not pay again.")
-        return None
+    if fulfillment.needs_recovery(journal, accept_delivery):
+        if not journal.has("manifest"):
+            check(accept_delivery is None, "Order history unavailable")
+            print("Missing order history. Delivery unconfirmed. Do not pay again.")
+            return None
+        doc = journal.read("manifest")
+        check(doc["payer"] == payment["payer"], "Different order payer")
+        checkout.verify_vault(doc, [journal.read(f"xdr-{i}") for i in range(7)], order, payment["ledger"])
+        return fulfillment.recover(journal, payment, accept_delivery)
     result = export(journal, payment, out)
     print("Verified buyer copy", journal.path / "response")
     return result
@@ -204,15 +210,18 @@ def main():
     mode.add_argument("--buy-testnet", action="store_true", help="one purchase, or recover an existing order")
     mode.add_argument("--resume", action="store_true", help="reconcile and export without signing or paying")
     mode.add_argument("--return-unspent-testnet", action="store_true", help="return a stopped deposit or an expired unspent release")
+    parser.add_argument("--accept-delivery", type=Path, help="verify a private seller-signed file on --resume")
     parser.add_argument("--new-directory", required=True, type=Path, help="public receipt export directory")
     from .session import SESSION_ID, session_order
     choices = {shop.STELLAR.order_id: shop.STELLAR, SESSION_ID: session_order(), **shop.approved_orders(),
                approval.ORDER_ID: approval.weather("Seoul")}
     parser.add_argument("--order", choices=choices, default=shop.STELLAR.order_id)
     args = parser.parse_args()
+    if args.accept_delivery is not None and not args.resume:
+        parser.error("--accept-delivery requires --resume")
     try:
         result = run(choices[args.order], args.new_directory, buy=args.buy_testnet,
-                     return_unspent=args.return_unspent_testnet)
+                     return_unspent=args.return_unspent_testnet, accept_delivery=args.accept_delivery)
     except (FileExistsError, FileNotFoundError, ValueError) as error:
         sys.exit(f"Checkout stopped: {error}. Reconcile with --resume and the same --order.")
     except Exception as error:

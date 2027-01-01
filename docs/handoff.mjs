@@ -1,3 +1,5 @@
+import {workerRecords} from "./worker-records.mjs";
+
 const arms = ["sqlite", "sealed", "grant"];
 const account = /^G[A-Z2-7]{55}$/;
 
@@ -26,7 +28,7 @@ export function handoffRows({network, agent, merchant, vaults, attempts, costs, 
         setup === 0 || payment === 0 || (grant > 0) !== (arm === "grant") || seller !== 15_000_000) {
       throw Error("Unexpected payment or fee record for " + arm);
     }
-    return {arm, agent, merchant, vault, hash:spend.hash, dispatches, setup, payment, grant, order,
+    return {arm, agent, merchant, vault, hash:spend.hash, dispatches, setup, payment, grant, order, seller,
       operations:"https://horizon-testnet.stellar.org/transactions/" + spend.hash + "/operations"};
   });
 }
@@ -56,7 +58,7 @@ async function load() {
   const status = el("handoff-status");
   let rows;
   try {
-    rows = handoffRows(await read("handoff.json"));
+    rows = handoffRows(await workerRecords("handoff.json"));
   } catch {
     status.textContent = "Could not load the comparison. Inspect the trial records below.";
     return;

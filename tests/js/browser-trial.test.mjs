@@ -135,8 +135,8 @@ test("only explicit retry permits resending the same transaction, polling tolera
   assert.deepEqual(await settle(rpc, signed, "id", noDelay), {key:"id", ledger:12, value:42});
   assert.deepEqual([submits,polls], [2,3]);
   rpc.sendTransaction = async () => { submits++; throw Error("timeout"); };
-  await assert.rejects(settle(rpc, signed, "id", noDelay), /timeout/);
-  assert.equal(submits, 3);
+  assert.deepEqual(await settle(rpc, signed, "id", noDelay), {key:"id", ledger:12, value:42});
+  assert.deepEqual([submits, polls], [3, 4]);
 });
 
 test("only a confirmed refusal clears the pending transaction link", async () => {
@@ -146,8 +146,14 @@ test("only a confirmed refusal clears the pending transaction link", async () =>
   await assert.rejects(send("ERROR"), SubmissionRejected);
   await assert.rejects(send("TRY_AGAIN_LATER"), SubmissionRejected);
   await assert.rejects(send("UNKNOWN"), error => !(error instanceof SubmissionRejected));
-  await assert.rejects(settle({sendTransaction:async () => { throw Error("timeout"); }}, {}, "id", noDelay),
-    error => error.message === "timeout" && !(error instanceof SubmissionRejected));
+  let sends = 0;
+  const lostReply = async () => { sends++; throw Error("timeout"); };
+  for (const record of [{status:"NOT_FOUND"}, {status:"SUCCESS", ledger:10, txHash:"other"},
+      {status:"SUCCESS"}, {status:"FAILED", ledger:10, txHash:"other"}]) {
+    await assert.rejects(settle({sendTransaction:lostReply, getTransaction:async () => record}, {}, "id", noDelay),
+      error => !(error instanceof SubmissionRejected) && error.message !== "Transaction failed");
+  }
+  assert.equal(sends, 4);
 });
 
 test("retry limits and archived-entry simulation are bounded", async () => {
@@ -231,6 +237,10 @@ test("the receipt panel follows one budget release and one direct payment", () =
     const operation = {transaction_hash:rows[row].txHash, type:"invoke_host_function",
       transaction_successful:true, asset_balance_changes:changes[i]};
     assert.equal(matchesSession(i, [operation]), true);
+    const missing = {...operation};
+    delete missing.asset_balance_changes;
+    assert.equal(matchesSession(i, [missing]), false);
+    if (i === 1) assert.equal(matchesSession(i, [{...operation, asset_balance_changes:null}]), true);
     assert.equal(matchesSession(i, [{...operation, asset_balance_changes:[token]}]), false);
     assert.equal(matchesSession(i, [{...operation, transaction_successful:false}]), false);
   });

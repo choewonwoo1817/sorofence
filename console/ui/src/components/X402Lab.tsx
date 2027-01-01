@@ -5,7 +5,7 @@ import {
   endpoints,
   type CatalogResource,
   type CatalogResponse,
-  type RegistryStats,
+  type DemoRunResponse,
   type ScenarioResult,
   type ScenarioStep,
 } from "../api";
@@ -45,27 +45,25 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
   const t = (key: string, vars?: Record<string, string | number>) => interpolate(translate(lang, key), vars);
 
   const [selected, setSelected] = useState<string>("normal");
-  const [result, setResult] = useState<ScenarioResult | null>(null);
+  const [run, setRun] = useState<DemoRunResponse | null>(null);
+  const result = run?.result ?? null;
+  const registry = run?.registry ?? catalog?.registry;
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [running, setRunning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [registry, setRegistry] = useState<RegistryStats | null>(null);
-  const [batch, setBatch] = useState<ScenarioResult[] | null>(null);
+  const [batch, setBatch] = useState<DemoRunResponse[] | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
 
-  function showResult(record: ScenarioResult) {
+  function showResult(response: DemoRunResponse) {
+    const record = response.result;
     setSelected(record.scenario);
-    setResult(record);
+    setRun(response);
     setSelectedStepId(record.steps.find((step) => !step.ok)?.id ?? "settle");
   }
-
-  useEffect(() => {
-    if (catalog?.registry) setRegistry(catalog.registry);
-  }, [catalog]);
 
   const scenarios = catalog?.scenarios ?? [];
   const resourceById = useMemo(() => {
@@ -85,13 +83,11 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
     setRunning(scenarioId);
     setBatch(null);
     setError(null);
-    setResult(null);
+    setRun(null);
     setSelectedStepId(null);
     try {
       const res = await endpoints.runScenario(scenarioId, reset);
-      showResult(res.result);
-      setRegistry(res.registry);
-      onCatalogChange();
+      showResult(res);
     } catch (err) {
       setError(String(err));
     } finally {
@@ -103,16 +99,14 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
     setRunning("all");
     setError(null);
     setBatch([]);
-    setResult(null);
+    setRun(null);
     try {
       for (const meta of scenarios) {
         if (!mounted.current) return;
         const res = await endpoints.runScenario(meta.id, true);
-        setBatch((previous) => [...(previous ?? []), res.result]);
-        setRegistry(res.registry);
-        if (meta === scenarios[0]) showResult(res.result);
+        setBatch((previous) => [...(previous ?? []), res]);
+        if (meta === scenarios[0]) showResult(res);
       }
-      onCatalogChange();
     } catch (err) {
       setError(String(err));
     } finally {
@@ -120,9 +114,8 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
     }
   };
 
-  const resetRegistry = () => {
-    setRegistry(catalog?.registry ?? null);
-    setResult(null);
+  const clearDemo = () => {
+    setRun(null);
     setSelectedStepId(null);
     setBatch(null);
     setError(null);
@@ -159,7 +152,7 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
   const payment = requestStep?.data?.payment as Record<string, unknown> | undefined;
   const { checks, outcome } = paymentDisplay(result);
   const receipt = result?.receipt;
-  const batchOutcomes = batch?.map((entry) => paymentDisplay(entry).outcome) ?? [];
+  const batchOutcomes = batch?.map((entry) => paymentDisplay(entry.result).outcome) ?? [];
   const settled = batchOutcomes.filter((value) => value === "settled").length;
   const denied = batchOutcomes.filter((value) => value === "policy_denied").length;
   const unconfirmed = batchOutcomes.length - settled - denied;
@@ -177,7 +170,7 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
             <Play size={13} />
             {running === "all" ? t("x402.running") : t("x402.runAll")}
           </button>
-          <button type="button" className="btn" onClick={resetRegistry} disabled={running !== null}>
+          <button type="button" className="btn" onClick={clearDemo} disabled={running !== null}>
             <RotateCcw size={13} />
             {t("x402.reset")}
           </button>
@@ -202,7 +195,7 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
               running={running}
               onPick={(id) => {
                 setSelected(id);
-                setResult(null);
+                setRun(null);
                 setSelectedStepId(null);
                 setError(null);
               }}
@@ -216,14 +209,16 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
               running={running}
               onPick={(id) => {
                 setSelected(id);
-                setResult(null);
+                setRun(null);
                 setSelectedStepId(null);
                 setError(null);
               }}
             />
           </Panel>
 
-          <Panel title={t("x402.registry.title")}>
+          <Panel title={t("x402.registry.title")} sub={run
+            ? lang === "ko" ? "선택한 시연의 독립 기록" : "Isolated snapshot for this scenario"
+            : lang === "ko" ? "판매자 서버의 최근 조회 기록" : "Last merchant server snapshot"}>
             {registry ? (
               <div className="kv-list compact">
                 <div className="kv-row">
@@ -532,7 +527,7 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
       {batch && (
         <Panel title={[
           t("x402.runAll"),
-          (lang === "ko" ? "통과 " : "Passed ") + batch.filter((b) => b.passed).length + "/" + scenarios.length,
+          (lang === "ko" ? "통과 " : "Passed ") + batch.filter(({ result }) => result.passed).length + "/" + scenarios.length,
           (lang === "ko" ? "완료 " : "Completed ") + batch.length + "/" + scenarios.length,
         ].join(" · ")} sub={lang === "ko"
           ? `정산 ${settled}건 · 정책 거절 ${denied}건 · 미확인 ${unconfirmed}건`
@@ -550,10 +545,10 @@ export function X402Lab({ lang, catalog, catalogError, onCatalogChange }: X402La
                 </tr>
               </thead>
               <tbody>
-                {batch.map((b, index) => (
+                {batch.map(({ result: b }, index) => (
                   <tr key={b.scenario}>
                     <td><button type="button" className="btn" disabled={!!running} onClick={() => {
-                      showResult(b);
+                      showResult(batch[index]);
                       requestAnimationFrame(() => document.querySelector(".outcome-strip")?.scrollIntoView({ block: "center" }));
                     }}>{lang === "ko" ? b.title_ko || b.title : b.title}</button></td>
                     <td className="mono small">{b.expected_http}</td>

@@ -41,6 +41,8 @@ The [in-process FastAPI merchant](../x402_demo/merchant.py) issued a challenge. 
 2. [SQLite](../x402_demo/registry.py) stores the response and consumes the nonce and transaction in one commit. If the write fails, the entire commit rolls back.
 3. Within one hour, request `GET /x402/{resource}/delivery` with the original `X-Payment-Nonce` and private `X-Delivery-Key` headers over HTTPS or loopback. Keep the key private. Expired snapshots become inaccessible and a subsequent challenge purges them. Recovery handles a lost reply after merchant commit. An interruption before that point requires reconciliation.
 
+Keep one private retrieval key per order. For the SoroFence merchant, repeating the same commitment while the quote is open returns the same nonce and terms. A changed item, an expired quote still on file or a settled order returns HTTP 409. A settled order stays closed after the one-hour response window. Unpaid expired quotes can be purged, so the buyer must retain its own [issuance record](HANDOFF.md#issue-one-payment-per-order). Other sellers can use the [signed response exchange](FIELD_TRIAL.md#recover-a-missing-seller-response) if they support it.
+
 [Six transactions and recovered body](../deploy/order-delivery.json) · [Signed XDR](order-delivery-xdr.json.gz) · [Public sample](delivered.json). The browser checks the sample digest locally.
 
 ## External x402 purchase

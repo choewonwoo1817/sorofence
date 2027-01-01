@@ -1,4 +1,4 @@
-"""Tests for the v5 capability lifecycle console API (/api/capabilities)."""
+"""Tests for the capability lifecycle console API (/api/capabilities)."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def test_capability_bound_validation_and_attack_overrides(monkeypatch):
     assert client.get("/api/capabilities").json()["capabilities"] == before["capabilities"]
 
 
-def test_v6_a2a_delegation_and_circuit_breaker_console_apis():
+def test_a2a_delegation_and_circuit_breaker_console_apis():
     client = _client()
     state = client.get("/api/capabilities").json()
     active = next(cap for cap in state["capabilities"] if cap["label"] == "active")
@@ -216,7 +216,7 @@ def test_v6_a2a_delegation_and_circuit_breaker_console_apis():
     assert ok["result"]["approved"] is True
 
 
-def test_v7_canary_trap_audit_hash_chain_and_smart_account_scan_apis():
+def test_canary_trap_audit_hash_chain_and_smart_account_scan_apis():
     client = _client()
     # 1. Smart account scans Grade A (0 findings) through /api/scan?target=smart-account
     sa_scan = client.get("/api/scan?target=smart-account")
@@ -289,3 +289,24 @@ def test_disabling_a_tripped_breaker_records_the_console_owner():
     assert receipt["result"]["reason"] == "CanaryTriggered"
     console.configure_circuit_breaker("agent-research", 0)
     assert console.ledger.audit_chain_entries[-1]["merchant"] == console.accounts["owner"]
+
+
+def test_redeemed_order_cannot_be_minted_again():
+    client = _client()
+    data = {"task_id": "purchase-555"}
+    first = client.post("/api/capabilities/mint", json=data).json()["result"]
+    result = client.post(f"/api/capabilities/{first['cap_id']}/redeem", json={})
+    assert result.json()["result"]["approved"] is True
+    for args in (data, {**data, "max_amount_xlm": "2"}):
+        reply = client.post("/api/capabilities/mint", json=args)
+        assert reply.status_code == 409 and "order_already_issued" in reply.text
+
+
+def test_default_decoy_does_not_claim_the_default_purchase():
+    with _client() as client:
+        decoy = client.post("/api/capabilities/canary", json={}).json()["result"]
+        assert decoy["intent"]["task_id"] == "canary-decoy"
+        assert decoy["intent"]["resource"] == "admin-debug-export"
+        assert client.post("/api/capabilities/mint", json={}).status_code == 200
+        assert client.post("/api/capabilities/mint", json={}).status_code == 409
+        assert client.post("/api/capabilities/mint", json={"expiry_offset_ledgers": True}).status_code == 422

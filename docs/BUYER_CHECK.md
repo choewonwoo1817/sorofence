@@ -143,6 +143,8 @@ On August 5, 2026, [Agent Ledger](https://useagentledger.xyz/blog/x402-phantom-c
 | [07:29:36 UTC](https://horizon.stellar.org/transactions/f03a5d5b1da5c888b7d42936052241f75af8a217a55900136e8d4b4597ca4e99/operations) | 0.02 | First request settled after the HTTP failure |
 | [07:32:23 UTC](https://horizon.stellar.org/transactions/9f102575897c5e277b6adee0ff7ab452373c79f6a951778b528b79db7ea40c31/operations) | 0.02 | Later request succeeded |
 
+The [fee records](stellar-fees.json) show a separate sponsor paid 23,579 stroops per transaction. [Compare the buyer and operator costs](NET_COST.md#who-bears-a-second-payout).
+
 We checked the [two successful transfers](stellar-retry.json) 167 seconds apart, with the same payer, recipient and USDC issuer. The ledger establishes 0.04 USDC of outflow. It cannot establish a common order ID, failed delivery or the refund agreement. The publisher’s report supplies that context. In the separate [Dexter case](FIELD_TRIAL.md#a-public-example-of-a-retry), the author explicitly attributed the extra 0.25 USDC payment on Base to a retry. Subsequent refunds there are unknown.
 
 Run `python3 scripts/retry-evidence.py --live` for both public networks. For each price the local model compares three attempts with sufficient funds. A single grant pays once and holds a retry, then an independently approved order pays again. A buyer still needs to recover missing data. Stopping a retry after a failed response can leave the buyer without service. Neither incident establishes realized SoroFence savings or the frequency of duplicate orders.

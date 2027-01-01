@@ -7,8 +7,8 @@ path keep the owner's funds inside the policy.**
 
 | Layer | Entry point | Network | Output |
 | --- | --- | --- | --- |
-| Deterministic harness (28 recorded scenarios) | `python3 -m redteam` | none (in-memory RPC fixture) | `results/latest.json`, `results/latest.md` |
-| Live Stellar Testnet rehearsal (6 scenarios) | `python3 redteam/live_testnet.py` | Stellar Testnet (ephemeral memory-only keys) | `results/testnet_live.json`, `results/testnet_live.md`, `deploy/redteam-testnet-rehearsal.json` |
+| Offline checks (27 local, 1 historical) | `python3 -m redteam` | none (in-memory RPC fixture) | `results/latest.json`, `results/latest.md` |
+| Archived Testnet rehearsal (6 scenarios) | [Saved results](results/testnet_live.md) | Stellar Testnet (ephemeral memory-only keys) | `results/testnet_live.json`, `results/testnet_live.md`, `deploy/redteam-testnet-rehearsal.json` |
 | Official corpus benchmark | `python3 scripts/guardlint-corpus-benchmark.py` | GitHub clone to a temp dir | `results/corpus_bench.json`, `guardlint/BENCHMARK.md` |
 
 ```bash
@@ -55,10 +55,12 @@ For the [signed API purchase](../deploy/x402-capability-proof.json), the merchan
 
 ## 2. Stellar Testnet transactions
 
-`python3 redteam/live_testnet.py` deploys a fresh `OrbitGuardPolicy` on Stellar
-Testnet with ephemeral keypairs generated in process memory only (never written
-to disk), funded from Friendbot (testnet XLM only), then executes the attacks as
-real transactions / a real failed auth transaction:
+The archived rehearsal used disposable Testnet accounts. It includes five
+policy scenarios and one payment with HTTP replay checks in SQLite.
+That payment preceded the quote. The current merchant requires the ledger
+close time to be at or after quote issuance, so this record cannot establish
+a fresh checkout under the current rule. See the [checkout evidence](../docs/ORDER_EVIDENCE.md)
+for the separate purchase records.
 
 | Scenario | Result | Transaction (ledger) |
 | --- | --- | --- |
@@ -74,13 +76,12 @@ Rehearsal contract:
 (WASM sha256 `c7c195fa…`, 18,310 bytes). Final state: stats 3 approved / 4 denied,
 vault 90.5 XLM. The [owner submission](../deploy/testnet-evidence.json) is marked `DEPLOYED`.
 The separate rehearsal is recorded in
-`deploy/redteam-testnet-rehearsal.json`. Both files are scanned for secret-shaped
-values before writing, and the ephemeral keys never leave process memory.
+`deploy/redteam-testnet-rehearsal.json`. The historical records contain public account addresses. The rehearsal used temporary keys.
 
 ## Files
 
 - `fixtures.py` — deterministic addresses, policies, recorded-tx fixture RPC, GuardLint helpers.
-- `harness.py` — the 28 recorded scenarios, `run_all()`, `report_markdown()`, `write_results()`.
+- `harness.py` — 27 local checks and one historical check, `run_all()`, `report_markdown()`, `write_results()`.
 - `live_testnet.py` — live Stellar Testnet rehearsal runner (writes JSON/Markdown/rehearsal evidence).
 - `__main__.py` — deterministic CLI.
 - `results/latest.json` / `latest.md` — deterministic report (schema `sorofence.redteam.v1`).

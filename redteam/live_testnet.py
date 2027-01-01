@@ -10,7 +10,7 @@ transactions / simulations:
   * daily-limit smurfing (4 + 4 + 4 XLM)  -> two approved, third denied AmountExceedsDailyLimit
   * unlisted merchant                     -> SpendDenied MerchantNotAllowed
   * expired policy                        -> SpendDenied PolicyExpired
-  * non-owner policy change               -> Soroban simulation auth error (not submitted)
+  * non-owner policy change               -> failed transaction in the saved rehearsal
   * normal settlement + x402 replay       -> on-chain SpendApproved verified through the real
                                              RPC by the x402 merchant, then blocked by the
                                              WAL-mode SQLite replay registry (also after restart)
@@ -22,8 +22,8 @@ events) is written to:
 
 The rehearsal leaves the owner deployment record in ``deploy/testnet-evidence.json`` unchanged.
 
-Run from the repository root:
-    python3 redteam/live_testnet.py
+The checked-in files are historical evidence. Refuse to replace them.
+The archived settlement preceded its quote and predates the current time check.
 """
 
 from __future__ import annotations
@@ -1152,8 +1152,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results-dir", default=str(RESULTS_DIR), help="directory for testnet_live.json/.md")
     parser.add_argument("--rehearsal-evidence", default=str(REHEARSAL_EVIDENCE), help="rehearsal evidence JSON path")
     args = parser.parse_args(argv)
-    if Path(args.rehearsal_evidence).resolve() == SUBMISSION_EVIDENCE.resolve():
-        raise SystemExit("refusing to write rehearsal evidence into deploy/testnet-evidence.json")
+    results = Path(args.results_dir)
+    outputs = (Path(args.rehearsal_evidence), results / "testnet_live.json", results / "testnet_live.md")
+    if any(p.exists() or p.is_symlink() or p.resolve() == SUBMISSION_EVIDENCE.resolve() for p in outputs):
+        raise SystemExit("Existing evidence is read-only. No transactions were sent.")
     report = run_live(wasm_path=Path(args.wasm).resolve())
     json_path, md_path, rehearsal_path = write_outputs(
         report, results_dir=Path(args.results_dir), rehearsal_path=Path(args.rehearsal_evidence)

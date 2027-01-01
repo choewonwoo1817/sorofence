@@ -101,7 +101,8 @@ elif cmd == "prove":
         new_spent_units=int(req["spent_before_units"]) + int(req["spend_amount_units"]),
         proof=proof,
     )
-    assert ok, "python self-verify failed"
+    if not ok:
+        raise ValueError("python self-verify failed")
     print(json.dumps({"proof": proof.to_hex_dict(), "python_verified": ok}))
 `;
   const pythonBin = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
@@ -115,6 +116,9 @@ elif cmd == "prove":
 }
 
 function proofToScVal(proofDict) {
+  if (proofDict.bit_width !== BIT_WIDTH || proofDict.bits.length !== BIT_WIDTH) {
+    throw new Error("Unexpected proof width for this private budget run");
+  }
   const bitVals = proofDict.bits.map((b) =>
     xdr.ScVal.scvMap([
       new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("a0"), val: bytesScVal(Buffer.from(b.a0, "hex")) }),
@@ -277,7 +281,7 @@ async function main() {
     txs.push(txRec);
   }
 
-  const utcDay = Math.floor(Date.now() / 1000 / 86400);
+  const utcDay = Math.floor((await og.ledgerTime(rpc)) / 86400);
   const shaHex = (s) => crypto.createHash("sha256").update(s).digest("hex");
 
   // 3. Spend 1: 4.0 XLM (40 units) with real 16-bit BN254 ZK proof -> APPROVED
@@ -523,7 +527,7 @@ async function main() {
   if (secretHits.length > 0) {
     throw new Error(`refusing to write secret-like paths: ${secretHits.join(", ")}`);
   }
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", "utf8");
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(evidence, null, 2) + "\n", { flag: "wx" });
   log(`Wrote ${OUTPUT_PATH} (${txs.length} live Stellar Testnet txs, 0 secrets).`);
 }
 

@@ -191,7 +191,7 @@ export function AttackArenaView({ lang }: { lang: Lang }) {
     }
   };
 
-  const runHardwarePasskeyDemo = async () => {
+  const runDevicePasskeyDemo = async () => {
     setPasskeyBusy(true);
     setPasskeyRes(null);
     setPasskeyErr(false);
@@ -330,8 +330,8 @@ export function AttackArenaView({ lang }: { lang: Lang }) {
       {
         id: "stage-3-canary",
         layer: "3 · Canary grant",
-        title: "Decoy capability touched once → 0 XLM moved + instant 1-ledger quarantine",
-        titleKo: "미끼 카나리 capability 1회 접촉 → 0 XLM 출금 + 같은 거래에서 온체인 격리",
+        title: "The vault quarantined the agent in the same transaction",
+        titleKo: "미끼 권한을 사용한 거래에서 에이전트 격리",
         verdict: "DENIED · CanaryTriggered → AUTO-QUARANTINED",
         outcomeTone: "err",
         xlmMoved: "0 XLM",
@@ -562,7 +562,7 @@ export function AttackArenaView({ lang }: { lang: Lang }) {
                         <Lock size={15} />
                       )}
                       <span className="mono muted" style={{ fontSize: "12px" }}>
-                        {lang === "ko" ? [ "1 · 가맹점 허용 목록", "2 · 결제 공동 서명", "3 · 카나리 권한", "4 · 에이전트 격리", "5 · 패스키 인증" ][stages.indexOf(st)] : st.layer}
+                        {lang === "ko" ? [ "1 · 가맹점 허용 목록", "2 · 결제 공동 서명", "3 · 카나리 권한", "4 · 에이전트 격리", "5 · 패스키 인증" ][idx] : st.layer}
                       </span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
@@ -840,7 +840,7 @@ export function AttackArenaView({ lang }: { lang: Lang }) {
               ? "5. 일일 한도를 공개하지 않고 결제 검증하기"
               : "5. Verify a payment without revealing the daily limit"
           }
-          sub={lang === "ko" ? "SoroFenceZKBudget · BN254 · 페더슨 커밋먼트 · 12/16비트 범위 증명" : "SoroFenceZKBudget · BN254 · Pedersen commitment · 12/16-bit range proofs"}
+          sub={lang === "ko" ? "BN254 · Testnet 기록은 12비트, 아래 로컬 검증은 16비트 범위 증명을 사용합니다." : "BN254 · The recorded Testnet trial used 12-bit range proofs. The local check below uses 16 bits."}
           actions={
             <Badge tone="ok">
               <Cpu size={12} style={{ marginRight: 4 }} />
@@ -972,7 +972,7 @@ export function AttackArenaView({ lang }: { lang: Lang }) {
         sub={lang === "ko" ? "브라우저 안에서만 검증합니다. 지갑을 연결하거나 거래를 전송하지 않습니다." : "Local signature check only. No wallet connection or transaction submission."}
         actions={
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button type="button" className="btn primary" disabled={passkeyBusy || passkeyIpHost || !window.isSecureContext} onClick={runHardwarePasskeyDemo}>
+            <button type="button" className="btn primary" disabled={passkeyBusy || passkeyIpHost || !window.isSecureContext} onClick={runDevicePasskeyDemo}>
               <Fingerprint size={14} style={{ marginRight: 4 }} />
               {passkeyBusy ? (lang === "ko" ? "확인 중…" : "Waiting…") : lang === "ko" ? "테스트 패스키 생성 및 서명" : "Create a test passkey and sign"}
             </button>

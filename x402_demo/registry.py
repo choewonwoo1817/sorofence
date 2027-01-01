@@ -7,7 +7,7 @@ accepted, both the nonce and the transaction hash are consumed atomically:
   * a second attempt with the same nonce            -> nonce_already_used
   * a second attempt with the same transaction hash -> tx_already_redeemed
 
-State lives in SQLite (``ORBITGUARD_DB_PATH``, default ``.data/sorofence.db``)
+State lives in SQLite (``SOROFENCE_DB_PATH``, default ``.data/sorofence.db``)
 with WAL journaling so it survives process restarts. ``commit`` runs inside a
 ``BEGIN IMMEDIATE`` transaction under a process-local ``threading.Lock``; the
 ``PRIMARY KEY`` on ``nonce`` and the ``UNIQUE`` constraint on ``tx_hash`` are the
@@ -64,6 +64,10 @@ _SCHEMA = (
         consumed_at INTEGER
     )
     """,
+    """CREATE TABLE IF NOT EXISTS x402_order_quotes (
+        commitment TEXT PRIMARY KEY,
+        nonce TEXT NOT NULL UNIQUE REFERENCES x402_challenges(nonce) ON DELETE CASCADE
+    )""",
     """
     CREATE TABLE IF NOT EXISTS x402_redemptions (
         nonce TEXT PRIMARY KEY,
@@ -112,6 +116,24 @@ class X402State:
         with self._lock:
             for statement in _SCHEMA:
                 self._conn.execute(statement)
+            self._index_delivery_orders()
+
+    def _index_delivery_orders(self):
+        """Keep existing paid orders recognizable when opening a pre-index database."""
+        conn = self._conn
+        if conn.execute("SELECT 1 FROM x402_meta WHERE key='quotes_indexed'").fetchone():
+            return
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            rows = conn.execute(
+                "SELECT nonce, requirement FROM x402_challenges WHERE requirement LIKE '%delivery_commitment%' "
+                "ORDER BY consumed_at IS NULL, issued_at, rowid"
+            )
+            for nonce, raw in rows:
+                commitment = json.loads(raw).get("extra", {}).get("delivery_commitment")
+                if commitment:
+                    conn.execute("INSERT OR IGNORE INTO x402_order_quotes VALUES (?, ?)", (commitment, nonce))
+            conn.execute("INSERT OR IGNORE INTO x402_meta VALUES ('quotes_indexed', 1)")
 
     # -- lifecycle --------------------------------------------------------
 
@@ -179,13 +201,30 @@ class X402State:
         *,
         ttl_seconds: int | None = None,
         client: str | None = None,
+        delivery_commitment: str | None = None,
     ) -> dict[str, Any]:
-        """Create a new challenge (nonce + requirement) and return the record."""
+        """Repeat an open, unchanged delivery order or create one new quote."""
         with self._lock:
             conn = self._conn_for_write()
             conn.execute("BEGIN IMMEDIATE")
             try:
                 now = int(self._clock())
+                if delivery_commitment is not None:
+                    row = conn.execute(
+                        "SELECT c.* FROM x402_order_quotes q JOIN x402_challenges c USING(nonce) "
+                        "WHERE q.commitment=?", (delivery_commitment,),
+                    ).fetchone()
+                    if row is not None:
+                        saved = self._challenge_row(row)
+                        if saved["consumed_at"] is not None:
+                            raise ReplayError("already_paid", "Recover the original response from /delivery")
+                        if saved["expires_at"] < now:
+                            raise ReplayError("quote_expired", "Reconcile the earlier payment before ordering again")
+                        if (saved["resource_id"] != resource_id or
+                                saved["requirement"] != make_requirement(saved["nonce"], saved["expires_at"])):
+                            raise ReplayError("order_changed", "The original order has different terms")
+                        conn.execute("COMMIT")
+                        return saved
                 if client:
                     issuer = hashlib.sha256(client.encode()).hexdigest()
                     conn.execute("DELETE FROM x402_issuers WHERE NOT EXISTS (SELECT 1 FROM x402_challenges c "
@@ -216,6 +255,11 @@ class X402State:
                     "VALUES (?, ?, ?, ?, ?, NULL)",
                     (nonce, resource_id, json.dumps(requirement, separators=(",", ":"), sort_keys=True), now, expires_at),
                 )
+                commitment = requirement.get("extra", {}).get("delivery_commitment")
+                if delivery_commitment is not None and commitment != delivery_commitment:
+                    raise ValueError("Missing original delivery commitment")
+                if commitment:
+                    conn.execute("INSERT INTO x402_order_quotes VALUES (?, ?)", (commitment, nonce))
                 conn.execute(
                     "INSERT INTO x402_meta (key, value) VALUES ('issued_total', 1) "
                     "ON CONFLICT(key) DO UPDATE SET value = value + 1"

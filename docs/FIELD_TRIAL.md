@@ -38,7 +38,7 @@ A buyer can approve repeat purchases from a known seller once, then reserve sepa
 
 **Cost and compatibility.** The private budget release cost 351,624 stroops, replay cost 36,654, session registration cost 1,670,591 and the sponsored settlement cost 828,513. Fees are in test XLM, not USDC. These observations exclude setup and do not establish savings. The account keeps the spend counter and exposes the session signer in the authorization. A separate account event made a facilitator decline a trial, so only the token emits a settlement event.
 
-To run an independent trial, use `python3 scripts/shop-checkout.py --order session-direct --buy-testnet --new-directory output/session-proof` with console requirements and a fresh buyer journal. This explicitly creates disposable Testnet resources and can make one seller purchase. Keep the same journal and replace `--buy-testnet` with `--resume` for read-only receipt recovery. A missing merchant receipt needs manual reconciliation. A direct payment has no relay refund path. Never start a new journal to retry an unresolved order.
+To run an independent trial, use `python3 scripts/shop-checkout.py --order session-direct --buy-testnet --new-directory output/session-proof` with console requirements and a fresh buyer journal. This explicitly creates disposable Testnet resources and can make one seller purchase. Keep the same journal and replace `--buy-testnet` with `--resume` for read-only receipt recovery. If the seller header is missing, recovery searches the seller’s Horizon operations for a transfer from the exact smart account and checks the session signer against the RPC record. An incomplete history or unavailable record leaves the order unresolved. A direct payment has no relay refund path. Never start a new journal to retry an unresolved order.
 
 ## Three external sellers
 
@@ -185,6 +185,22 @@ python3 scripts/shop-checkout.py --order mooring --resume --new-directory output
 python3 scripts/shop-checkout.py --order mooring --return-unspent-testnet --new-directory output/order
 ```
 
-Repeating a purchase with the same journal selects recovery. Before deposit the disposable owner signs one withdrawal of the exact amount back to itself, valid for 17,280 ledgers. A shared journal allows either release or withdrawal. After a withdrawal attempt, recovery checks its recorded transaction with Horizon. If a process stops between recording a hash and broadcasting it, the transaction may remain unconfirmed. Do not issue a second purchase. Earlier journals without this authorization can only report the last setup hash before release. The client never saves signing keys or restarts a partially funded vault. After dispatch a timeout triggers a read of Horizon. A payment without a saved response remains paid with delivery unconfirmed. The seller must supply a missing first response. No seller authorization is ever resent. Exit 0 means verified delivery and export. Exit 2 indicates no completed purchase export, including a successful return. A storage or verification error stops the run.
+Repeating a purchase with the same journal selects recovery. Before deposit the disposable owner signs one withdrawal of the exact amount back to itself, valid for 17,280 ledgers. A shared journal allows either release or withdrawal. After a withdrawal attempt, recovery checks its recorded transaction with Horizon. If a process stops between recording a hash and broadcasting it, the transaction may remain unconfirmed. Do not issue a second purchase. Earlier journals without this authorization can only report the last setup hash before release. The client never saves signing keys or restarts a partially funded vault. After dispatch a timeout triggers a read of Horizon. A payment without a saved response remains paid with delivery unconfirmed. The seller must supply a missing first response. No seller authorization is ever resent. Exit 0 means the client saved a checked buyer copy or verified a seller-signed response. Exit 2 indicates no completed purchase export, including a successful return. A storage or verification error stops the run.
+
+## Recover a missing seller response
+
+The checkout reserves the order before funding. It records the hash of the exact authorization before dispatch. The facilitator can rebuild the fee envelope. The authorization inside it must still match. The buyer stores the HTTP response and its digest in one durable record, so interruption while extracting the private copy does not require another seller request.
+
+When the ledger confirms payment but the service response is missing or visibly erroneous, `--resume` saves a private `redelivery-request`. It contains the order ID, intent digest, payer, merchant, network-specific domain and transaction hash. Send only this reference to the seller through an authenticated support channel. It cannot authorize payment or establish the requester's identity.
+
+A cooperating seller authenticates the buyer independently, looks up the original order and successful payment in its own records, and uses [sign_delivery](../scripts/receipts/fulfillment.py) with its Stellar Testnet recipient key and stored response. Return the JSON packet to the buyer privately. The buyer can import it without submitting another payment.
+
+```sh
+python3 scripts/shop-checkout.py --order mooring --resume --accept-delivery private/delivery.json --new-directory output/order
+```
+
+The buyer verifies the seller signature over the original reference, content length and SHA-256 digest, then saves the bytes as `seller-response` in the private journal. The import leaves the public export directory untouched. It cannot create an HTTP 200 observation or replace a prior signed answer. Repeating `--resume` rechecks the saved package. The same flow works with `--order session-direct`.
+
+The [offline exercise](../tests/python/test_fulfillment.py) uses archived payments for the buyer flow and an ephemeral seller for the signature exchange. The external sellers in the payment records have not demonstrated support for this adapter. A seller can still withhold the response. A valid signature establishes who supplied those bytes. Buyers must still assess service quality.
 
 The browser bundle is the unmodified [Stellar SDK](assets/stellar-license.txt) from the root npm lockfile. Its bytes are checked against the installed dependency and the page's integrity attribute in [CI](../tests/js/browser-trial.test.mjs).

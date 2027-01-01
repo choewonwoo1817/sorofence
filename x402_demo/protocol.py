@@ -70,7 +70,9 @@ def encode_header(obj: Mapping[str, Any]) -> str:
 
 def decode_header(value: str) -> dict[str, Any]:
     """Decode a base64 JSON header value into a dict."""
-    text = (value or "").strip()
+    if not isinstance(value, str):
+        raise ProtocolError("invalid_payment_payload", "header value must be text")
+    text = value.strip()
     if not text:
         raise ProtocolError("invalid_payment_payload", "empty header value")
     if len(text) > MAX_HEADER_BYTES:
@@ -81,7 +83,7 @@ def decode_header(value: str) -> dict[str, Any]:
         raise ProtocolError("invalid_payment_payload", "header is not valid base64") from exc
     try:
         data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise ProtocolError("invalid_payment_payload", "header is not valid JSON") from exc
     if not isinstance(data, dict):
         raise ProtocolError("invalid_payment_payload", "header JSON must be an object")
@@ -284,10 +286,10 @@ def extract_payment_proof(headers: Mapping[str, str]) -> PaymentHeaders | None:
     """
     sig = _header(headers, HEADER_SIGNATURE)
     src = "PAYMENT-SIGNATURE"
-    if not sig:
+    if sig is None:
         sig = _header(headers, LEGACY_PAYMENT)
         src = "X-PAYMENT"
-    if sig:
+    if sig is not None:
         obj = decode_header(sig)
         payload = obj.get("payload") if isinstance(obj.get("payload"), dict) else {}
         tx_hash = payload.get("txHash") or payload.get("tx_hash") or payload.get("transaction")
@@ -312,7 +314,7 @@ def extract_payment_proof(headers: Mapping[str, str]) -> PaymentHeaders | None:
         )
 
     proof = _header(headers, HEADER_PROOF)
-    if proof:
+    if proof is not None:
         obj = decode_header(proof)
         payload = obj.get("payload") if isinstance(obj.get("payload"), dict) else obj
         tx_hash = payload.get("txHash") or payload.get("tx_hash") or payload.get("transaction")
@@ -337,7 +339,7 @@ def extract_payment_proof(headers: Mapping[str, str]) -> PaymentHeaders | None:
         )
 
     tx_header = _header(headers, HEADER_TX)
-    if tx_header:
+    if tx_header is not None:
         nonce = _header(headers, HEADER_NONCE)
         if not nonce:
             raise ProtocolError("invalid_payment_payload", "X-Payment-Tx requires X-Payment-Nonce")

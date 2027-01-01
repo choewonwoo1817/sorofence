@@ -6,7 +6,7 @@
  * (in-memory only; zero secrets ever saved to disk or JSON) and executes real
  * Stellar Testnet transactions proving:
  *
- *   Contract A — OrbitGuardPolicy (51 KB WASM):
+ *   Contract A — OrbitGuardPolicy:
  *     1. On-Chain Canary Capability Trap (register_canary_capability):
  *        agent touches canary ONCE -> 0 XLM moved, DENIED:CanaryTriggered,
  *        instant zero-tolerance auto-quarantine (even with breaker threshold=0)
@@ -19,7 +19,7 @@
  *     6. O(1) Cryptographic Audit Hash-Chain (get_audit_chain): seq & 32-byte
  *        SHA-256 head read from the contract. Independent verification is separate.
  *
- *   Contract B — SoroFenceSmartAccount (14 KB WASM, CAP-0046-11 __check_auth):
+ *   Contract B — SoroFenceSmartAccount (CAP-0046-11 __check_auth):
  *     1. Owner-signed add_session_key via real CAP-0046-11 __check_auth Ed25519
  *     2. Facilitator-sponsored native SEP-41 XLM SAC transfer(smartAccount ->
  *        merchant, 1.5 XLM) authorized by AI agent Ed25519 session key through
@@ -33,6 +33,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as StellarSdk from "@stellar/stellar-sdk";
+import { authorize } from "../docs/passkey.mjs";
 import * as og from "./lib/orbitguard.mjs";
 
 const {
@@ -42,7 +43,6 @@ const {
   Keypair,
   Operation,
   TransactionBuilder,
-  authorizeEntry,
   nativeToScVal,
   scValToNative,
   xdr,
@@ -166,40 +166,7 @@ async function invokeWithSmartAccountAuth({
   if (StellarSdk.rpc.Api.isSimulationError(recSim)) {
     throw new Error(`[${id}] recording simulation failed: ${recSim.error}`);
   }
-  const latestLedger = (await rpc.getLatestLedger()).sequence;
-  const validUntil = latestLedger + 100;
-  const rawAuths = recSim.result?.auth || [];
-  if (rawAuths.length === 0) {
-    throw new Error(`[${id}] expected at least 1 auth entry for smart account`);
-  }
-
-  const signerFn = smartAccountSigner(authKeypair);
-  const signedAuths = [];
-  for (const entry of rawAuths) {
-    const signed = await authorizeEntry(entry, signerFn, validUntil, og.TESTNET.networkPassphrase, smartAccountId);
-    signedAuths.push(signed);
-  }
-
-  // Pass 2: enforcing simulation with signed custom-account credentials -> runs __check_auth on Testnet RPC!
-  const invokeOp = Operation.invokeHostFunction({
-    func: xdr.HostFunction.hostFunctionTypeInvokeContract(
-      new xdr.InvokeContractArgs({
-        contractAddress: Address.fromString(targetContractId).toScAddress(),
-        functionName: method,
-        args,
-      }),
-    ),
-    auth: signedAuths,
-  });
-  const sponsorAccount2 = await og.retryRpc(() => rpc.getAccount(sponsorKeypair.publicKey()), { label: `acct2:${id}` });
-  const signedTx = new TransactionBuilder(sponsorAccount2, {
-    fee: BASE_FEE,
-    networkPassphrase: og.TESTNET.networkPassphrase,
-  })
-    .addOperation(invokeOp)
-    .setTimeout(60)
-    .build();
-
+  const signedTx = await authorize(StellarSdk, recSim, probeTx, smartAccountId, smartAccountSigner(authKeypair));
   const enfSim = await og.retryRpc(() => rpc.simulateTransaction(signedTx), { label: `enf:${id}` });
   if (expectedCode !== null) {
     if (!StellarSdk.rpc.Api.isSimulationError(enfSim)) {
@@ -213,35 +180,16 @@ async function invokeWithSmartAccountAuth({
 
   const assembled = StellarSdk.rpc.assembleTransaction(signedTx, enfSim).build();
   assembled.sign(sponsorKeypair);
-  const sendRes = await og.retryRpc(() => rpc.sendTransaction(assembled), { label: `send:${id}` });
-  if (sendRes.status === "ERROR") {
-    throw new Error(`[${id}] sendTransaction error: ${JSON.stringify(sendRes.errorResult)}`);
-  }
-
-  let finalTx = null;
-  for (let i = 0; i < 40; i++) {
-    await new Promise((r) => setTimeout(r, 1500));
-    const poll = await og.retryRpc(() => rpc.getTransaction(sendRes.hash), { label: `poll:${id}` });
-    if (poll.status === "SUCCESS") {
-      finalTx = poll;
-      break;
-    }
-    if (poll.status === "FAILED") {
-      throw new Error(`[${id}] tx FAILED on Testnet: ${sendRes.hash}`);
-    }
-  }
-  if (!finalTx) {
-    throw new Error(`[${id}] tx poll timeout: ${sendRes.hash}`);
-  }
+  const finalTx = await og.sendSigned(rpc, assembled, id);
   const metrics = og.transactionMetrics(finalTx);
   const step = {
     id,
     label,
     method,
-    tx_hash: sendRes.hash,
+    tx_hash: finalTx.txHash,
     ledger: finalTx.ledger,
     status: "SUCCESS",
-    explorer_url: `${og.TESTNET.explorerBase}/tx/${sendRes.hash}`,
+    explorer_url: `${og.TESTNET.explorerBase}/tx/${finalTx.txHash}`,
     outcome: "AUTHORIZED_BY___check_auth",
     fee_charged_stroops: metrics.fee_charged_stroops,
     min_resource_fee_stroops: null,
@@ -250,7 +198,7 @@ async function invokeWithSmartAccountAuth({
     read_bytes: metrics.read_bytes,
     write_bytes: metrics.write_bytes,
   };
-  log(`  [${id}] ${method} -> AUTHORIZED_BY___check_auth | tx ${sendRes.hash.slice(0, 10)}… (L${finalTx.ledger}) | fee ${metrics.fee_charged_stroops} | cpu ${metrics.cpu_insns}`);
+  log(`  [${id}] ${method} -> AUTHORIZED_BY___check_auth | tx ${finalTx.txHash.slice(0, 10)}… (L${finalTx.ledger}) | fee ${metrics.fee_charged_stroops} | cpu ${metrics.cpu_insns}`);
   return { rejected: false, step };
 }
 
@@ -714,7 +662,7 @@ async function main() {
   if (secretHits.length > 0) {
     throw new Error(`secret-like value detected in artifact: ${secretHits.join(", ")}`);
   }
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(artifact, null, 2) + "\n", "utf8");
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(artifact, null, 2) + "\n", { flag: "wx" });
   log(`WROTE ${OUTPUT_PATH} (${artifact.summary.total_txs} live Testnet txs SUCCESS)`);
 }
 

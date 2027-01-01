@@ -202,6 +202,14 @@ def test_escalation_queue_survives_restart_with_status_and_dedupe(tmp_path):
     assert reopened["outcome"] == "escalated"
     assert reopened["item"]["id"] != item_id
     assert queue3.list_items()["total"] == 2
+    # Equal price and policy do not make two different receipts the same request.
+    separate = queue3.create_from_denial({**denial, "tx_hash": "BC" * 32}, context)["item"]
+    assert separate["id"] != reopened["item"]["id"]
+    assert separate["denial_tx_hash"] == "bc" * 32
+    assert queue3.create_from_denial({**denial, "tx_hash": "bc" * 32}, context)["item"]["id"] == separate["id"]
+    assert queue3.create_from_denial({**denial, "tx_hash": 42}, context)["outcome"] == "not_escalatable"
+    queue3.dismiss(separate["id"])
+    assert queue3.get(reopened["item"]["id"])["status"] == "open"
     queue3.reset()
     assert queue3.list_items()["total"] == 0
     queue3.close()
@@ -315,7 +323,7 @@ def test_atomic_nonce_and_tx_consumption_across_threads_and_connections(tmp_path
         ).fetchone()["sql"]
         assert "tx_hash TEXT NOT NULL UNIQUE" in table_sql
         assert "nonce TEXT PRIMARY KEY" in table_sql
-        assert indexes is not None
+        assert len(indexes) >= 2
     finally:
         conn.close()
     state_a.close()

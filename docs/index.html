@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SoroFence · Agent payments on Stellar</title>
-<meta name="description" content="Check the agent’s direct API payment, one approved report and a two-vote cutoff on Stellar Testnet.">
+<meta name="description" content="Recover a Stellar Testnet receipt from the buyer’s grant, compare payment costs and verify one payout across two separately signed calls.">
 <link rel="icon" type="image/svg+xml" href="assets/sorofence.svg">
 <link rel="stylesheet" href="demo.css">
 <script src="demo.js" defer></script>
-<script async src="assets/stellar-sdk.min.js" integrity="sha384-XFLlFedMV0w1RG+x1e/VrR49BGtuDQzvn5/guUY+sDYOP/+yiKIVgBn8OuTH/eye"></script>
+<script defer src="assets/stellar-sdk.min.js" integrity="sha384-XFLlFedMV0w1RG+x1e/VrR49BGtuDQzvn5/guUY+sDYOP/+yiKIVgBn8OuTH/eye"></script>
 <script type="module" src="desk.mjs"></script>
 <script type="module" src="order.js"></script>
 <script type="module" src="handoff.mjs"></script>
+<script type="module" src="recover.mjs"></script>
+<script type="module" src="route-cost.mjs"></script>
 <script type="module" src="economics.js"></script>
 <script type="module" src="retry-window.mjs"></script>
 </head>
@@ -18,9 +20,56 @@
 <header><b><img src="assets/sorofence.svg" width="28" height="28" alt="">SoroFence</b>
 <nav aria-label="Product"><a href="live.html">Try Testnet ↗</a><a href="#film">60s film</a><a href="https://github.com/choewonwoo1817/sorofence">GitHub ↗</a></nav></header>
 <main>
+<section id="race">
+<small>Stellar Testnet &nbsp; / &nbsp; Receipt recovery</small>
+<div class="race-grid">
+<div>
+<h1>Two workers.<br>One payment.</h1>
+<p>Two workers submit different transactions for one approved order. Both lose the reply. Can you find the payment with just the buyer’s grant?</p>
+<div class="checks"><button id="recover-race">Recover from grant ↗</button><a href="#comparison">Check the item ↓</a></div>
+</div>
+<article>
+<small>Testnet replay &nbsp; / &nbsp; 1.5 XLM approved</small>
+<h2>Find the receipt</h2>
+<table aria-label="Payment receipts recovered from the grant">
+<thead><tr><th scope="col">Call</th><th scope="col">Status</th><th scope="col">Fee <span>(stroops)</span></th><th scope="col">Seller</th></tr></thead>
+<tbody id="race-rows"></tbody>
+</table>
+<p role="status" id="race-status">Read only. The lookup starts without either payment hash. No wallet or signing key needed.</p>
+<div class="race-links"><button type="button" id="saved-race">View saved receipts</button><a href="https://horizon-testnet.stellar.org/transactions/64f305fd6375a92838990f381e5c60c7ec60123221e284c919ae69d55da45e8d/operations" target="_blank" rel="noopener noreferrer">View grant ↗</a><a href="worker-race.json" target="_blank" rel="noopener noreferrer">Signed records ↗</a></div>
+</article>
+</div>
+<p class="race-note">The two calls are real. Losing both replies is the scenario. The lookup reads the seller’s history and checks each transfer. A separate <a href="#handoff">worker shutdown trial</a> used copies of one signed transaction.</p>
+<details id="costs">
+<summary>When does an order grant pay for itself?</summary>
+<p>Model 1,000 orders at 1.5 test XLM each. Some get one extra request. Move the sliders to price refunds, extra review and the cost of maintaining shared state.</p>
+<form id="routes">
+<fieldset disabled>
+<legend>Operating assumptions</legend>
+<label>Orders with a second request<input type="range" name="retries" min="0" max="1000" value="10"><output>10</output></label>
+<label>Refund on extra payments (%)<input type="range" name="refund" min="0" max="100" value="0"><output>0</output></label>
+<label>Extra grant review (seconds per order)<input type="range" name="review" min="0" max="300" value="0"><output>0</output></label>
+<label>Shared DB overhead (XLM per 1,000)<input type="range" name="database" min="0" max="1000" value="0"><output>0</output></label>
+<label><input type="checkbox" name="freshIds">A retry gets a new payment ID for the same order</label>
+</fieldset>
+</form>
+<div class="route-scroll" tabindex="0" role="region" aria-label="Modeled costs in test XLM">
+<table aria-label="Modeled additional costs in test XLM for 1,000 orders">
+<thead><tr><th scope="col">Test XLM</th><th scope="col">Network</th><th scope="col">Unrefunded</th><th scope="col">Overhead</th><th scope="col">Total</th></tr></thead>
+<tbody id="route-table">
+<tr data-route="id"><th scope="row">Payment ID</th><td></td><td></td><td></td><td></td></tr>
+<tr data-route="database"><th scope="row">Shared SQLite</th><td></td><td></td><td></td><td></td></tr>
+<tr data-route="sealed"><th scope="row">Same signed payment</th><td></td><td></td><td></td><td></td></tr>
+<tr data-route="grant"><th scope="row">One grant, distinct signatures</th><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+</div>
+<p id="route-result" role="status">Loading fee records…</p>
+<p class="race-note">Use signed copies if the exact transaction can be fixed up front. Use an existing order database if all workers can reach it. A grant coordinates separate signatures on Stellar. The model prices review at 12 XLM/hour, uses SQLite payment fees as a proxy for ID payments and excludes setup, hosting beyond the slider, outages and delivery. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/HANDOFF.md#compare-the-four-routes">See inputs and formulas ↗</a></p>
+</details>
+</section>
 <section id="comparison">
 <small>Stellar Testnet &nbsp; / &nbsp; Agent payments</small>
-<h1>One approval. One payment.</h1>
+<h2>Same price. Different order.</h2>
 <p>You approve report B. Your agent asks for A, buys B, then retries B. The seller charges 1.5 XLM for either report.</p>
 <table aria-label="Testnet transfers in XLM">
 <thead><tr><th scope="col">Request</th><th scope="col">Basic</th><th scope="col">Payment ID</th><th scope="col">SoroFence</th></tr></thead>

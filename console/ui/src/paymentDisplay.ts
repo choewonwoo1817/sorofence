@@ -13,8 +13,8 @@ export function paymentDisplay(result: ScenarioResult | null) {
   const confirmed = result && typeof approved === "boolean" &&
     step?.ok === true && step.http_status === status &&
     result.http_status === status && result.outcome === outcome &&
-    result.tx?.hash && receipt?.transaction === result.tx.hash &&
-    result.tx.ledger != null && receipt.ledger === result.tx.ledger &&
+    result.tx?.hash && /^[a-f0-9]{64}$/.test(result.tx.hash) && receipt?.transaction === result.tx.hash &&
+    Number.isSafeInteger(result.tx.ledger) && Number(result.tx.ledger) > 0 && receipt.ledger === result.tx.ledger &&
     checks.length > 0 && checks.every((check) => check.ok === true) &&
     decisions.length === 1 && decisions[0].ok === approved;
   return { checks, outcome: confirmed ? outcome : "unconfirmed" };
@@ -25,7 +25,8 @@ export function matchesBudgetRequest(
   result: BudgetProofResponse, limit: number, spent: number, request: number,
 ): boolean {
   const total = spent + request;
-  return result.new_spent_units === total && result.remaining_units === limit - total &&
+  return result.bit_width === 16 && result.plaintext_budget_onchain_bytes === 0 &&
+    result.new_spent_units === total && result.remaining_units === limit - total &&
     typeof result.approved === "boolean" && result.ok === (total <= limit) &&
     (!result.approved || result.ok) && typeof result.limit_commitment_hex === "string" &&
     /^[a-f0-9]{128}$/i.test(result.limit_commitment_hex);

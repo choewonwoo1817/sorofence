@@ -83,8 +83,10 @@ class HttpTransport:
         res = self._client.get(path, headers=dict(headers or {}))
         try:
             body = res.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             body = {"raw": res.text[:500]}
+        if not isinstance(body, dict):
+            raise ValueError("expected a JSON object from the merchant")
         return HttpResult(status=res.status_code, headers=dict(res.headers), body=body)
 
     def close(self) -> None:
@@ -253,8 +255,6 @@ def run_scenario(
     spec = bound.spec
     if reset_state and merchant_service is not None:
         merchant_service.state.reset()
-    if rpc is None:
-        rpc = SorobanRpcClient(config.rpc_url)
     proof_tx = config.txs_by_hash.get(bound.proof_tx) if bound.proof_tx else None
 
     steps: list[Step] = []
@@ -288,7 +288,10 @@ def run_scenario(
         )
     header_value = _header(first.headers, HEADER_REQUIRED)
     payment_required = decode_header(header_value) if header_value else first.body
-    requirement = payment_required["accepts"][0]
+    offers = payment_required.get("accepts")
+    if not isinstance(offers, list) or not offers or not isinstance(offers[0], dict):
+        raise ValueError("no usable payment offer")
+    requirement = offers[0]
     extra = requirement.get("extra", {})
     steps.append(
         Step(
@@ -306,7 +309,14 @@ def run_scenario(
     )
 
     # 2. On-chain preflight.
-    preflight = _preflight(rpc, config, bound, proof_tx)
+    if rpc is None:
+        owned_rpc = SorobanRpcClient(config.rpc_url)
+        try:
+            preflight = _preflight(owned_rpc, config, bound, proof_tx)
+        finally:
+            owned_rpc.close()
+    else:
+        preflight = _preflight(rpc, config, bound, proof_tx)
     steps.append(preflight)
 
     # 3. Present the settlement proof.
@@ -327,7 +337,7 @@ def run_scenario(
         )
 
     payload = build_payment_payload(
-        resource_url=(base_url or "http://127.0.0.1:8787").rstrip("/") + spec.path,
+        resource_url=(base_url or transport.base_url).rstrip("/") + spec.path,
         description=spec.description,
         requirement=requirement,
         tx_hash=bound.proof_tx,
@@ -343,7 +353,8 @@ def run_scenario(
         and receipt.get("approved") is spec.approved
         and (spec.approved or (second.body.get("error") == "policy_denied" and receipt.get("reason") == spec.reason))
         and receipt.get("transaction") == bound.proof_tx
-        and (second.body.get("tx") or {}).get("ledger") == receipt.get("ledger")
+        and type(receipt.get("ledger")) is int
+        and (second.body.get("tx") or {}).get("ledger") == receipt["ledger"] == bound.proof_ledger
         and str(receipt.get("amount")) == spec.amount
         and receipt.get("merchant") == bound.merchant_address
     )
@@ -396,7 +407,7 @@ def run_scenario(
         if fresh_pr:
             fresh_req = fresh_pr["accepts"][0]
             replay_payload = build_payment_payload(
-                resource_url=(base_url or "http://127.0.0.1:8787").rstrip("/") + spec.path,
+                resource_url=(base_url or transport.base_url).rstrip("/") + spec.path,
                 description=spec.description,
                 requirement=fresh_req,
                 tx_hash=bound.proof_tx,

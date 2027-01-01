@@ -180,7 +180,8 @@ test("immuneChecker accepts both SDK merchant address representations", async ()
     });
     const result = await guard.evaluateSpend({ merchantId: "merchant", merchantAddress, amountStroops: 1n });
     assert.equal(result.allowed, true);
-    assert.equal(received, merchantAddress);
+    assert.deepEqual(received, merchantAddress);
+    if (Buffer.isBuffer(received)) assert.notEqual(received, merchantAddress);
   }
 });
 
@@ -201,7 +202,25 @@ test("Uint8Array inputs match Buffer inputs and the allowlist owns its bytes", (
   assert.deepEqual(a.merchantFor("vendor"), b.merchantFor("vendor"));
 });
 
+test("merchant lookup keeps the same bytes across an async callback", async () => {
+  const address = Buffer.from("original");
+  const guard = createSoroFenceGuard({
+    contractId: "sample",
+    immuneChecker: async (merchant, { targetHash }) => {
+      await Promise.resolve();
+      assert.equal(computeThreatHash(merchant).toString("hex"), targetHash);
+      return false;
+    },
+  });
+  const decision = guard.evaluateSpend({ merchantId: "vendor", merchantAddress: address, amountStroops: 1 });
+  address.fill(0);
+  assert.equal((await decision).targetHash, computeThreatHash("original").toString("hex"));
+});
+
 test("binary fields require byte arrays", () => {
+  for (const signaturePayload of ["a".repeat(32), new Uint8Array(31), new Uint8Array(33)]) {
+    assert.throws(() => signWebAuthnAssertion({ signaturePayload }), /32-byte Soroban/);
+  }
   assert.throws(() => normalizeP256LowS("a".repeat(64)), TypeError);
   const bytes = new Uint8Array(32);
   for (const name of ["agentXdr", "contractXdr", "merchantXdr"]) {
