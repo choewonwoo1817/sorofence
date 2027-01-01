@@ -25,6 +25,7 @@ import secrets
 import sqlite3
 import threading
 import time
+import weakref
 from collections.abc import Callable
 from typing import Any
 
@@ -112,6 +113,8 @@ class X402State:
         self._memory = is_memory_path(self.db_path)
         self._lock = threading.Lock()
         self._conn = connect(self.db_path)
+        # A partially constructed or abandoned store may never reach app shutdown.
+        self._cleanup = weakref.finalize(self, self._conn.close)
         self._closed = False
         with self._lock:
             for statement in _SCHEMA:
@@ -149,6 +152,7 @@ class X402State:
         with self._lock:
             if not self._closed:
                 self._conn.close()
+                self._cleanup.detach()
                 self._closed = True
 
     def __enter__(self) -> X402State:

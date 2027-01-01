@@ -24,6 +24,7 @@ import os
 import secrets
 import threading
 import time
+import weakref
 from collections.abc import Callable
 from typing import Any
 
@@ -282,6 +283,8 @@ class EscalationQueue:
         self.db_path = os.fspath(db_path) if db_path is not None else default_db_path()
         self._memory = is_memory_path(self.db_path)
         self._conn = connect(self.db_path)
+        # A partially constructed or abandoned store may never reach app shutdown.
+        self._cleanup = weakref.finalize(self, self._conn.close)
         self._closed = False
         with self._lock:
             self._conn.execute(
@@ -321,6 +324,7 @@ class EscalationQueue:
         with self._lock:
             if not self._closed:
                 self._conn.close()
+                self._cleanup.detach()
                 self._closed = True
 
     def __enter__(self) -> EscalationQueue:

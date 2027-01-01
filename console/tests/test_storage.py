@@ -1,5 +1,7 @@
 """Check path handling against actual SQLite connections, independent of RPC."""
 
+import gc
+import sqlite3
 from contextlib import closing
 
 import pytest
@@ -7,6 +9,21 @@ import pytest
 from console.escalation import EscalationQueue
 from x402_demo.registry import X402State
 from x402_demo.storage import DB_PATH_ENV, connect, default_db_path, is_memory_path
+
+
+@pytest.mark.parametrize("factory", [X402State, EscalationQueue])
+def test_store_closes_abandoned_connection_and_allows_repeat_close(factory):
+    store = factory(db_path=":memory:")
+    conn = store._conn
+    del store
+    gc.collect()
+    with pytest.raises(sqlite3.ProgrammingError):
+        conn.execute("SELECT 1")
+    with factory(db_path=":memory:") as managed:
+        other = managed._conn
+    managed.close()
+    with pytest.raises(sqlite3.ProgrammingError):
+        other.execute("SELECT 1")
 
 
 @pytest.mark.parametrize("as_uri", [False, True])

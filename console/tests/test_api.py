@@ -21,10 +21,11 @@ XLM = 10_000_000
 
 
 @pytest.fixture()
-def client() -> TestClient:
+def client():
     # Always exercise the deterministic simulation runtime in tests.
     app = create_app(runtime=SimulationRuntime(), db_path=":memory:")
-    return TestClient(app)
+    with TestClient(app) as active:
+        yield active
 
 
 @pytest.mark.parametrize(("path", "field"), [

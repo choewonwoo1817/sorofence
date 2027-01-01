@@ -81,7 +81,8 @@ def app_client():
     live = LiveRpcService(rpc, ttl_seconds=60, clock=lambda: 0.0)
     app = create_app(runtime=SimulationRuntime(), live_service=live)
     app.state.console.x402.rpc = rpc
-    return TestClient(app), rpc
+    with TestClient(app) as client:
+        yield client, rpc
 
 
 def test_live_endpoints_reject_malformed_contract_and_agent_queries(app_client):

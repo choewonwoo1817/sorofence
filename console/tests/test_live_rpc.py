@@ -45,7 +45,8 @@ def env(monkeypatch):
     app = create_app(runtime=SimulationRuntime(), live_service=live)
     # The app's x402 service also reads from its own fake RPC (no network).
     app.state.console.x402.rpc = rpc
-    return {"client": TestClient(app), "rpc": rpc, "live": live, "tick": tick}
+    with TestClient(app) as client:
+        yield {"client": client, "rpc": rpc, "live": live, "tick": tick}
 
 
 def test_live_status_reads_contract_state_through_rpc(env):
