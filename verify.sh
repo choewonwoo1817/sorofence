@@ -12,6 +12,7 @@ command -v node >/dev/null || { echo "Node.js 22.12+ is required." >&2; exit 1; 
 "$python" scripts/verify-checkout.py
 "$python" scripts/merchant-desk.py
 "$python" scripts/verify-translation.py
+"$python" scripts/verify-public-report.py
 "$python" scripts/verify-contract-trial.py --batch
 "$python" scripts/verify-orders.py
 "$python" scripts/verify-field.py

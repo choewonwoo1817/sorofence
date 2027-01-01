@@ -9,13 +9,14 @@ import sys
 from pathlib import Path
 
 import httpx
-from stellar_sdk import Asset, Keypair, Network, Server, TransactionBuilder
+from stellar_sdk import Keypair, TransactionBuilder
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.receipts import merchant, orders, recovery, relay, shop
 from scripts.receipts.fulfillment import canonical
 from scripts.receipts.shop import check
-from x402_demo.live_testnet import FRIENDBOT_URL, RPC_URL, _Chain, _fund_with_friendbot
+from scripts.receipts.testnet_orders import fund, require_testnet, row, submit
+from x402_demo.live_testnet import _Chain
 
 
 def save(path, obj):
@@ -24,33 +25,6 @@ def save(path, obj):
 
 def read(path):
     return json.loads(path.read_bytes())
-
-
-def row(tx):
-    item = recovery.read_horizon("/transactions/" + tx)
-    check(item["successful"] and item["hash"] == tx, "Settlement missing")
-    return {key: item[key] for key in ("hash", "ledger", "envelope_xdr", "result_xdr", "fee_charged")}
-
-
-def submit(tx):
-    txid = tx.hash_hex()
-    check(Server(shop.HORIZON).submit_transaction(tx)["hash"] == txid, "Hash mismatch")
-    record = row(txid)
-    check(record["envelope_xdr"] == tx.to_xdr(), "Submission mismatch")
-    return record
-
-
-def fund(chain, key, buy=False):
-    payer = key.public_key
-    _fund_with_friendbot(payer)
-    builder = TransactionBuilder(chain.wait_account(payer), shop.NETWORK, base_fee=1000).append_change_trust_op(
-        shop.USDC
-    )
-    if buy:
-        builder.append_path_payment_strict_receive_op(payer, Asset.native(), "1", shop.USDC, "0.009", [])
-    tx = builder.set_timeout(180).build()
-    tx.sign(key)
-    return submit(tx)
 
 
 def classic(chain, home, payer):
@@ -164,14 +138,7 @@ def purchase(chain, home, payer, workers, clients, lang, batch):
 
 
 def trial(home):
-    check(
-        shop.NETWORK == Network.TESTNET_NETWORK_PASSPHRASE
-        and shop.HORIZON == "https://horizon-testnet.stellar.org"
-        and FRIENDBOT_URL == "https://friendbot.stellar.org"
-        and RPC_URL == "https://soroban-testnet.stellar.org"
-        and recovery.read_horizon("/")["network_passphrase"] == shop.NETWORK,
-        "Stellar Testnet only",
-    )
+    require_testnet()
     home.mkdir(mode=0o700)
     chain = _Chain()
     payer = Keypair.random()

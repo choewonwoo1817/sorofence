@@ -12,6 +12,12 @@ The [synthetic example](order-observations.csv) exits 0 when the counts match th
 
 [Check five vendor overpayments and compare costs after refunds](NET_COST.md). [See a reported retry and legitimate same-price orders](#one-buyer-seven-debits) or [compare two checkouts](#compare-two-checkouts).
 
+## Operating costs
+
+Run `python -I -S scripts/order_audit.py --compare BEFORE.csv AFTER.csv --overhead COSTS.csv`. Use the same approvals, period and accounting unit in both exports. The costs file has header `route,unit,infrastructure,integration,support` and exactly two data rows, labeled `baseline` and `candidate`. Enter measured or invoiced amounts in integer units for that period. Allocate shared costs once and exclude work already included in per-order review costs. An explicit zero means no cost. Missing data is not a zero.
+
+The result reports the order-only difference separately from `net_difference`, which subtracts both routes’ all-in costs in baseline minus candidate order. A positive number favors the candidate. No comparison is available when an order is unresolved or either route lacks confirmed service. For recurring purchase checks, [review prior delivery outcomes](delivery.html#watch).
+
 ## Use an export
 
 Make a local UTF-8 CSV outside the repository with the sample header. Use consistent aliases of 1–128 ASCII letters, digits, dots, underscores, colons or hyphens. Omit credentials, personal information, URLs and response bodies.

@@ -1,0 +1,5 @@
+time_utc,route,payment,micro_usdc,delivery
+2026-10-01T00:00:01Z,weather,a,1000,unconfirmed
+2026-10-01T00:01:01Z,weather,b,1000,received
+2026-10-02T00:00:01Z,report,c,3000,unconfirmed
+2026-10-02T00:01:01Z,report,d,3000,unconfirmed

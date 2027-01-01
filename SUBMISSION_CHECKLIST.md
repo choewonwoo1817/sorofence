@@ -39,6 +39,7 @@ python3 scripts/verify-orders.py
 python3 scripts/verify-checkout.py
 python3 scripts/merchant-desk.py
 python3 scripts/verify-translation.py
+python3 scripts/verify-public-report.py
 python3 scripts/verify-field.py
 python3 -I -S scripts/order_audit.py --example
 python3 -I -S scripts/order_audit.py --compare docs/baseline.csv docs/candidate.csv

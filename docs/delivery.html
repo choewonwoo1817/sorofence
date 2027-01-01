@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'">
+<title>SoroFence · Delivery check</title>
+<link rel="icon" href="assets/sorofence.svg">
+<link rel="stylesheet" href="delivery.css">
+<script defer src="result-records.js"></script>
+<script defer src="delivery.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html"><img alt="" src="assets/sorofence.svg" width="30" height="30">SoroFence</a>
+<nav><a href="merchant.html">Rail402 receipts</a><a href="#watch">Check a seller ↓</a></nav></header>
+<main>
+<div class="intro"><p class="label">Stellar Testnet &nbsp; / &nbsp; Public reports</p>
+<h1>Lost the reply?<br>Read the report from the payment.</h1>
+<p>The buyer and a worker sign a payment for a short public report. Stellar requires the seller to reveal the committed bytes to collect. Reopen them from the payment itself.</p></div>
+<div class="spread">
+<section>
+<div class="top"><h2>Two orders. Same price.</h2><span class="tag">Test accounts</span></div>
+<div class="tabs"><button id="silent" aria-pressed="false">No delivery</button><button id="paid" aria-pressed="true">Reply lost</button></div>
+<p id="explain"></p>
+<div class="figures"><div><small>Paid · test USDC</small><strong id="amount">—</strong></div><div><small>Fee · stroops</small><strong id="fee">—</strong></div></div>
+<div class="actions"><button class="solid" id="live" disabled>Check Horizon</button><a id="ledger" href="public-order.json" target="_blank" rel="noopener noreferrer">See transaction ↗</a></div>
+<small aria-live="polite" id="proof">Opening signed evidence…</small>
+</section>
+<section class="ticket">
+<div class="top"><span class="label">REPORT &nbsp; / &nbsp; NOV 2026</span><b id="state">Pending</b></div>
+<div id="answer" hidden>
+<p class="big"><span id="flagged"></span> <i>of</i> <span id="reviewed"></span></p>
+<p>repeat purchases flagged for review again had no confirmed delivery. They cost <b id="gross"></b> USDC before any refunds.</p>
+<code id="raw"></code>
+<button id="save">Save recovered bytes ↓</button>
+</div>
+<div id="empty" hidden><p class="big">Expired</p><p>The seller never opened the report. The signed offer expired. A later payment used the same account sequence number.</p></div>
+</section>
+</div>
+<p class="caption">This trial used two separate orders with the same amount and report topic. The project ran both accounts. The answer is public, up to 32 bytes. The seller commits to exact bytes, not their accuracy. Existing x402 sellers must opt in to this route.</p>
+<section class="plain">
+<h2>What happens to the fees?</h2>
+<table><thead><tr><th>0.001 test USDC order</th><th>Net to seller</th><th>Combined fee</th></tr></thead>
+<tbody><tr><td><a id="prepaid" target="_blank" rel="noopener noreferrer">Prepay</a> + <a id="refund" target="_blank" rel="noopener noreferrer">full refund</a></td><td>0</td><td id="roundtrip">—</td></tr>
+<tr><td>Conditional · no report</td><td>0</td><td>0 stroops</td></tr>
+<tr><td>Conditional · report delivered</td><td>0.001</td><td id="fulfilled">—</td></tr></tbody></table>
+<small>The buyer and seller each paid 100 stroops in the refund case. Both routes shared 300 stroops of account setup. Hosting, labor and integration are separate.</small>
+</section>
+<section id="watch" class="plain">
+<p class="label">Before the next payment</p>
+<h2>Check the last delivery on this route</h2>
+<p>Flag the next purchase if the previous one at the same URL, method and payee lacked a confirmed reply. Review the order before retrying. A flag alone cannot identify duplicate payments.</p>
+<div class="numbers"><div><strong>7,205</strong>paid calls</div><div><strong>53</strong>flagged</div><div><strong>41</strong>unconfirmed again</div><div><strong>12</strong>delivered</div></div>
+<small>Chronological replay of <a href="https://settled.tools/data">Settled (settled.tools)</a>, scout purchases, 2027-01-01 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Base, Oct 1–Dec 1 UTC. The rule caught 41 of 291 unconfirmed outcomes. Flagged unconfirmed debits totaled 0.906350 USDC. These are one buyer’s observations, before refunds.</small>
+<div class="local">
+<h3>Check your own purchase history</h3>
+<p>Use route and payment aliases. Oldest first. No addresses, wallet keys or personal data. This file stays on your device.</p>
+<div class="actions"><label class="solid" for="file">Choose CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="sample">Try sample</button><a href="route-sample.csv" download>Example CSV ↓</a></div>
+<p id="feedback" role="status"></p>
+<div id="queue"></div>
+</div>
+</section>
+</main>
+<footer><a href="DELIVERY.md">Method and records ↗</a><a href="index.html">Back to SoroFence</a></footer>
+</body>
+</html>

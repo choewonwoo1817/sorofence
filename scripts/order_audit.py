@@ -114,7 +114,7 @@ def _read(stream, header):
     return report, unit, approved, transfers.keys()
 
 
-def compare(baseline, candidate):
+def compare(baseline, candidate, overhead=None):
     """Compare two complete observations of the same approved purchases in one accounting unit."""
     before, unit, orders, refs = _read(baseline, COST_HEADER)
     after, other_unit, other_orders, other_refs = _read(candidate, COST_HEADER)
@@ -123,7 +123,32 @@ def compare(baseline, candidate):
     difference = None
     if all(r["confirmed_orders"] == len(orders) and r["total_cost"] is not None for r in (before, after)):
         difference = before["total_cost"] - after["total_cost"]
-    return {"unit": unit, "baseline": before, "candidate": after, "baseline_minus_candidate": difference}
+    result = {"unit": unit, "baseline": before, "candidate": after, "baseline_minus_candidate": difference}
+    if overhead is not None:
+        costs = _overhead(overhead, unit)
+        for name in ("baseline", "candidate"):
+            result[name]["overhead"] = costs[name]
+            order_cost = result[name]["total_cost"]
+            result[name]["all_in"] = None if order_cost is None else order_cost + sum(costs[name].values())
+        result["net_difference"] = None if difference is None else before["all_in"] - after["all_in"]
+    return result
+
+
+def _overhead(stream, unit):
+    fields = ("infrastructure", "integration", "support")
+    reader = csv.reader(stream, strict=True)
+    if next(reader, None) != ["route", "unit", *fields]:
+        raise ValueError("Expected route,unit,infrastructure,integration,support")
+    rows = {}
+    for row in reader:
+        if len(row) != 5 or row[0] not in ("baseline", "candidate") or row[0] in rows or row[1] != unit:
+            raise ValueError("Each route needs one overhead entry in the comparison unit")
+        if not all(row[2:]):
+            raise ValueError("Enter actual overhead, including explicit zeros")
+        rows[row[0]] = {name: _units(value, "Invalid cost") for name, value in zip(fields, row[2:], strict=True)}
+    if len(rows) != 2:
+        raise ValueError("Both overhead rows are required")
+    return rows
 
 
 def main():
@@ -133,12 +158,19 @@ def main():
     source.add_argument("--example", action="store_true", help="check the bundled synthetic case")
     source.add_argument("--compare", type=Path, nargs=2, metavar=("BASELINE", "CANDIDATE"),
                         help="compare two locally reconciled exports with per-order costs")
+    parser.add_argument("--overhead", type=Path, help="Same-period infrastructure, integration and support costs for --compare")
     args = parser.parse_args()
+    if args.overhead and not args.compare:
+        parser.error("--overhead requires --compare")
     try:
         if args.compare:
             first, second = args.compare
             with first.open(encoding="utf-8-sig", newline="") as a, second.open(encoding="utf-8-sig", newline="") as b:
-                result = compare(a, b)
+                if args.overhead:
+                    with args.overhead.open(encoding="utf-8-sig", newline="") as costs:
+                        result = compare(a, b, costs)
+                else:
+                    result = compare(a, b)
             print(json.dumps(result, sort_keys=True))
             return int(result["baseline_minus_candidate"] is None)
         path = Path(__file__).resolve().parents[1] / "docs/order-observations.csv" if args.example else args.log
