@@ -1,6 +1,6 @@
 # SoroFence verification and deployment guide
 
-[Start the console](README.md#start-without-a-wallet) · [Follow the demo](docs/DEMO.md) · [Recorded results](docs/TEST_RESULTS.md) · [Submission requirements](RULES.md)
+[Start the console](README.md#start-without-a-wallet) · [Follow the demo](docs/DEMO.md) · [Recorded results](docs/TEST_RESULTS.md) · [Stellar Hacks project overview](RULES.md)
 
 After installing the console requirements and Node.js 22.12+, run `./verify.sh` from the repository root for the offline purchase checks. The [27 buyer desk records](docs/FIELD_TRIAL.md#buyer-desk), [13 direct session records](docs/FIELD_TRIAL.md#direct-session) and [15 browser records](docs/BATCH_TRIAL.md#spending-session) are separate from the four relay purchases and the 137 historical vault transactions.
 
@@ -65,7 +65,7 @@ python3 -m console.spend_events --rehearsal
 # The separate x402 session contains 11 events and 11.5 XLM in approved payments.
 python3 -m console.spend_events --x402
 
-# 2. Verify owner submission vault directly over Soroban RPC
+# 2. Verify owner vault directly over Soroban RPC
 # From the repository root with Node.js >=22.12
 npm ci --ignore-scripts --no-audit --no-fund
 node scripts/verify-testnet.mjs                      # Expected: 24/24 checks passed — VERIFIED
@@ -137,7 +137,7 @@ printf '%s\n' 'setuptools>=77' 'wheel' 'tree-sitter>=0.25' 'tree-sitter-rust>=0.
 
 For the optional video tools, use the same uv options with `--no-emit-package typing-extensions` because the runtime lock already provides it. Compile `playwright`, `imageio-ffmpeg`, `greenlet` and `pyee` with the versions under review. For all four lockfiles, keep only SHA-256 hashes for non-yanked wheels from the corresponding PyPI release metadata. Check the new lock in a separate environment and render a preview.
 
-Review new versions, package origins and hashes. Replace only the package records in the corresponding files. Preserve the option lines and the runtime include. Test all three together in a clean environment using section 2. Build release wheels from a fresh checkout or extracted submission ZIP using `python3 -m pip wheel --no-build-isolation --no-deps .` after installing the locked tools. An existing `build/lib` can retain obsolete UI bundles across rebuilds. CI compares the installed wheel’s entire `console/ui/dist` directory with the source build, including extra files.
+Review new versions, package origins and hashes. Replace only the package records in the corresponding files. Preserve the option lines and the runtime include. Test all three together in a clean environment using section 2. Build release wheels from a fresh checkout or extracted source ZIP using `python3 -m pip wheel --no-build-isolation --no-deps .` after installing the locked tools. An existing `build/lib` can retain obsolete UI bundles across rebuilds. CI compares the installed wheel’s entire `console/ui/dist` directory with the source build, including extra files.
 
 For npm, pin direct versions in each manifest, review each lockfile change and use `npm ci --ignore-scripts` before the explicit build. Verify each action commit in the original publisher repository and the image index digest in the official Docker registry before updating pins. Checkouts do not retain Git credentials. Only the main-branch report publication job requests permission to upload security events.
 

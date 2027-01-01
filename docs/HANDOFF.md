@@ -44,7 +44,7 @@ These are projections based on individual Testnet measurements. The repeated req
 - A grant costs 230,827 for one call in the handoff trial and 250,514 for two calls in the separate race. For N repeated orders the network projection is `(1000 − N) × 230827 + N × 250514`. Each second of additional review per order adds 1,000 seconds at 12 test XLM/hour.
 - With new IDs, no refunds and no additional review, the grant first beats the ID-only model at **12 repeats per 1,000**. A 30-second review moves that to **78**. A stable ID remains cheaper on retries alone. At 12 repeats, shared storage must cost over 16.9042244 additional test XLM per 1,000 for the grant to cost less than SQLite.
 
-The [ordinary purchase model](FIELD_TRIAL.md) uses a separate average fee premium for a different question, the cost of preventing wrong purchases. These thresholds cannot be combined. No trial measured buyer support costs, a production outage rate or customer savings. For an actual comparison [reconcile the two order logs](BUYER_CHECK.md#compare-two-checkouts), including credits, fees and staff time.
+The [ordinary purchase model](FIELD_TRIAL.md) uses a different fee premium to price an incorrect first purchase. The [order log comparison](BUYER_CHECK.md#compare-two-checkouts) accounts for credits, fees and staff time separately.
 
 ## Which control fits?
 

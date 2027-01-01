@@ -28,7 +28,7 @@ We rotated the order of the three arms each round. Within each round the two sin
 
 The two single-use totals include all three owner grants and all three agent redemptions. The short TTL total was **93.02% lower than the 120-day TTL total** and **0.0389107 XLM higher than basic**. Per order the average extra charge over basic was 0.0129702 XLM. Excluded from all three columns are module upload, initialization, funding, agent registration and the separate substitution and retry scenario. Setup transactions are in the log. A new vault needs setup even when it processes only one order.
 
-The measurement is small. Local time from preparation through polling, summed across the calls for each order, ranged from 4.3 to 5.6 seconds for basic, 8.7 to 9.9 for the 120-day TTL and 8.6 to 19.6 for the short TTL. Times exclude human approval and are observations from the runner. A fee reduction does not establish a latency improvement or a mainnet price.
+Local time from preparation through polling, summed across the calls for each order, ranged from 4.3 to 5.6 seconds for basic, 8.7 to 9.9 for the 120-day TTL and 8.6 to 19.6 for the short TTL. The Testnet runner measures elapsed time excluding human approval.
 
 ### Where the fees went
 
@@ -44,13 +44,13 @@ A fourth vault paid a local market-data API on Stellar Testnet. The owner [issue
 
 On 29 December 2026 UTC we counted HTTP method and path pairs in [Agent402's public OpenAPI catalog](https://agent402.tools/openapi.json). We selected offers advertising Stellar public-network USDC via x402, grouped fixed USD amounts by decimal value and excluded 33 dynamic prices. **576 of 592 fixed-price operations shared a price with at least one other operation** across 42 distinct price points. For example, article extraction and PDF processing both listed $0.001. The catalog also lists 516 at one cent or less. [Saved price counts and source digest](catalog-prices.json) · [Counting code](../scripts/catalog-prices.py)
 
-This is one provider's catalog. It shows why price alone can leave an order ambiguous. It does not establish a common payout address, successful transactions, wrong orders, customer demand or savings. No third-party API was purchased. The Testnet trial priced a separate local API in XLM. The posted USD prices and Testnet XLM fees are different units.
+This sample measures price overlap within one provider’s catalog. The Testnet trial used a separate local API priced in XLM. Catalog prices are quoted in USD.
 
-An independent [October survey by Fizzl](https://fizzl.eu/research/x402-stellar-october-2026/) found 577 of 631 listed Stellar offers at one seller. [Stellar's x402 documentation](https://developers.stellar.org/docs/build/agentic-payments/x402) explains settlement. Neither source establishes adoption of SoroFence.
+An independent [October survey by Fizzl](https://fizzl.eu/research/x402-stellar-october-2026/) found 577 of 631 listed Stellar offers at one seller. [Stellar's x402 documentation](https://developers.stellar.org/docs/build/agentic-payments/x402) explains settlement.
 
-**First use case.** A platform lead who already approves individual data purchases can bind each approved job to its order before handing it to a worker. Use the extra check selectively when a substitution or duplicate would be costly. For cheap requests already covered by merchant idempotency, first compare the additional cost with the value of order-level control.
+**Research purchases.** A team that approves individual reports can bind each job to its report before a worker pays. A stable payment ID covers retries with that ID. The order grant also checks which report the agent requested.
 
-**Pilot decision.** Over a fixed week, match approved job IDs to actual invoice lines. Count only unrecovered charges that existing controls missed and the grant would have stopped. Convert the incremental fees at the team's observed rate and include approval time, reconciliation time and delays to essential jobs. Keep the rule only if the net benefit is positive on a later week and essential-job delays do not increase. A budget replay estimates holds. It cannot prove customer savings.
+**Cost comparison.** The net benefit is the value of avoidable charges after refunds, less incremental fees and staff time. The [budget replay](BUDGET_TRIAL.md) measures the effect on essential jobs separately.
 
 ## Reproduce the numbers
 

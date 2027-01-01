@@ -41,7 +41,7 @@ the locally generated configuration private because it includes local paths.
 
 Run `python3 -m orbitguard_mcp --print-config` on the client computer using the
 Python environment that runs SoroFence. Merge the generated server entry into
-your existing configuration. It includes the interpreter and import path,
+the client’s existing configuration. It includes the interpreter and import path,
 so starting from another working directory also works. To use a separate
 evidence directory, add `--root PATH`. The policy snapshot, account aliases
 and audit log then read from that directory.

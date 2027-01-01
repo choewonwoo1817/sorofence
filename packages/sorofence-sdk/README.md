@@ -14,7 +14,7 @@ node packages/sorofence-sdk/examples/pilot.mjs
 
 The example processes four synthetic purchases of 4, 3, 1 and 1 XLM in order. The last two are essential. A 6 XLM cap holds the second purchase and allows both essential calls. A 7 XLM cap allows the second purchase and holds both essential calls. A 9 XLM cap covers all four. Each cap starts from the same 10 XLM vault. The example assumes immediate settlement of approved purchases and one review per hold. In a live integration, refresh state from confirmed payments.
 
-Pass your own daily caps as arguments, for example `6 6.9999999 7 --json` for full receipts. In a project with the tarball installed, run `node node_modules/@sorofence/sdk/examples/pilot.mjs`. The example imports only the browser-compatible policy entry point.
+The example accepts daily caps as arguments. With `6 6.9999999 7 --json`, it returns full receipts for all three caps. The installed command is `node node_modules/@sorofence/sdk/examples/pilot.mjs`. It imports only the browser-compatible policy entry point.
 
 ## Capabilities
 
@@ -83,7 +83,7 @@ The Node entry point accepts positive quantities and nonnegative unit prices thr
 
 This local example uses two public Testnet addresses and fixed example salts. It prints `true true 1` followed by the root. The root belongs to this example only. Each lookup ID must be unique. For exact salt bytes, use a 32-byte Uint8Array or 64 hexadecimal digits without a prefix. Other text salts are hashed as UTF-8. The SDK rejects a 0x prefix and malformed 64-character hashes.
 
-When you call `guard.evaluateSpend({ merchantId: "market-intel", amountStroops: 1n })`, the SDK uses the address registered for that ID. An explicit address must match the proof. Without a list, the ID itself is the default address. The callback must return a boolean. The boolean `hasCosign` reports caller state only. This helper does not verify a signature or evaluate a daily budget. Call `evaluatePolicy` separately for the base policy.
+For `guard.evaluateSpend({ merchantId: "market-intel", amountStroops: 1n })`, the SDK uses the address registered for that ID. An explicit address must match the proof. Without a list, the ID itself is the default address. The callback must return a boolean. The boolean `hasCosign` reports caller state only. This helper does not verify a signature or evaluate a daily budget. Call `evaluatePolicy` separately for the base policy.
 
 Pass a Stellar G or C address as text for automatic ScVal conversion. A Buffer must already contain serialized bytes. Encoding the address text with `Buffer.from(address)` produces different bytes. Use short labels only in local simulations. Keep entries in the same order in both languages.
 

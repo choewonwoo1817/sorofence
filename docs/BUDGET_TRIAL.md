@@ -2,7 +2,7 @@
 
 Before changing a policy, a team can check which completed purchases would have needed review. Use a complete period, ideally several UTC days. Each run models one agent in one vault. The command only reads local data and prints results.
 
-## Use your own data
+## Local purchase data
 
 Save this example as `orders.csv` in UTF-8. Use pseudonyms and omit keys, account details and customer content.
 
@@ -63,13 +63,13 @@ The report sorts unique caps in ascending order. Each `change` compares the curr
 
 `daily_coverage_floor_xlm` is the smallest valid daily cap covering all observed payments within the per-payment limit. Compute each UTC day's total after excluding purchases above that limit. Take the larger of the peak eligible total and the per-payment limit, since the policy requires the daily limit to cover one full payment. This example needs 9 XLM. If every purchase exceeds the per-payment limit, the floor equals that limit and all purchases remain held. The floor describes the supplied history only.
 
-For an adoption trial, record the number of days covered, excluded rows, which held requests were essential, and the time an operator spent reviewing them. Repeat with an unseen week before drawing conclusions. Sample purchases are illustrative and cannot establish customer demand.
+The comparison counts days covered, excluded rows, essential requests held and time spent on reviews. The sample uses illustrative purchases.
 
 ## Compare operator workload
 
-For a team buying paid API calls, the decision is whether a cap saves review work while keeping essential jobs moving. Mark essential jobs **before** trying caps. Add either or both optional columns to your local CSV. Use true or false for every eligible purchase. Omit a column when its value is unknown.
+For a team buying paid API calls, the decision is whether a cap saves review work while keeping essential jobs moving. Mark essential jobs **before** trying caps. Add either or both optional columns to the local CSV. Use true or false for every eligible purchase. Omit a column when its value is unknown.
 
-- `manual_review` records whether a person reviewed that purchase in your existing workflow.
+- `manual_review` records whether a person reviewed that purchase in the existing workflow.
 - `essential` marks purchases where waiting would delay a critical job.
 
 Save this **synthetic** example as `pilot.csv`.
@@ -92,7 +92,7 @@ python -m console.budget --csv pilot.csv --agent team --per-tx 4 --daily 6 7 9 -
 | 7 | 2 | 2 | 2 of 2 |
 | 9 | 2 | 0 | 0 of 2 |
 
-At 7 XLM, both previously reviewed purchases pass, but both essential calls now wait. The review count alone hides this swap. Each hold models one review and each approval zero. Negative net reduction means more work. A review can cover several payments in practice. This estimate cannot establish time savings or user adoption.
+At 7 XLM, both previously reviewed purchases pass, but both essential calls now wait. The review count alone hides this swap. Each hold models one review and each approval zero. Negative net reduction means more work. A review can cover several payments in practice.
 
 With both labels, the local report compares each cap to the original manual reviews. At 7 XLM, the two new essential reviews are records 3 and 4. If a team cannot delay either call, it can rule out that cap even though the overall queue size is unchanged. The 6 XLM cap lets both through in this sample.
 
@@ -102,7 +102,7 @@ Read the counts alongside the rates. At 6 XLM, one of four purchases needs revie
 
 In JSON, each comparison with labels includes `rates`. The fields `observed_reviews_per_100` and `modeled_reviews_per_100` use all selected purchases in the UTC window. The denominator for `essential_held_pct` is only the selected essential purchases. With none, the rate is `null` and the CLI reports it as unavailable. Omitting a label column omits its metrics. Rates are rounded to two decimal places. Use the underlying counts for decisions, especially with rare holds.
 
-For a real pilot, choose a cap using an earlier period, freeze it, then run the same command on a separate later period. Record the dates, sample size, exclusions, baseline and modeled reviews, essential holds, and whether the operator would keep the cap. Disclose how many teams participated and report actual review time separately if measured. Share aggregates with permission and keep raw exports local.
+The earlier period determines the cap. The later period measures review frequency and delays to essential purchases. Raw exports remain local.
 
 ## Check a later period
 
@@ -117,7 +117,7 @@ On December 22 the 6 XLM cap covers both purchases. Freeze that cap for the seco
 
 Dates use YYYY-MM-DD. The start includes midnight UTC and the end excludes it. An omitted bound leaves that side open. The tool checks the entire export for consistent data before filtering by date. It counts otherwise eligible purchases outside the window under `excluded.outside_period` when present. Each report retains the original row numbers. The first and last purchase dates and number of active days describe selected purchases only. Missing dates could indicate days without purchases or incomplete data.
 
-For a pilot, save both commands and results. Choose the per-payment limit and daily cap using only the earlier period. On the later period, compare reviews per 100 eligible purchases and the fraction of essential jobs held. If a denominator is zero, report the rate as unavailable. Record any changes to the policy after looking at later results and use a fresh period to test them.
+Review frequency is reported per 100 eligible purchases. The essential hold rate uses essential purchases as the denominator. A zero denominator leaves the corresponding rate undefined.
 
 ## Export a pilot summary
 
@@ -166,4 +166,4 @@ The command selects the lowest **tested** daily limit with fewer modeled reviews
 
 Use `--from-date` and `--before-date` to bound the two periods. Each period counts the other period's purchases as outside its window. Do not add the exclusion counts together. The optional `--json` report contains local details including the agent alias, dates and amounts. For sharing, run the [aggregate export](#export-a-pilot-summary) separately with the frozen cap and later dates.
 
-For a real trial, choose candidate caps and the cutoff in advance. Record the team's decision, actual review minutes and whether they used the policy again. If the later results prompt a change, reserve another unseen period for it. This example provides no evidence of customer adoption.
+The comparison uses caps and a cutoff fixed before evaluation. A revised cap needs a separate evaluation period to keep the comparison independent.

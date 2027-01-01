@@ -43,7 +43,7 @@ Use `is_blocked` or `is_hash_blocked` for a current decision. The [registry](../
 | Console | Displays ledger data and prepares unsigned owner transactions. The wallet signs externally. The console can relay the signed envelope to Testnet. |
 | RPC provider | Supplies transaction data and simulations. An unavailable provider can prevent confirmation. Recorded data shown during an outage describes a previous state. |
 
-Keep wallet files, recovery phrases, signing keys and local configuration outside the repository. The ordinary [judge walkthrough](../AGENTS.md#1-run-the-console) requires no wallet. The [x402 demo command](LIVE_DEMO.md#create-a-new-testnet-payment) creates a new vault and submits payments with temporary Testnet keys. The [offline purchase checks](../README.md#offline-purchase-checks) only read records. See the [MCP operating modes](MCP_INTEGRATION.md) before allowing a client to run a live purchase.
+Keep wallet files, recovery phrases, signing keys and local configuration outside the repository. The [console demo](../AGENTS.md#1-run-the-console) requires no wallet. The [x402 demo command](LIVE_DEMO.md#create-a-new-testnet-payment) creates a new vault and submits payments with temporary Testnet keys. The [offline purchase checks](../README.md#offline-purchase-checks) only read records. See the [MCP operating modes](MCP_INTEGRATION.md) before allowing a client to run a live purchase.
 
 ## Policy boundaries
 
@@ -86,7 +86,7 @@ The merchant tracks challenge nonces and redeemed transaction hashes off-chain. 
 
 The [CI workflow](../.github/workflows/ci.yml) checks dependency locks before installation, pins external actions to commit IDs and disables persisted checkout credentials. The [Dockerfile](../Dockerfile) pins both base images by digest, installs frontend dependencies with lifecycle scripts disabled and runs the service as a non-root user. Follow the [dependency update checklist](../SUBMISSION_CHECKLIST.md#5-reviewing-dependency-updates) when changing these inputs.
 
-Pins identify the selected inputs. Maintainers still need to review changes to those inputs, build tools, generated assets and distribution packages. The [local lock check](../scripts/check-locks.py) documents the covered manifests.
+The [local lock check](../scripts/check-locks.py) lists the manifests and verifies the pinned inputs. Build tools, generated assets and distribution packages require separate review.
 
 ## Test environments
 

@@ -37,7 +37,7 @@ python3 -m orbitguard_mcp --print-config
 ```
 
 Merge the generated entry into Claude Desktop's `claude_desktop_config.json`
-or Cursor's `mcp.json`. The command uses your Python interpreter and bundled
+or Cursor's `mcp.json`. The command uses the active Python interpreter and bundled
 evidence. Pass `--root PATH` to select a directory containing `deploy/`.
 Add `--contract-id ADDRESS` to pin the default policy check to a specific vault.
 The generator omits RPC URLs and live payment opt-ins.

@@ -1,12 +1,12 @@
 # SoroFence
 
-**Two workers. One payment.** A buyer approves one report. Two workers submit independently signed transactions against that approval in the same Stellar ledger. Both calls succeed. Only one transfers 1.5 test XLM.
+SoroFence lets AI agents pay for an approved API order once. In a Stellar Testnet trial, two workers signed separate transactions for the same order. Both calls succeeded in the same ledger. The seller received 1.5 test XLM once.
 
 **[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
 
-The [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) starts without either worker’s payment hash. It uses the buyer’s grant to find the seller, match the order and identify which call paid. No wallet needed.
+The [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) simulates the loss of both replies. Starting with the buyer’s grant, it finds both transactions on Horizon and identifies the one that paid the seller.
 
-**What if the agent orders the wrong report?** A separate [three-way trial](https://choewonwoo1817.github.io/sorofence/#comparison) keeps the price and seller fixed. Only report B is approved. [Watch 60 seconds](https://choewonwoo1817.github.io/sorofence/#film).
+In a separate [comparison](https://choewonwoo1817.github.io/sorofence/#comparison), the seller charges the same price for two different reports. The buyer approved only report B. [60-second demo](https://choewonwoo1817.github.io/sorofence/#film)
 
 | Stellar Testnet · same agent, seller and price | Different order A | Approved order B | Retry B | Seller total |
 |---|---:|---:|---:|---:|
@@ -14,11 +14,11 @@ The [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) starts without eith
 | Limits plus a payment-ID cache | 1.5 | 1.5 | 0 | 3 XLM |
 | SoroFence single-use permission | 0 | 1.5 | 0 | 1.5 XLM |
 
-Use a grant when the team already approves the item and workers need separate signatures without a shared order database. [Who bears the cost of a second payout?](docs/NET_COST.md#who-bears-a-second-payout)
+The buyer’s grant binds the order to a seller, a spending limit and an expiry. Workers can sign independently without sharing an order database. [Cost of a second payout](docs/NET_COST.md#who-bears-a-second-payout)
 
 - [**Recover after a crash**](https://choewonwoo1817.github.io/sorofence/#handoff) · Three workers submitted the same signed transaction without a shared database. A fourth recovered the receipt. The [network fee](docs/HANDOFF.md) matched a shared SQLite claim at 62,021 stroops.
 - [**Check an external purchase**](https://choewonwoo1817.github.io/sorofence/#weather) · Rail402 quoted Seoul and Istanbul at the same price. A signed test order funded only Seoul. The seller received 0.001 test USDC once.
-- [**Simulate a payment now**](https://choewonwoo1817.github.io/sorofence/live.html#desk) · Query the four deployed contracts to see whether a two-vote seller block still applies. No wallet, signature or payment required.
+- [**Testnet simulation**](https://choewonwoo1817.github.io/sorofence/live.html#desk) · Four deployed contracts provide the current state for a read-only check of a two-vote seller block.
 
 **Verify offline** with `./verify.sh` after installing [console requirements](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. The script reads signed records without submitting transactions. [Windows commands](#offline-purchase-checks) use the same checks with `python` in place of `python3`.
 
@@ -61,24 +61,24 @@ Open **Compare the two order hashes** during a run. Only the resource changes. T
 
 **After a timeout**, the [issuer](docs/HANDOFF.md#issue-one-payment-per-order) can reopen the original payment by order ID. For an external checkout, the buyer can [reconcile a missing response](docs/FIELD_TRIAL.md#recover-a-missing-seller-response) and verify a cooperating seller’s signed copy without paying again.
 
-**Check your own payment flow.** Run `python3 -I -S scripts/order_audit.py --example` with Python 3.10+. The [offline check](docs/BUYER_CHECK.md) distinguishes two observations of one transfer from two payments. It flags unconfirmed delivery and orders paid outside approval without uploading a file or connecting a wallet.
+**Order reconciliation.** Run `python3 -I -S scripts/order_audit.py --example` with Python 3.10+. The [offline check](docs/BUYER_CHECK.md) distinguishes two observations of one transfer from two payments. It flags unconfirmed delivery and orders paid outside approval without uploading a file or connecting a wallet.
 
 **Would it pay off?** For 1,000 orders at the measured Testnet fees, a desk would need to prevent nine losses of 1.5 XLM each to cover the extra fees. Adding a 30-second review at 12 XLM per hour raises that to 76. [Change the assumptions](https://choewonwoo1817.github.io/sorofence/#field) or [check the calculation](docs/FIELD_TRIAL.md#approval-work).
 
 <details>
 <summary>Public payment records, local replays and refund assumptions</summary>
 
-**[A buyer paid twice in 18 seconds.](docs/BUYER_CHECK.md#one-buyer-seven-debits)** The same reviewer bought two different items at equal prices 24 seconds apart. A [30-second rule](https://choewonwoo1817.github.io/sorofence/#retry-window) would hold both second payments. Replaying seven public Base transfers locally with one grant per order held only the 0.001656 USDC retry. The first charge and missing data remain unresolved.
+**[A buyer paid twice in 18 seconds.](docs/BUYER_CHECK.md#one-buyer-seven-debits)** The same reviewer bought two different items at equal prices 24 seconds apart. A [30-second rule](https://choewonwoo1817.github.io/sorofence/#retry-window) would hold both second payments. Replaying seven public Base transfers locally with one grant per order held only the 0.001656 USDC retry. The first payment stayed in the total.
 
-**[Would a shared database be cheaper?](docs/NET_COST.md)** Five high-dollar vendor errors totaling $416,599.27 were fully recovered. Our local replay shows where checking the recipient matters and where a shared database matches the grant. In the separate Testnet trial, SoroFence cost 0.0139478 XLM more than the payment ID at full refund and 0.0153210 more than a modeled order database at equal overhead. [Change the costs](https://choewonwoo1817.github.io/sorofence/#refund-model).
+**[Shared database costs](docs/NET_COST.md)** Five high-dollar vendor errors totaling $416,599.27 were fully recovered. In the local replay, a shared database that checked the order and recipient matched the grant. In the separate Testnet trial, SoroFence cost 0.0139478 XLM more than the payment ID at full refund and 0.0153210 more than a modeled order database at equal overhead. [Change the costs](https://choewonwoo1817.github.io/sorofence/#refund-model).
 
-**Ten orders, twenty transfers.** In an [external Base experiment](docs/BUYER_CHECK.md#ten-paired-retries), a control settled twice per order. A buyer-side gate settled once. Our separate local replay also refused all ten retries. A retry check alone cannot tell whether the first item was approved. The public records establish payments, not net savings.
+**Ten orders, twenty transfers.** In an [external Base experiment](docs/BUYER_CHECK.md#ten-paired-retries), a control settled twice per order. A buyer-side gate settled once. The local SoroFence replay also refused all ten retries. The comparison counts gross payments.
 
-**When the API says payment failed.** [A buyer reported an unrefunded 0.02 USDC charge](docs/BUYER_CHECK.md#what-two-stellar-debits-tell-us) during a vendor-funded Stellar Mainnet test. We verified two debits 167 seconds apart. Delivery and refunds come from the buyer’s account of the incident.
+**When the API says payment failed.** [A buyer reported an unrefunded 0.02 USDC charge](docs/BUYER_CHECK.md#what-two-stellar-debits-tell-us) during a vendor-funded Stellar Mainnet test. The ledger shows two debits 167 seconds apart. Delivery and refunds come from the buyer’s account of the incident.
 
-**How often is delivery unclear?** [Settled’s scout](docs/BUYER_CHECK.md#when-a-paid-request-fails) flagged 288 of 7,134 Base purchases. We verified 11.456812 USDC in debits across the 288. The local policy refused one simulated retry per case and accepted every separately approved repeat. Actual refunds and savings are unknown.
+**Paid requests with no confirmed response.** [Settled’s scout](docs/BUYER_CHECK.md#when-a-paid-request-fails) flagged 288 of 7,134 Base purchases, with gross debits of 11.456812 USDC. The local replay refused one simulated retry per case and accepted all 288 separately approved repeats.
 
-**Who should use this?** Start with teams that already approve individual data purchases across workers. In [a 91-day sample](docs/BUYER_CHECK.md#what-we-measured), 478 of 545 transfers into two public API payment addresses were at most 0.01 USDC. A 15-minute, two-call session could group 63 pairs by timing. One sender accounted for 57 pairs. Check your own order history before adopting sessions. In [one public catalog](docs/FIELD_TRIAL.md#catalog-check), an IPO report and a seller dossier each cost $0.05. Each grant needs an owner signature. If a person has to review every order again, the extra work can outweigh the benefit. For routine retries on a fixed item, a payment ID may suffice.
+**Order size and frequency.** In [91 days](docs/BUYER_CHECK.md#what-we-measured), 478 of 545 transfers to two API payment addresses were at most 0.01 USDC. A 15-minute session could group 63 pairs by timing. One sender accounted for 57 pairs. In [one public catalog](docs/FIELD_TRIAL.md#catalog-check), an IPO report and a seller dossier each cost $0.05.
 
 </details>
 
@@ -92,13 +92,13 @@ Run from the extracted folder or repository root with Python 3.10 or newer. On W
 
 Open [the local console](http://127.0.0.1:8787). The first run may download Python packages into `.venv-demo`. The UI is included. No signing or deployment is required. Add `--check` to test readiness without opening a port.
 
-### Where a team starts
+### Research API purchases
 
-In one [public API catalog](docs/PURCHASE_COST.md#when-the-extra-check-is-worth-paying-for), 576 of 592 fixed-price Stellar USDC operations shared a price with another operation. A price check alone cannot tell them apart. Start with higher-value jobs a team already approves individually. Count the time to issue permissions as part of the cost.
+In one [public API catalog](docs/PURCHASE_COST.md#when-the-extra-check-is-worth-paying-for), 576 of 592 fixed-price Stellar USDC operations shared a price with another operation. A research team that already approves individual purchases can bind that approval to a specific report. Each grant requires an owner signature.
 
-A platform engineer can try SoroFence with one research agent before changing how the team pays for data. The operator [replays a week of purchases locally](docs/BUDGET_TRIAL.md) and flags time-sensitive reports. The team can then compare manual reviews per 100 requests and essential jobs delayed on a later week. If the tradeoff works, the engineer can test one paid route with the [x402 example](x402_demo/example_paid_app.py) on Testnet.
+The [local budget replay](docs/BUDGET_TRIAL.md) compares manual reviews per 100 requests and delays to essential jobs across two weeks. The [x402 example](x402_demo/example_paid_app.py) exposes two paid API routes.
 
-Try [four recorded purchases](#how-many-api-purchases-would-a-lower-cap-hold) with no package installation. Run `python3 -m console.budget --agent agent-research --per-tx 5 --daily 8 10 --details` to see which request would wait.
+The [four recorded purchases](#how-many-api-purchases-would-a-lower-cap-hold) illustrate the effect of a daily cap. The command `python3 -m console.budget --agent agent-research --per-tx 5 --daily 8 10 --details` lists each decision.
 
 ![Recorded Stellar Testnet votes and the local SDK budget calculator](docs/assets/judge-overview.png)
 
@@ -202,7 +202,7 @@ For the separate [x402 session](deploy/x402-session-evidence.json), run `python3
 
 Use `--json` for individual decisions, ledger times and the verification source. The command reads events from RPC while the ledger range is available. For older ledgers it checks each signed transaction and the event commitment in the live Horizon result. A mismatch exits with code 1.
 
-For an offline check, open **Decisions → Recorded** and search for `20:23:20`. The 1 XLM payment in ledger 6475868 was denied because the merchant was outside the allowlist. The UTC time comes from the [saved output of the live comparison](console/owner-spend-events.json). The console only joins times when the complete receipt set matches the owner deployment. The original deployment file remains unchanged.
+For an offline check, open **Decisions → Recorded** and search for `20:23:20`. The 1 XLM payment in ledger 6475868 was denied because the merchant was outside the allowlist. The UTC time comes from the [saved output of the live comparison](console/owner-spend-events.json). The console only joins times when the complete receipt set matches the owner deployment.
 
 The Bash test runner reports omitted offline stages as `PARTIAL`. With `--require-all` it exits 2 for skipped stages and 1 for failing stages. Without that flag an otherwise successful partial run exits 0. This flag tracks whole stages. Individual pytest skips and the optional live RPC check are separate.
 
@@ -210,7 +210,7 @@ During startup, `/api/health` checks the API process. The deployment probe `/api
 
 The console runs 26 shared cases through Python at startup. It displays the saved deployment result separately. Rust tests run independently. Check `/api/parity` for failures and restart after restoring `shared/parity_vectors.json` if cases are missing or invalid.
 
-For development, install the test dependencies with `python3 -m pip install -r console/requirements.txt` in your active virtual environment. For a standalone install in a new environment, run `python3 -m pip install -r console/runtime.txt -r console/build-tools.txt`, then `python3 -m pip install --no-build-isolation --no-deps .` and `sorofence-console`. See [dependency review](SUBMISSION_CHECKLIST.md#5-reviewing-dependency-updates). Installed wheels use `~/.sorofence/.data/sorofence.db` unless `SOROFENCE_DB_PATH` is set. A source checkout continues to use `.data/sorofence.db`.
+For development, install the test dependencies with `python3 -m pip install -r console/requirements.txt` in an active virtual environment. For a standalone install in a new environment, run `python3 -m pip install -r console/runtime.txt -r console/build-tools.txt`, then `python3 -m pip install --no-build-isolation --no-deps .` and `sorofence-console`. See [dependency review](SUBMISSION_CHECKLIST.md#5-reviewing-dependency-updates). Installed wheels use `~/.sorofence/.data/sorofence.db` unless `SOROFENCE_DB_PATH` is set. A source checkout continues to use `.data/sorofence.db`.
 
 Set `SOROFENCE_DB_PATH` to a writable local path or SQLite file URI. Use `:memory:` for an isolated demo. A named URI such as `file:demo?mode=memory&cache=shared` shares state across connections in one process until the last connection closes. Neither memory mode survives a restart.
 
@@ -236,7 +236,7 @@ Omit `--check` to serve the recorded-session demo at `http://127.0.0.1:8791`. Tr
 
 In **Capabilities**, reset the demo and select the active 1.5 XLM grant. Choose **Enable Delegation (depth 2)**, then **Delegate to Sub-Agent** with the default 0.5 XLM. The parent retains 1 XLM. The selected child can now use **Redeem** to spend 0.5 XLM at the data API.
 
-The local worker `agent-data` can pay only this API, up to 1 XLM per payment and 2 XLM per day. Selecting `agent-outreach` instead shows a warning because its policy permits only the email API. The simulation lets you confirm that delegation alone cannot change that policy. These accounts exist only in the demo.
+The local worker `agent-data` can pay only this API, up to 1 XLM per payment and 2 XLM per day. Selecting `agent-outreach` instead shows a warning because its policy permits only the email API. The simulation shows that delegation alone cannot change that policy. These accounts exist only in the demo.
 
 </details>
 
@@ -257,7 +257,7 @@ The sample uses four recorded [testnet purchases](deploy/x402-session-evidence.j
 | 8 XLM | 3 of 4 | 1 | 5 XLM |
 | 10 XLM | 4 of 4 | 0 | 0 XLM |
 
-The last purchase must fit in full. Holding it leaves 3 XLM unused at the lower cap. These figures describe a hypothetical policy on one day of testnet activity. They do not measure savings or customer adoption.
+The last purchase must fit in full. Holding it leaves 3 XLM unused at the lower cap. These figures describe a hypothetical policy on one day of testnet activity.
 
 A higher daily cap can approve an early purchase and leave less for later jobs. The [four-payment example](docs/BUDGET_TRIAL.md#when-raising-the-cap-reduces-the-approval-count) shows why raising the cap from 6 to 7 XLM reduces approvals from three to two. Use `--details` to see which records changed.
 
@@ -265,7 +265,7 @@ A higher daily cap can approve an early purchase and leave less for later jobs. 
 
 In **Approvals & audit**, choose **verified** for the purchase history or **All** to include denied and unverified records. Both exports include every page of the selected filter.
 
-[Compare your own CSV locally](docs/BUDGET_TRIAL.md) or pass the console's CSV audit export with `--csv receipts.csv`. Add `--json` for a machine-readable report. No wallet is involved.
+[Local CSV comparison](docs/BUDGET_TRIAL.md) or pass the console's CSV audit export with `--csv receipts.csv`. Add `--json` for a machine-readable report. No wallet is involved.
 
 For a single cap and a labeled CSV, [export a pilot summary](docs/BUDGET_TRIAL.md#export-a-pilot-summary) with `--pilot-summary`. It reports review counts and essential holds without including purchase records, names, dates or amounts.
 
@@ -399,13 +399,13 @@ The [matched 12-bit comparison](docs/BATCH_TRIAL.md) reduced the verification bu
 
 The local ID cache recognizes a retry. The grant also checks the first order. [19 Testnet records](deploy/payment-identifier.json) · [Seller-side recovery](deploy/order-delivery.json)
 
-**Why use an order grant?** In a [published x402 incident](docs/FIELD_TRIAL.md#a-public-example-of-a-retry), a client retried after a timeout. We verified two 0.25 USDC transfers nine blocks apart on Base. For ordinary retries, a payment ID may suffice. For a research desk that approves a specific purchase, the first order matters too.
+**Why use an order grant?** In a [published x402 incident](docs/FIELD_TRIAL.md#a-public-example-of-a-retry), a client retried after a timeout. The Base receipts show two 0.25 USDC transfers nine blocks apart. For ordinary retries, a payment ID may suffice. For a research desk that approves a specific purchase, the first order matters too.
 
 **Does it work with another shop?** A Testnet vault [funded a disposable payer](deploy/checkout.json) after checking the order digest. The buyer rechecked Stellar’s quote, paid its public demo 0.01 test USDC and reopened the saved response. [Follow both transactions and the trust boundary](docs/FIELD_TRIAL.md#follow-the-external-payment).
 
-**Cost per order.** For three ordinary purchases, issuing and using each permission cost **0.0466791 XLM in total** versus 0.6688126 XLM with the same controls and longer storage lifetimes. Basic payments cost 0.0077684 XLM. The [matched Testnet trial](docs/PURCHASE_COST.md) excludes setup. [Calculate the break-even rate](https://choewonwoo1817.github.io/sorofence/#field) for your own approval costs.
+**Cost per order.** For three ordinary purchases, issuing and using each permission cost **0.0466791 XLM in total** versus 0.6688126 XLM with the same controls and longer storage lifetimes. Basic payments cost 0.0077684 XLM. The [matched Testnet trial](docs/PURCHASE_COST.md) excludes setup. [Calculate the break-even rate](https://choewonwoo1817.github.io/sorofence/#field) for different approval costs.
 
-At one public API provider's advertised Stellar address, [103 USDC transfers over 28 days](docs/ORDER_EVIDENCE.md#where-order-approval-is-worth-testing) included one repeat of a sender and amount within five minutes. Addresses alone cannot establish user count or duplicate charges.
+At one public API provider's advertised Stellar address, [103 USDC transfers over 28 days](docs/ORDER_EVIDENCE.md#where-order-approval-is-worth-testing) included one repeat of a sender and amount within five minutes. The count groups transfers by address, amount and time.
 
 The [source and receipts archive](docs/verification-records.zip) includes the cost trial inputs and the payment and registry snapshots. Run `python3 scripts/verify-records.py` to check the archive digest, inputs and receipts.
 
@@ -420,7 +420,7 @@ The [source and receipts archive](docs/verification-records.zip) includes the co
 
 ## Verification commands and recorded results
 
-See [test results and recorded evidence](docs/TEST_RESULTS.md) for CI coverage, skipped tests and the difference between a transaction and a payment decision. The [judge guide](AGENTS.md#3-full-test-suites) lists the full suite commands.
+See [test results and recorded evidence](docs/TEST_RESULTS.md) for CI coverage, skipped tests and the difference between a transaction and a payment decision. The [verification guide](AGENTS.md#3-full-test-suites) lists the full suite commands.
 
 For the JavaScript helpers, SDK and console UI, run these commands from the repository root with Node.js 22.12+ and npm.
 

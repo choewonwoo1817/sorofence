@@ -2,7 +2,7 @@
 
 If the buyer can sign once and distribute copies, [try recovering a report from one file](HANDOFF.md). A replacement worker can confirm the original payment without access to the first worker’s database.
 
-For orders that allow one seller payment, compare your own checkout with the same cases before changing wallets. This local check needs Python 3.10+ and no packages, credentials or uploads.
+This local check reconciles orders that allow one payment per seller. It runs on Python 3.10+ without additional packages, credentials or uploads.
 
 ```sh
 python3 -I -S scripts/order_audit.py --example
@@ -25,7 +25,7 @@ Make a local UTF-8 CSV outside the repository with the sample header. Use consis
 | transfer | Alias for one seller transfer including network, transaction and event index. Exclude intermediary releases and refunds. Blank unless settled. |
 | delivery | `received` or `unconfirmed` for settled transfers. Otherwise blank. A received observation resolves delivery for that transfer. |
 
-Run the following command with the path to your export. Using the supplied sample as an ordinary input file returns 1.
+The command accepts a local export path.
 
 ```sh
 python3 -I -S scripts/order_audit.py docs/order-observations.csv
@@ -52,7 +52,7 @@ Use the six observation fields above and append these columns. Record all moneta
 | `fees`, `review_cost` | Order | Total fees including refused attempts, and labor cost. Repeat the same totals on each observation of this order. |
 | `review_seconds`, `wait_ms` | Order | Staff time and elapsed wait, reported separately. Repeat each order total. |
 
-The tool matches approval IDs and terms across arms, rejects shared transfer references and counts each order’s overhead once. The output includes the unit and aggregates only. Total cost is gross less recoveries plus fees and review cost. A positive `baseline_minus_candidate` means less spend under the candidate. Integration costs and the value of waiting are outside this calculation. A shadow replay estimates a scenario. It cannot establish customer savings.
+The tool matches approval IDs and terms across arms, rejects shared transfer references and counts each order’s overhead once. The output includes the unit and aggregates only. Total cost is gross less recoveries plus fees and review cost. A positive `baseline_minus_candidate` means less spend under the candidate. Integration costs and the value of waiting are outside this calculation. Replays report modeled costs.
 
 Exit 0 means the cost difference is computable, including when it is negative. Read the exception counts separately. Exit 1 gives a null difference if costs or settlement are unknown or either workflow lacks a confirmed receipt for the approved item on any order. Exit 2 indicates malformed or incompatible exports. Reuse the manifest in a later period to check whether the result persists.
 
@@ -81,7 +81,7 @@ We selected three reviews from the same payer to compare an unintended repeat wi
 
 The [local Soroban test](../contracts/orbitguard-policy/tests/settlement.rs) runs both grant policies with mocked authorization, one test merchant per recipient and one token unit per micro-USDC. It checks the refusal reason, payout counters and seller balances. The timer is a separate calculation. A shared database keyed by the same stable approvals can also prevent this repeat. A shared grant can limit the vault release across independent stores. The external checkout also needs a shared journal to coordinate delivery. An order must keep its approval on retry. A new grant pays again.
 
-**The first debit remains.** Our replay would have held half of the two charges. It cannot recover missing data. The [bounded search](return-window.json) found no direct USDC return from that recipient to this buyer in Base blocks 49,722,531–77,290,811. Credits, other addresses and later refunds remain unknown. This selected case gives no population error rate, net savings or evidence of customer adoption. The [Stellar checkout](#one-approval-two-cities) is a separate test of the approved item and receipt recovery.
+**First payment and retry.** The local replay accepted the first charge and held the second. A [search of Base blocks 49,722,531–77,290,811](return-window.json) found no direct USDC transfer back to the buyer from that recipient. The [Stellar checkout](#one-approval-two-cities) tests item matching and receipt recovery separately.
 
 ```sh
 python3 scripts/buyer_retry.py          # pinned records and comparison
@@ -108,7 +108,7 @@ This accounting example explains why [our cost comparison](#compare-two-checkout
 
 We checked [32 payment references](paired-retries.json) including two additional completed purchases totaling 0.002 USDC, excluded from the table. Each matched a successful USDC transfer from the published payer, including the destination, amount, block hash and log index. The grouping comes from the publisher. We found a **0.018 USDC difference in gross payments**. The [order comparison](../scripts/order_audit.py) returns a null net difference because the trial does not establish delivery acceptance, refunds and operating costs.
 
-**Separate local SoroFence replay.** We used each pair’s recipient and price with a one-use permission. All ten first attempts passed, all ten retries were refused, and ten separately approved orders passed. This ties the external gate on transfer count. SoroFence did not submit the Base transactions. Its additional check is visible in the [Stellar trial](FIELD_TRIAL.md#compare-seller-limits-a-payment-id-and-a-grant) when the first request names the wrong item.
+**Local SoroFence replay.** The replay used the recipient and price from each Base pair. It accepted ten first attempts, refused all ten retries and accepted ten separately approved orders. The external gate and the replay produced the same payment count. The [Stellar trial](FIELD_TRIAL.md#compare-seller-limits-a-payment-id-and-a-grant) also tests a first request for the wrong item.
 
 Blocking another payment can still leave a buyer without the data. In a separate [SlamAI test](https://github.com/sarmadahsan/paidfor-data/blob/2d9550cbc2508b2c53a2f2d15e0b0b2c465f46d6/stress.json#L1163-L1216) and [API-XPay test](https://github.com/sarmadahsan/paidfor-data/blob/2d9550cbc2508b2c53a2f2d15e0b0b2c465f46d6/stress.json#L1301-L1354), PaidFor reported receiving the response on the second paid attempt. Seek delivery against the receipt before approving a new payment.
 
@@ -128,11 +128,11 @@ Run `python3 scripts/retry-evidence.py` with the console dependencies for the pi
 
 **What the buyer checks.** The [approval adapter](../scripts/receipts/approval.py) takes an independently trusted Ed25519 public key, checks the signed decision, its lifetime, order ID, exact GET URL and payment terms, and derives a grant ID from the signer and signature. The buyer checks the current quote again. The owner still signs a Soroban grant programmatically. An agent cannot replace the city on that grant. Before dispatch the runner checks the authorization lifetime again. The buyer must secure the issuing service and temporary payer. The contract enforces the digest at release. The seller accepts a standard x402 transfer and never sees the grant.
 
-**What we observed.** The signed approval was a test fixture. Rail402 is an external Testnet demonstration service. The buyer received HTTP 200 with a 54-byte JSON response naming Seoul. A second process opened the same journal in resume mode and exported the same transaction and response digest. No second seller request was needed. The two HTTP offers and response are buyer observations. Only one paid request went to the seller. An expired approval remains verifiable at its recorded grant time.
+**Rail402 checkout.** The signed approval was a test fixture. Rail402 is an external Testnet demonstration service. The buyer received HTTP 200 with a 54-byte JSON response naming Seoul. A second process opened the same journal in resume mode and exported the same transaction and response digest. No second seller request was needed. The two HTTP offers and response are buyer observations. Only one paid request went to the seller. An expired approval remains verifiable at its recorded grant time.
 
 **Reproduce.** With the [console requirements](../console/requirements.txt) and Node.js 22.12+, run `python3 scripts/verify-checkout.py` to verify the [pinned records](weather-checkout.json.gz) offline. Add `--live` to compare the seven vault records and seller payment with Horizon and count matching payments from the isolated payer. The [live page](https://choewonwoo1817.github.io/sorofence/#weather) verifies the signed approval and the owner signature, checks the grant ID and order hash in the registration, checks validity at registration time and compares all eight envelopes and results. The saved reply stays with the buyer. Its SHA-256 is `f70c4b5330cc871bd42cf7f89febc6f4d8eec9d47b5b76db72b6c56edb62cb89`.
 
-**Where reuse helps.** The buyer can import an existing approval when it includes the exact item and payee. Workers must share the same journal and the same grant. Grant IDs are scoped to a vault. Starting an independent vault with a new approval can pay again. This trial demonstrates one signed import, with no claim of procurement system adoption or measured staff savings. Compare [fees and time](FIELD_TRIAL.md#approval-work) before using a separate grant for a small order.
+**Approval reuse.** The signed test order specifies the item and payee. Workers on this route share the journal and grant. A grant ID belongs to one vault. A new approval in a separate vault can authorize another payment. [Fees and review time](FIELD_TRIAL.md#approval-work)
 
 ## What two Stellar debits tell us
 
@@ -145,7 +145,7 @@ On August 5, 2026, [Agent Ledger](https://useagentledger.xyz/blog/x402-phantom-c
 
 The [fee records](stellar-fees.json) show a separate sponsor paid 23,579 stroops per transaction. [Compare the buyer and operator costs](NET_COST.md#who-bears-a-second-payout).
 
-We checked the [two successful transfers](stellar-retry.json) 167 seconds apart, with the same payer, recipient and USDC issuer. The ledger establishes 0.04 USDC of outflow. It cannot establish a common order ID, failed delivery or the refund agreement. The publisher’s report supplies that context. In the separate [Dexter case](FIELD_TRIAL.md#a-public-example-of-a-retry), the author explicitly attributed the extra 0.25 USDC payment on Base to a retry. Subsequent refunds there are unknown.
+The [two successful transfers](stellar-retry.json) occurred 167 seconds apart, with the same payer, recipient and USDC issuer. Together they account for 0.04 USDC in outflow. The publisher describes the order, delivery failure and refund terms. In the separate [Dexter case](FIELD_TRIAL.md#a-public-example-of-a-retry), the author attributed a second 0.25 USDC debit on Base to a retry.
 
 Run `python3 scripts/retry-evidence.py --live` for both public networks. For each price the local model compares three attempts with sufficient funds. A single grant pays once and holds a retry, then an independently approved order pays again. A buyer still needs to recover missing data. Stopping a retry after a failed response can leave the buyer without service. Neither incident establishes realized SoroFence savings or the frequency of duplicate orders.
 
@@ -153,7 +153,7 @@ Run `python3 scripts/retry-evidence.py --live` for both public networks. For eac
 
 A buyer has two decisions after a missing response. First check whether money moved. If it did, look up the receipt or request delivery again under the same order. A second payment needs a new decision. A missing response alone says nothing about authorization.
 
-[Settled](https://settled.tools/data) runs an automated x402 buyer. In October and November 2026 its export listed **7,134 distinct positive Base purchases** totaling 145.174488 USDC. The scout marked 288 as lacking a usable response. We re-read all 288 receipts on Base. Each contained one successful USDC debit from the scout at the reported amount. **11.456812 USDC left the wallet** across these observations. Refunds, credits and later delivery are unknown.
+[Settled](https://settled.tools/data) runs an automated x402 buyer. In October and November 2026 its export listed **7,134 distinct positive Base purchases** totaling 145.174488 USDC. The scout marked 288 as lacking a usable response. Each of the 288 Base receipts contained one successful USDC debit from the scout at the reported amount. Gross debits totaled **11.456812 USDC** before any credits or refunds.
 
 | Publisher observation | Payments | USDC debited |
 |---|---:|---:|
@@ -161,12 +161,12 @@ A buyer has two decisions after a missing response. First check whether money mo
 | Response exceeded the scout’s size limit | 21 | 1.806126 |
 | Other unconfirmed outcomes | 61 | 0.947318 |
 
-The listed recipient matched the transfer destination in 268 cases. In 20 cases it differed. Routing can involve intermediaries. We count debits from the buyer and make no attribution of fault. The scout favors cheap endpoints and revisits selected listings. One automated buyer cannot establish a market failure rate, demand on Stellar or SoroFence customer adoption.
+The listed recipient matched the transfer destination in 268 cases and differed in 20. Routing can involve intermediaries. The totals count debits from a single automated buyer that favors inexpensive endpoints and revisits selected listings.
 
 ### What can a buyer prevent?
 
 - **Documented retry.** [Dexter reported a timeout](FIELD_TRIAL.md#a-public-example-of-a-retry) and paid 0.25 USDC twice. We verified the two debits. With one approval for the pair, the local policy allows 0.25 once. Issuing another approval allows another payment.
-- **Controlled experiment.** For each of the 288 amounts and actual recipients, the [local policy replay](../scripts/receipts/delivery.py) sends an approved request, one simulated retry and a fresh approved order at the same price. The two policies each have funds and daily headroom for all three payments. Seller and amount limits allow all three. A one-use grant refuses 288 of 288 retries and accepts all 288 new orders. The payout difference of 11.456812 USDC assumes *every* flagged purchase is retried once. The export contains no such retry labels. Actual savings are unknown.
+- **Controlled experiment.** For each of the 288 amounts and actual recipients, the [local policy replay](../scripts/receipts/delivery.py) sends an approved request, one simulated retry and a fresh approved order at the same price. The two policies each have funds and daily headroom for all three payments. Seller and amount limits allow all three. A one-use grant refuses 288 of 288 retries and accepts all 288 new orders. Under that one-retry assumption, the difference in simulated gross payouts is 11.456812 USDC.
 - **Stellar execution.** [Signed Testnet records](FIELD_TRIAL.md#compare-seller-limits-a-payment-id-and-a-grant) show the wrong report, the approved report and a retry paying 0, 1.5 and 0 test XLM. The vault cannot guarantee delivery or reverse the first payment. Sellers with stable payment IDs can also deduplicate retries.
 
 ### How much review work?
@@ -179,7 +179,7 @@ Suppose only orders above a threshold need individual approval. The table uses p
 | Above 0.01 | 1,689 | 1,585 | 104 | 10.358294 |
 | Above 0.05 | 332 | 295 | 37 | 8.402126 |
 
-Above five cents, 4.7% of purchases account for 73.3% of flagged dollars. In October this was 5.135 of 6.868850 USDC and in November 3.267126 of 4.587962. Even if every flagged dollar above five cents were recoverable, that is only about 0.025 USDC per review before fees. Start with **an existing approval** for a costly report and reuse it across workers. Keep routine lookups in a capped session. Use the [offline check](#use-an-export) to count your own distinct payments and subtract refunds before pricing a pilot.
+Above five cents, 4.7% of purchases account for 73.3% of flagged dollars. In October this was 5.135 of 6.868850 USDC and in November 3.267126 of 4.587962. Even if every flagged dollar above five cents were recoverable, that is only about 0.025 USDC per review before fees. The [offline check](#use-an-export) counts distinct payments and subtracts refunds.
 
 ### Reproduce the figures
 
@@ -215,7 +215,7 @@ The export grows. The CSV option compares the reduced observations for the same 
 
 We used the Stellar addresses in unpaid quotes observed on December 31. The [snapshot](buyer-trial.json) fixes those recipients, the UTC window and a digest of the ordered observations. The [recount](../scripts/verify-buyer.py) includes positive USDC transfers to each recipient in successful operations’ asset balance changes, excluding self-transfers. Recurrence compares successive transfers from the same sender at the same amount in different transactions. The ledger does not identify the product, prior approval or loss. These are two accounts with possible unrelated transfers. The [28-day Agent402 count](market-activity.json) overlaps this sample.
 
-**Which buyers could reuse an approval?** We modeled a session for up to two transfers of at most 0.01 USDC each to the same seller. With a 15-minute window, 63 pairs fit among 478 transfers. If each transfer otherwise required its own approval, that would mean 415 approvals instead of 478. One sender accounted for 57 of the 63 pairs. A desk with repeated lookups is a better pilot candidate than a team making occasional purchases.
+**Session model.** Each session allows up to two transfers of at most 0.01 USDC each to the same seller. With a 15-minute window, 63 pairs fit among 478 transfers. If each transfer otherwise required its own approval, that would mean 415 approvals instead of 478. One sender accounted for 57 of the 63 pairs.
 
 | Window | Agent402 pairs | Scopuly pairs | Senders with pairs | Most pairs from one sender |
 |---|---:|---:|---:|---:|
@@ -237,7 +237,7 @@ Run `python3 scripts/verify-buyer.py --live` to check the transfer digests and r
 | IPFS File Stager [enabled asynchronous claims](https://github.com/Permissionless-Software-Foundation/ipfs-file-stager/pull/61) following a Sepolia test including process termination and duplicate requests. | [Interrupted Testnet orders](FIELD_TRIAL.md#interrupted-payments) distinguish a saved delivery from unspent funds. Missing seller content requires seller cooperation. |
 | [Dexter's report](FIELD_TRIAL.md#what-buyers-lost) attributes two transfers to one purchase. | [Offline controls](../tests/python/test_order_audit.py) flag the pair, count a repeated receipt once and reconcile three signed Testnet checkouts. |
 
-CofferHouse also added [receipt reconciliation](https://github.com/CofferHouse/cofferhouse-agent-suite/pull/100). The [x402 documentation update](https://github.com/x402-foundation/x402/pull/4930) ties cached responses to request contents. These projects illustrate operating requirements. We have no confirmed external adoption of SoroFence.
+CofferHouse also added [receipt reconciliation](https://github.com/CofferHouse/cofferhouse-agent-suite/pull/100). The [x402 documentation update](https://github.com/x402-foundation/x402/pull/4930) ties cached responses to request contents. Both examples document how other payment tools handle retries.
 
 The [x402 payment identifier](https://docs.x402.org/extensions/payment-identifier) supports retries. The [local cache comparison](FIELD_TRIAL.md#compare-seller-limits-a-payment-id-and-a-grant) covers one implementation.
 

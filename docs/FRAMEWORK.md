@@ -10,7 +10,7 @@ Single-use capabilities and intent commitments have [prior art](RESEARCH_BASIS.m
 | --- | --- | --- |
 | Source checks | [GuardLint](../guardlint/README.md) examines Rust source and produces findings in text, JSON, Markdown or SARIF. | Its 20 rules cover selected patterns. A clean report cannot establish runtime behavior. |
 | Spending decision | The [Soroban vault](../contracts/orbitguard-policy/src/settlement.rs) uses policy, current state and the requested payment to return a receipt. The capability path also checks the registered commitment. | The [Python implementation](../sorofence_core/capability.py) supports local previews. The [Node SDK](../packages/sorofence-sdk/README.md) covers intent construction and base policy decisions. |
-| Settlement and audit | The [merchant verifier](../x402_demo/verifier.py) compares payment requirements with recorded events. The [judge guide](../AGENTS.md) explains how to read transaction results independently. | A transaction can succeed while a payment is denied. Event availability depends on RPC retention. |
+| Settlement and audit | The [merchant verifier](../x402_demo/verifier.py) compares payment requirements with recorded events. The [verification guide](../AGENTS.md) explains how to read transaction results independently. | A transaction can succeed while a payment is denied. Event availability depends on RPC retention. |
 
 The receipt contains `approved`, `reason`, `spent_today`, `daily_remaining` and `day`. The reason list below covers the base and capability paths. The [buyer desk](FIELD_TRIAL.md#buyer-desk) links the vault, smart account, private budget and registry in one 27-transaction run. The [verification results](TEST_RESULTS.md) also cover separate trials.
 

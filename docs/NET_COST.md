@@ -1,8 +1,8 @@
 # What does one more payment cost?
 
-[Change the refund and staff cost](https://choewonwoo1817.github.io/sorofence/#refund-model) · [Check your order logs](BUYER_CHECK.md#compare-two-checkouts)
+[Change the refund and staff cost](https://choewonwoo1817.github.io/sorofence/#refund-model) · [Order reconciliation](BUYER_CHECK.md#compare-two-checkouts)
 
-**Keep an existing shared order check when it already covers every worker.** An atomic database claim that checks both seller and order matched the grant in our replay. A payment ID alone covered retries at the same seller. Workers with separate stores can submit [two claims against one grant](FIELD_TRIAL.md#two-workers-one-grant). The vault enforces a single release. The [external Rail402 checkout](BUYER_CHECK.md#one-approval-two-cities) still needs a shared journal for retries and delivery recovery. Include that storage cost in the vault budget.
+**Shared order checks.** An atomic database claim that checks both seller and order matched the grant in our replay. A payment ID alone covered retries at the same seller. Workers with separate stores can submit [two claims against one grant](FIELD_TRIAL.md#two-workers-one-grant). The vault enforces a single release. The [external Rail402 checkout](BUYER_CHECK.md#one-approval-two-cities) uses a shared journal for retries and delivery recovery. Its storage forms part of the operating cost.
 
 **If the buyer can sign once before dispatch**, [compare three workers on Testnet](HANDOFF.md). An actual shared SQLite claim and three copies of a single signed transaction both cost 0.0062021 test XLM in payment fees. That trial measures recovery of one approved payment. The model below includes a wrong-item request and uses a proxy for the database payment.
 
@@ -56,7 +56,7 @@ The [SQLite comparison](../scripts/vendor_costs.py) uses a unique seller and pay
 - [United Learning Trust, accounts for 2021–22, printed pages 29 and 37](https://find-and-update.company-information.service.gov.uk/company/04439859/filing-history/MzM2NTY2MjkzOWFkaXF6a2N4/document#page=31) reported an authorized £133,637 duplicate in 2017. The supplier entered liquidation. The trust reported no repayment and sought permission to write off the debt. The filing does not establish final recovery or a common approval ID.
 - [New Jersey State Comptroller, sections III.B.1 and IV](https://www.nj.gov/comptroller/reports/2024/approved/20240416.shtml) documented one $110,514.41 invoice paid under two purchase orders. The interest-free repayment schedule of 60 × $1,000 plus $50,000 falls $514.41 short even if fully performed. A schedule is not collected cash. If each purchase order generates a valid grant, both can pay.
 
-We credit neither amount as prevented. Preserve the purchase approval upstream. A wrong seller already present in the approved record is another case the grant cannot fix.
+Both amounts are excluded from the prevention total. The grant enforces the seller recorded in the original approval.
 
 ## Compare costs in one unit
 
@@ -92,8 +92,8 @@ For the five-case USD model, copy the [example](vendor-expenses.example.json) ou
 
 **Net difference = alternative cost − vault cost.** Cost includes excess paid less cumulative recoveries, payment fees, recovery fees, staff time and allocated overhead. The correct orders cancel, as does recovered principal in this series. Staff costs round once per method to the nearest cent.
 
-The [BLS December 2025 private office and administrative support estimate, Table 4](https://www.bls.gov/news.release/archives/ecec_03202026.htm) gives $24.79 wages plus $11.17 benefits per hour worked. Override the $35.96 benchmark with `--hourly-cents`. The benchmark illustrates a possible labor cost. Historical DHS payroll rates are unknown.
+The [BLS December 2025 private office and administrative support estimate, Table 4](https://www.bls.gov/news.release/archives/ecec_03202026.htm) gives $24.79 wages plus $11.17 benefits per hour worked. The model uses this $35.96 hourly benchmark by default. `--hourly-cents` sets a different rate.
 
-In the **illustrative** file the ID method needs a minute to resolve each of two misdirected payments, the DB requires no additional review, and the vault adds 30 seconds per order. Other costs are equal. That costs the vault $0.30 more than the ID and $1.50 more than the DB. With an existing approval and no additional review, the same example saves $1.20 against the ID and ties the DB. Neither time assumption was observed.
+In the **illustrative** file the ID method needs a minute to resolve each of two misdirected payments, the DB requires no additional review, and the vault adds 30 seconds per order. Other costs are equal. That costs the vault $0.30 more than the ID and $1.50 more than the DB. With an existing approval and no additional review, the same example saves $1.20 against the ID and ties the DB. Both review times are model inputs.
 
-Recovery itself can carry a fee. The [Virginia Comptroller, FY2005–06 review](https://rga.lis.virginia.gov/Published/2008/RD454/PDF#page=6) reported $304,750 in mixed recoveries with a 20% fee. That implies $60,950 in fees and $243,800 retained. We have no evidence of a comparable contract for these five cases and did not apply that rate.
+Recovery itself can carry a fee. The [Virginia Comptroller, FY2005–06 review](https://rga.lis.virginia.gov/Published/2008/RD454/PDF#page=6) reported $304,750 in mixed recoveries with a 20% fee. That implies $60,950 in fees and $243,800 retained. The model treats this fee as a separate example and applies it only to the Virginia figures.

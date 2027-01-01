@@ -25,7 +25,7 @@
 <div class="race-grid">
 <div>
 <h1>Two workers.<br>One payment.</h1>
-<p>Two workers submit different transactions for one approved order. Both lose the reply. Can you find the payment with just the buyer’s grant?</p>
+<p>Two workers sign separate transactions for one approved order. In this simulation both replies go missing. The buyer’s grant identifies which transaction paid the seller.</p>
 <div class="checks"><button id="recover-race">Recover from grant ↗</button><a href="#comparison">Check the item ↓</a></div>
 </div>
 <article>
@@ -70,7 +70,7 @@
 <section id="comparison">
 <small>Stellar Testnet &nbsp; / &nbsp; Agent payments</small>
 <h2>Same price. Different order.</h2>
-<p>You approve report B. Your agent asks for A, buys B, then retries B. The seller charges 1.5 XLM for either report.</p>
+<p>The buyer approves report B. The agent requests A, buys B, then retries B. Both reports cost 1.5 XLM.</p>
 <table aria-label="Testnet transfers in XLM">
 <thead><tr><th scope="col">Request</th><th scope="col">Basic</th><th scope="col">Payment ID</th><th scope="col">SoroFence</th></tr></thead>
 <tbody><tr><th scope="row">Wrong · A</th><td><a data-vault="CAAUENR7JZPSMBK5FNAHRXNX5OHPGSLTIWLRURQZFK6Q4TMIXQH7FEEW" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/c24b9afa36c6f6a8bb50ad9f364f5c2f906c9dfb3458723b80362fd3c0ce57a3">1.5 XLM</a></td><td><a data-vault="CAJDWT2YECQH6VAEKXU4GFDC4OSKALEXKBSUJGTIQ2VJMSLWKVSESSPY" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/7c7bcd7f48a14daeab1936ab76414505647900887d0d6044fb263d229d9434a1">1.5 XLM</a></td><td><a data-vault="CAHVOG5HBZJU6TO32GOG3E2W4TFLJCVAGWNARD6HHTQEN3SITM5INGED" data-paid="0" href="https://stellar.expert/explorer/testnet/tx/caa9c188829aeb4d440300832b6c0bdbe40813a7125bf0e1ac3a9e741c0432bd">0 XLM</a></td></tr>
@@ -100,7 +100,7 @@
 <output id="retry-result" for="retry-seconds">Loading seven payments…</output>
 </div>
 </div>
-<p class="note">Local replay of seven public Base payments. We reconstructed the orders from the buyer’s descriptions in <cite>What Agents Buy</cite>. Both rules leave the first debit in place. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#one-buyer-seven-debits">Inspect the seven payments ↗</a></p>
+<p class="note">Local replay of seven public Base payments. The order labels come from the buyer’s descriptions in <cite>What Agents Buy</cite>. Both rules leave the first debit in place. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#one-buyer-seven-debits">Inspect the seven payments ↗</a></p>
 </details>
 <details id="refund-model"><summary id="net-cost">Which option costs less after refunds and overhead?</summary>
 <p class="note">Only the payment ID run paid for A. Both Testnet runs include network fees. The shared database model rejects A and the retry locally. Its one payment uses the first ordinary spend’s fee.</p>
@@ -179,7 +179,7 @@
 <details class="study"><summary>How do the four contracts work together?</summary>
 <section id="desk">
 <small>Buyer desk · Testnet replay</small>
-<h2>What can your agent buy?</h2>
+<h2>What can the agent buy?</h2>
 <p>Automate small API purchases. Approve one report by passkey. Block its seller after two votes.</p>
 <div class="workspace">
 <div class="ticket">
@@ -285,10 +285,10 @@
 <small>Research desk &nbsp; · &nbsp; Three ordinary Testnet orders</small>
 <h2>Does a person need to approve twice?</h2>
 <details><summary>Did a buyer really pay twice?</summary>
-<p>In a published Base experiment, five sellers each received two retry tests. The control settled 20 transfers for 10 orders. A buyer-side gate settled 10. We checked all 30 transfers. Our local policy also held all 10 repeats. Delivery and refunds remain unknown.</p>
+<p>In a published Base experiment, five sellers each received two retry tests. The control settled 20 transfers for 10 orders. A buyer-side gate settled 10. The local replay also held all 10 repeats. The comparison counts transfers before refunds.</p>
 <p><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#ten-paired-retries">Inspect the external trial and local replay ↗</a></p></details>
 <details><summary>What 7,134 paid API calls tell us about review costs</summary>
-<p>Settled’s automated buyer flagged 288 Base payments with no confirmed usable response. We verified 11.456812 USDC in debits. Refunds are unknown.</p>
+<p>Settled’s automated buyer flagged 288 Base payments with no confirmed usable response. Those receipts show gross debits of 11.456812 USDC before refunds.</p>
 <p>Reviewing orders above 0.05 USDC would send 332 orders to a person, including 295 that delivered. Those reviews cover 73.3% of the flagged amount. Reuse existing approvals for expensive orders.</p>
 <p>In a local replay for each flagged purchase, one grant refused a simulated retry. A fresh approval paid again. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#when-a-paid-request-fails">Check the data and assumptions ↗</a></p>
 </details>
@@ -359,12 +359,12 @@
 <section id="budget">
 <small>Local budget calculator &nbsp; · &nbsp; Four recorded purchases</small>
 <h2>Which report would wait?</h2>
-<p>Three calls cost 5 XLM in total. A fourth request for archive access costs another 5 XLM. Adjust the daily limit before rolling it out to your team.</p>
+<p>Three calls cost 5 XLM in total. A fourth request for archive access costs another 5 XLM. The daily limit determines whether the archive purchase goes through.</p>
 <div class="workspace"><div class="options">
 <label for="limit">Daily limit <output id="cap" for="limit"></output></label>
 <input id="limit" type="range" min="5" max="12" step="0.5" value="8">
 <div class="scale"><span>5 XLM</span><span>12 XLM</span></div>
-</div><article aria-live="polite"><small>Local calculation · No funds sent</small><h2 id="jobs"></h2><p id="cost"></p><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUDGET_TRIAL.md">Run with your own history ↗</a></article></div>
+</div><article aria-live="polite"><small>Local calculation · No funds sent</small><h2 id="jobs"></h2><p id="cost"></p><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUDGET_TRIAL.md">Local purchase history ↗</a></article></div>
 </section>
 <section id="network">
 <small>Independent Testnet trials</small>

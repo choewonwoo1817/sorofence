@@ -75,7 +75,7 @@ The Testnet generators create new transactions when explicitly enabled with `--d
 
 ### Verify the contract build
 
-Select the build that produced the receipts you are checking. The two `--current` flags have different scopes. `verify-wasm.py --current` reads 26 inputs from this checkout. `verify-registry-events.py --current` checks five deployed instances from the separate [13-input session build](deploy/current-onchain-proof.json).
+The two `--current` flags refer to different builds. `verify-wasm.py --current` reads 26 inputs from this checkout. `verify-registry-events.py --current` checks five deployed instances from the separate [13-input session build](deploy/current-onchain-proof.json).
 
 | Build | Inputs | Reproduction source |
 |---|---:|---|
@@ -98,7 +98,7 @@ python3 scripts/verify-registry-events.py --current       # 5 recovery steps, 5 
 python3 scripts/verify-wasm.py --current --rebuild         # clean temporary build; expect 4/4 hashes
 ```
 
-The [WebAuthn test](deploy/current-webauthn-proof.json) uses the Policy and SmartAccount WASM files from the payment archive. Run `python3 scripts/verify-registry-events.py --webauthn` to re-read 12 transaction statuses/ledgers, five account invocations and signer variants, the 1.5 XLM transfer, and both deployed hashes. Assertions were software-generated; this does not prove a browser or hardware authenticator ceremony. The two rejected requests are simulations, not transactions.
+The [WebAuthn test](deploy/current-webauthn-proof.json) uses the Policy and SmartAccount WASM files from the payment archive. Run `python3 scripts/verify-registry-events.py --webauthn` to re-read 12 transaction statuses/ledgers, five account invocations and signer variants, the 1.5 XLM transfer, and both deployed hashes. Software generated the WebAuthn assertions. Both rejected requests ran in simulation.
 
 Use the contract IDs listed in each report. All verification commands above are read-only.
 
@@ -152,7 +152,7 @@ python3 scripts/verify-sdk.py  # install tarball in a temporary project and comp
 
 ## 5. Key Deployed Stellar Testnet Contracts (Protocol 30)
 
-- **Owner Submission Vault (`OrbitGuardPolicy`, `deploy/testnet-evidence.json`):** see `contract_id` in `deploy/testnet-evidence.json`
+- **Owner vault (`OrbitGuardPolicy`, `deploy/testnet-evidence.json`):** see `contract_id` in `deploy/testnet-evidence.json`
 - **Shared merchant registry (`SoroFenceImmuneRegistry`):** `CDSRYQ2FWO6UB74E5E2VMNP63DAP472T7AKAM62TVNNFOYD3VT7KKGZK` ([receipts](deploy/registry-immune-onchain-proof.json))
 - **Two-vote threshold:** [receipts](deploy/registry-quorum-onchain-proof.json)
 - **Private budget (`SoroFenceZKBudget`):** `CAABG4WBOM3A6EHOLWWDPOXX33IV4JKQWP6JVSCPAYIOQ65F6AL2HXI4` ([receipts](deploy/private-budget-onchain-proof.json))

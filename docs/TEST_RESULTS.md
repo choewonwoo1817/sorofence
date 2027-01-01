@@ -20,7 +20,7 @@ With Python 3.10 or later, run the budget example without installing packages or
 python3 -m console.budget --agent agent-research --per-tx 5 --daily 8 10 --details
 ```
 
-The four eligible purchases total 10 XLM. A daily limit of 8 XLM holds the last 5 XLM purchase because only 3 XLM remains. A limit of 10 XLM admits all four. The command models two policies on the same purchase history. It cannot measure savings or customer adoption.
+The four eligible purchases total 10 XLM. A daily limit of 8 XLM holds the last 5 XLM purchase because only 3 XLM remains. A limit of 10 XLM admits all four. The command models two policies on the same purchase history.
 
 After [installing the console dependencies](../AGENTS.md#1-run-the-console), run `python3 scripts/run-demo.py --check`. Expect `status` to be `ready` with both `ui` and `parity` true. This checks local readiness without opening a port.
 
@@ -57,9 +57,9 @@ Measurements use the repository build and the linked Stellar Testnet transaction
 | [Buyer records](BUYER_CHECK.md) | `python3 -I -S scripts/order_audit.py --example` flags 3/4 synthetic orders. `python3 scripts/verify-buyer.py` checks the pinned records and reproduces 1 vs 5 reservations. |
 | [Signed order](BUYER_CHECK.md#one-approval-two-cities) | One signed Seoul order. Seven vault calls and one separate Rail402 payment of 0.001 test USDC. The recovered receipt matched the first export. |
 | [Worker recovery](HANDOFF.md) | 13/13 Testnet records matched Horizon. Three separate vaults each paid 1.5 test XLM once. Read-only recovery from each signed file returned the same public report. Order fees were 62,021 stroops with SQLite, 62,021 with signed copies and 230,827 with a grant. |
-| [High-dollar vendor cases](NET_COST.md) | Five public records reconciled through the next reporting period. Replayed locally in SQLite and Soroban. The shared database fee is a proxy. Actual operating costs remain unknown. |
+| [High-dollar vendor cases](NET_COST.md) | Five public records reconciled through the next reporting period. Replayed locally in SQLite and Soroban. The model uses a proxy for the shared database fee and explicit assumptions for staff time. |
 | [Reported retry and distinct orders](BUYER_CHECK.md#one-buyer-seven-debits) | Seven Base transfers and block times checked. One grant per order refused the second 0.001656 charge locally. Issuing a fresh grant each time paid all seven. Direct returns use a separate [saved search](return-window.json). |
-| [External retry pairs](BUYER_CHECK.md#ten-paired-retries) | Checked 32 Base receipts. Ten paired cases account for 30 transfers and two more are separate. The local replay refused ten retries. Net benefit is unknown. |
+| [External retry pairs](BUYER_CHECK.md#ten-paired-retries) | Checked 32 Base receipts. Ten paired cases account for 30 transfers and two more are separate. The local replay refused ten retries. The comparison measures gross payouts. |
 | [Matched order costs](BUYER_CHECK.md#compare-two-checkouts) | The synthetic exports produce 182 and 105 cents in total costs. Missing refund or fulfillment data withholds the difference. |
 | [Public Stellar incident](BUYER_CHECK.md#what-two-stellar-debits-tell-us) | `python3 scripts/retry-evidence.py --live` compares two Stellar mainnet debits and two Base transfers. HTTP outcomes come from the publishers. |
 | [Paid requests](BUYER_CHECK.md#when-a-paid-request-fails) | `python3 scripts/verify-field.py` checks the local replay of 288 same-order retries and 288 independently approved purchases. Add `--base` to recheck the scout’s USDC debits. |
