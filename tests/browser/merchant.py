@@ -23,6 +23,18 @@ def offline(browser, files, width, locale):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(DESK)
     page.wait_for_selector("#desk")
+    assert page.locator("#matched a").count() == 6
+    assert page.locator("#matched a").all_text_contents() == ["11,730"] * 3 + ["100"] * 3
+    for i, name in enumerate(("es.json", "fr.json", "de.json", "tr-example.json")):
+        with page.expect_download() as download:
+            (page.locator("#replies button").nth(i) if i < 3 else page.locator("#example")).click()
+        item = download.value
+        assert item.suggested_filename == name
+        actual, expected = item.path().read_bytes(), (files.parent / "relay" / name).read_bytes()
+        if i == 3:
+            assert json.loads(actual) == json.loads(expected)
+        else:
+            assert actual == expected
     for index, name in enumerate(("seoul.json", "busan.json", "translation-request.json")):
         page.locator(".row").nth(index).click()
         assert page.evaluate("document.documentElement.scrollWidth") <= width
@@ -57,12 +69,14 @@ def recheck(browser, live):
     page.locator(".row").last.click()
     page.locator("#language").click()
     assert save.is_disabled()
+    assert page.locator("#example").is_disabled()
+    assert page.locator("#replies button:disabled").count() == 3
     if live:
         page.unroute(HORIZON)
         page.locator("#language").click()
         button.click()
-        page.wait_for_selector("#live:enabled", timeout=105000)
-        assert "All 8" in page.locator("#progress").inner_text() and save.is_enabled()
+        page.wait_for_selector("#live:enabled", timeout=201000)
+        assert "All 16" in page.locator("#progress").inner_text() and save.is_enabled()
     page.close()
 
 
@@ -74,6 +88,11 @@ if __name__ == "__main__":
         parser.error("Run with Python assertions enabled")
     with TemporaryDirectory() as folder, sync_playwright() as pw:
         files = Path(folder) / "orders"
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts/verify-translation.py"), "--export", str(Path(folder) / "relay")],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/merchant-desk.py"), "--export", str(files)],
             check=True,

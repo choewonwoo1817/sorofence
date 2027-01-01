@@ -1,14 +1,46 @@
-# Who should pay again?
+# Recover a reply after a worker exits
 
-[Inspect the orders](merchant.html) · [Two signing keys](pair.html) · [Verify payments and delivery](../scripts/merchant-desk.py)
+[Inspect 16 transactions](merchant.html) · [Verify the response archive](../scripts/verify-translation.py) · [Inspect the worker approvals](../scripts/receipts/relay.py)
 
-A buyer paid Rail402 for three Stellar Testnet requests. Both weather reports arrived. A translation payment settled, the client read no response bytes and a second request with the same payment identifier returned HTTP 402. **Keep that order open for delivery or refund. No new payment is due.**
+Two workers each approved a Rail402 order, exited and left the issuer to collect the reply. A separate process recovered both saved HTTP bodies without a signing key or a second seller request. The sponsor paid the same fee as for the single-key control.
 
-The [order desk](merchant.html) runs without a wallet. Choose a city to save its response or choose Translation to export the original payment reference. Match the saved records against Horizon with **Match 8 transactions**. The eight records comprise three account setups, three threshold payments and two single-signer purchases.
+## Settlement fees per order
 
-For a local copy, open `docs/merchant.html` in Chrome or Edge. The page reads the bundled archive offline. Only the Horizon check and external links need network access.
+| Stellar Testnet route | Control | Worker A | Worker B | Where the worker signs |
+|---|---:|---:|---:|---|
+| Rail402 translation · 0.002 test USDC | [11,730](https://horizon-testnet.stellar.org/transactions/372768f7863d145ab18b2b9dc7a518828fc331b48a6e86df1d99ca3f390b070b) | [11,730](https://horizon-testnet.stellar.org/transactions/2eb4577e7ba53ed30c34c03d7d03c82e582f9df64e331cf7267a6b957d9facfb) | [11,730](https://horizon-testnet.stellar.org/transactions/7793c08456e17230f5f385391a3c60696c02ee16bcd9efb13e574847a0de9719) | Issuer checks worker consent before signing the transfer |
+| Direct USDC · 0.001 test USDC | [100](https://horizon-testnet.stellar.org/transactions/137569e3858a9a72d1939d88cc9aa8fac6a933a8c033228b69e9a819e1289e42) | [100](https://horizon-testnet.stellar.org/transactions/d081e799e423a248f1eade010d66271a0ecbb40ced6e863451b973b6892b8fc5) | [100](https://horizon-testnet.stellar.org/transactions/1b361992a521c8bbcbd21e4272a84e59c8be5da3a5d478ca7d7cf8079b0c08e8) | Stellar checks the payer and a required extra signer |
 
-With Chrome, Python Playwright and the console dependencies installed, `python tests/browser/merchant.py` compares the downloaded files with the command-line export at three screen widths. A simulated mismatch followed by a connection loss keeps downloads locked. Add `--live` to repeat the check against Horizon and confirm the lock clears after all eight records match.
+Fees are in stroops. The sponsor paid the Rail402 fees. The payer paid the direct transfer fees. Payer setup cost 200 stroops once. The separate direct-payment recipient opened its trustline for 100 stroops. Both direct workers used the same payer, recipient, asset and amount as the control. They signed separate payments with consecutive sequence numbers. These are direct transfers between disposable accounts, independent of Rail402.
+
+The Rail402 orders shared a payer, endpoint, input text and price. They requested Spanish, French and German respectively. Each HTTP 200 body contained the requested language code and the unchanged word “Hello”. The archive shows recovery of the exact reply. The demo returned no translated text for these three inputs.
+
+The collector checks the owner's approval and the worker's signature over the approved order, then claims the order directory before signing a payment. A second worker cannot dispatch from that same journal. Workers do not need access to this disk. Preserve the issuer journal. If the collector itself stops after dispatch and before persistence, reconcile the original payment and request delivery or a refund.
+
+For Rail402, the issuer can spend independently on-chain. Use the threshold account below when the issuer must also be constrained on-chain. For ordinary transfers, Stellar's [extra signer precondition](https://developers.stellar.org/docs/learn/fundamentals/transactions/operations-and-transactions) applies to the specified transaction. It does not permanently change the account thresholds. The samples measure [network fees](https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering), excluding reserves and operating costs.
+
+## Verify and recover
+
+Open [the order desk](merchant.html) locally in Chrome or Edge. The bundled records open offline. **Match 16 transactions** compares the two groups of eight records against Testnet Horizon. Each fee links to the transaction.
+
+Run with the [console dependencies](../console/requirements.txt). The commands below never sign a payment. Use a new output directory.
+
+```sh
+python scripts/verify-translation.py
+python scripts/verify-translation.py --live --export output/replies
+```
+
+The output contains three HTTP bodies, a labeled Turkish example and the comparison report. The verifier checks the issuer and worker signatures, transaction envelopes, results, fees and the collector's signed hashes. The collector attests to the HTTP bodies. Horizon attests to settlement. The live check also compares the two payer histories. The [trial runner](../scripts/translation-trial.py) requires an explicit Testnet run and uses disposable Friendbot accounts. To reopen its completed journal, pass its directory to the verifier with `--journal`.
+
+If another order interrupted a run, `python scripts/verify-translation.py --journal PATH --reply fr --export output/french` reopens one completed order using just the local account record and its signed case file.
+
+With Chrome and Python Playwright installed, `python tests/browser/merchant.py --live` checks seven downloads at three screen widths. A simulated mismatch followed by a connection loss keeps downloads locked until all 16 records match.
+
+## What happened to the first translation?
+
+The [original payment](https://horizon-testnet.stellar.org/transactions/fda73baa86dd09707610d0eaa1508738c68f6f188c54e6cf15248c18eeacb410) settled once. The caller read zero response bytes. A retry using the same [payment identifier](https://docs.x402.org/extensions/payment-identifier) returned HTTP 402. A later retrieval at ledger 6,556,079, after authorization expiry at ledger 6,555,497, returned `invalid_exact_stellar_signature_expired`. The account showed one payment before and after retrieval.
+
+The seller's published example matches the signed input digest for “Hello” in Turkish and gives “Merhaba”. The export labels this as `tr-example.json`. The original delivery remains unconfirmed. No replacement order was placed for that input.
 
 ## One authorization, two choices
 

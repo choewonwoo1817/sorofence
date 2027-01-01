@@ -7,7 +7,9 @@
   const titles = ["Seoul","Busan","Translation"];
   const korean = ["서울","부산","번역"];
   const staticLabels = [...document.querySelectorAll("[data-ko]")].map(el => [el,el.textContent]);
-  let ko = navigator.language.startsWith("ko"), selected = 0, archive, state = "offline", count = 0;
+  let ko = navigator.language.startsWith("ko"), selected = 2, archive, relay, state = "offline", count = 0;
+  const languages = ["es", "fr", "de"];
+  const relayPin = "1d6a93e1f0297aa715732a850d2b7a26a27c960341de26b4a54060e979df3660";
   const t = (en,kr) => ko ? kr : en;
   const put = (id,value) => { $(id).textContent = value; };
   const title = i => t(titles[i],korean[i]);
@@ -15,19 +17,55 @@
   const records = () => [
     archive.control_setup, archive.weather.setup, archive.translation.setup,
     ...names.map(name=>archive.cases[name].payment),
-    ...Object.values(archive.controls).map(c=>c.packet.data.payment)
+    ...Object.values(archive.controls).map(c=>c.packet.data.payment),
+    relay.setup, relay.recipient, ...languages.map(lang=>relay[lang].payment),
+    ...languages.map((_,i)=>relay["classic-"+i])
   ];
   const texts = {
     offline:["Archive digest matched. Horizon unchecked.","보관 파일 해시 일치 · 원장 대조 전"],
     reading:["Matching signed transactions…","서명 거래 대조 중…"],
-    complete:["All 8 envelopes, ledgers and results match Horizon.","거래 8건의 봉투·원장 번호·결과 일치"],
+    complete:["All 16 envelopes, ledgers and results match Horizon.","거래 16건의 봉투·원장 번호·결과 일치"],
     unavailable:["Horizon unavailable. Showing the saved records.","원장 조회 불가 · 보관 기록 표시 중"],
     mismatch:["Horizon mismatch. Review the archived order before use.","원장 불일치 · 사용 전 원본 확인 필요"],
     corrupt:["Invalid archive. No records opened.","보관 파일 오류 · 열기 중단"]
   };
   function status() {
-    put("progress",t(...texts[state])+(state==="reading"?" "+count+"/8":""));
-    $("download").disabled = ["mismatch","corrupt","reading"].includes(state);
+    put("progress",t(...texts[state])+(state==="reading"?" "+count+"/16":""));
+    for (const button of document.querySelectorAll("#download,#example,#replies button"))
+      button.disabled = ["mismatch","corrupt","reading"].includes(state);
+  }
+  function save(filename, data) {
+    const a = document.createElement("a");
+    a.download = filename;
+    a.href = URL.createObjectURL(new Blob([data],{type:"application/json"}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+  function comparison() {
+    $("matched").replaceChildren();
+    for (const [name,rows] of [
+      ["Rail402",languages.map(lang=>relay[lang].payment)],
+      [t("Direct USDC","USDC 송금"),languages.map((_,i)=>relay["classic-"+i])]
+    ]) {
+      const tr=$("matched").insertRow();
+      tr.insertCell().textContent=name;
+      for (const item of rows) {
+        const a=document.createElement("a");
+        a.href=horizon+item.hash;
+        a.target="_blank";
+        a.rel="noopener noreferrer";
+        a.textContent=Number(item.fee_charged).toLocaleString("en");
+        tr.insertCell().append(a);
+      }
+    }
+    $("replies").replaceChildren();
+    languages.forEach((lang,index)=>{
+      const button=document.createElement("button");
+      button.textContent=[t("Control","단일 키"),"A","B"][index]+" · "+lang.toUpperCase()+" ↓";
+      button.onclick=()=>save(lang+".json",atob(relay[lang].response.body));
+      $("replies").append(button);
+    });
+    status();
   }
   function row(parent,values,tag) {
     const tr=document.createElement(tag==="td"?"tr":"span");
@@ -56,24 +94,22 @@
     put("delivered",hold?"HTTP 402":"HTTP 200");
     $("delivered").classList.toggle("hold",hold);
     put("explain",hold
-      ?t("The first client read zero bytes. The same payment ID returned 402 on retry. Request the result or a refund with the original receipt.",
-         "첫 요청에서 읽은 응답은 0바이트였다. 같은 결제 ID로 다시 요청하자 402가 돌아왔다. 원결제 영수증으로 결과 또는 환불을 요청한다.")
+      ?t("The seller's example matches this exact input. The original response was never captured. Rail402 declined retrieval after the signature expired.",
+         "판매자의 공개 예시가 주문 입력과 일치한다. 원주문 응답은 저장되지 않았고, 재조회 시 Rail402는 서명 만료를 반환했다.")
       :t("The seller received one payment. Stellar rejected the alternate key in a simulation after settlement. The response matches the single-signer purchase byte for byte.",
          "판매자 지급은 한 번이었다. 결제 후 대체 키로 시뮬레이션하자 거절됐다. 응답은 단일 키 주문과 바이트 단위로 일치한다."));
     const payload=hold?requestForTranslation(c):JSON.parse(atob(c.response.body));
-    put("body",JSON.stringify(hold?{method:payload.method,paid:"0.002 test USDC",retry:402,transaction:payload.transaction}:payload,null,2));
+    const example=relay.retry.result.example;
+    put("body",JSON.stringify(hold?{input:example.input.body,public_example:example.output.example,delivery_confirmed:false}:payload,null,2));
+    $("example").hidden=!hold;
+    $("example").onclick=()=>save("tr-example.json",JSON.stringify({source:"seller_published_example",
+      transaction:relay.retry.checked.tx,delivery_confirmed:false,result:example.output.example}));
     $("tx").href=horizon+c.payment.hash;
     $("compare").hidden=hold;
     if (!hold) $("compare").href=horizon+archive.controls[key].packet.data.payment.transaction;
     put("download",hold?t("Save request","재전송 요청서 저장"):t("Save response","응답 저장"));
-    $("download").onclick=()=>{
-      const blob=new Blob([hold?JSON.stringify(payload):atob(c.response.body)],{type:"application/json"});
-      const a=document.createElement("a");
-      a.download=hold?"translation-request.json":key+".json";
-      a.href=URL.createObjectURL(blob);
-      a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-    };
+    $("download").onclick=()=>save(hold?"translation-request.json":key+".json",
+      hold?JSON.stringify(payload):atob(c.response.body));
   }
   function render() {
     document.documentElement.lang=ko?"ko":"en";
@@ -81,6 +117,7 @@
     for (const [el,en] of staticLabels) el.textContent=ko?el.dataset.ko:en;
     status();
     if (!archive) return;
+    comparison();
     $("rows").replaceChildren();
     names.forEach((name,i)=>{
       const c=archive.cases[name],button=document.createElement("button");
@@ -121,15 +158,21 @@
     }
     finally { $("live").disabled=false;status(); }
   };
+  async function decode(value, expected) {
+      const bytes=Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+      const hash=await crypto.subtle.digest("SHA-256",bytes);
+      if (Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("")!==expected) throw Error();
+      return JSON.parse(new TextDecoder().decode(bytes));
+  }
   async function load() {
     try {
-      const bytes=Uint8Array.from(atob(globalThis.merchantRecords),c=>c.charCodeAt(0));
-      const hash=await crypto.subtle.digest("SHA-256",bytes);
-      if (Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("")!==pin) throw Error();
-      archive=JSON.parse(new TextDecoder().decode(bytes));
-      if(new Set(records().map(testnetHash)).size!==8) throw Error();
+      archive=await decode(globalThis.merchantRecords,pin);
+      relay=await decode(globalThis.relayRecords,relayPin);
+      if(new Set(records().map(testnetHash)).size!==16 ||
+         relay.retry.checked.tx!==archive.cases.translation.payment.hash) throw Error();
       render();
       $("desk").hidden=false;
+      $("proof").hidden=false;
       $("live").disabled=false;
     } catch { archive=null; state="corrupt"; render(); }
   }

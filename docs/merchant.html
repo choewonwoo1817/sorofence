@@ -8,6 +8,7 @@
 <link rel="icon" href="assets/sorofence.svg">
 <link rel="stylesheet" href="merchant.css">
 <script defer src="merchant-records.js"></script>
+<script defer src="relay-records.js"></script>
 <script defer src="merchant.js"></script>
 </head>
 <body>
@@ -17,8 +18,17 @@
 </header>
 <main>
   <p class="tag">Stellar Testnet &nbsp; / &nbsp; Rail402</p>
-  <h1 data-ko="결제 세 건, 도착한 응답 두 건">Three payments. Two deliveries.</h1>
-  <p class="lead" data-ko="두 작업자가 소유자 승인에 각각 서명했다. 서울과 부산의 응답은 도착했고, 번역 주문은 결제 후 재요청에도 HTTP 402가 돌아왔다.">Two workers took turns signing alongside the buyer. The weather requests returned data. The translation request settled, but a retry returned HTTP 402.</p>
+  <h1 data-ko="작업자가 종료돼도 응답은 남는다">Recover a response after the worker exits</h1>
+  <p class="lead" data-ko="두 작업자가 각각 주문에 서명하고 종료했다. 별도 수신기가 결제와 응답 보관을 맡았다. 두 건 모두 단일 키와 같은 수수료로 끝났다.">Two workers signed separate orders and exited. A collector paid and saved each reply. Both cost the same to settle as the single-key control.</p>
+  <section class="proof" id="proof" hidden>
+    <h2 data-ko="건당 결제 수수료 · stroops">Settlement fees per order · stroops</h2>
+    <table><thead><tr><th data-ko="결제 방식">Route</th><th data-ko="단일 키">Control</th><th data-ko="작업자 A">Worker A</th><th data-ko="작업자 B">Worker B</th></tr></thead>
+    <tbody id="matched"></tbody></table>
+    <small data-ko="Rail402 결제에서는 수신기가 작업자 서명을 검사하고 결제자 한 명이 원장에 서명한다. 일반 USDC 송금에서는 Stellar가 두 서명을 모두 검사한다. 표의 수수료를 누르면 거래 원장이 열린다.">For Rail402 the collector checks the worker signature and one payer signs on-chain. For direct USDC payments Stellar checks both signatures. Each fee links to its transaction.</small>
+    <div class="links" id="replies"></div>
+    <small data-ko="세 주문은 각각 테스트 USDC 0.002를 지급했다. 데모 서버는 언어 코드와 원문 Hello를 반환했다. 파일은 실제 HTTP 응답이다.">Each order cost 0.002 test USDC. The demo returned the target code and echoed “Hello”. Downloads preserve the exact HTTP bodies.</small>
+  </section>
+  <h2 class="history" data-ko="기존 결제와 미수령 주문">Earlier payments and missing delivery</h2>
   <div class="desk" hidden id="desk">
     <section class="orders">
       <h2 data-ko="주문 내역">Order history</h2>
@@ -30,15 +40,16 @@
       <div class="flow"><span id="signed"></span><span id="settled"></span><span id="delivered"></span></div>
       <p id="explain"></p>
       <pre id="body"></pre>
+      <button id="example" hidden data-ko="판매자 공개 예시 저장">Save seller example</button>
       <div class="links"><a id="tx" target="_blank" rel="noopener noreferrer" data-ko="결제 거래 열기 ↗">View payment ↗</a><a id="compare" target="_blank" rel="noopener noreferrer" data-ko="단일 키 거래 ↗">Single signer ↗</a><button id="download"></button></div>
     </section>
   </div>
   <div class="verify">
     <div><b data-ko="원장 대조">Receipt check</b><small id="progress" role="status">Checking archive…</small></div>
-    <button id="live" disabled data-ko="Horizon 거래 8건 대조">Match 8 transactions</button>
+    <button id="live" disabled data-ko="Horizon 거래 16건 대조">Match 16 transactions</button>
   </div>
   <section class="cost">
-    <h2 data-ko="독립 키 두 개의 비용">What the second key costs</h2>
+    <h2 data-ko="두 서명을 원장에서 검증한 날씨 주문">Weather orders with on-chain thresholds</h2>
     <p data-ko="두 도시 모두 같은 가격과 응답을 기준으로 비교했다. 구매자 수수료는 같았고, 대납자는 주문마다 615 stroops를 더 냈다.">For both cities, price and response bytes matched. The buyer paid the same fee. The sponsor paid 615 extra stroops per order.</p>
     <table>
     <thead><tr><th data-ko="구분">Signer policy</th><th data-ko="계정 설정">Setup</th><th data-ko="구매자 결제 수수료">Buyer fee</th><th data-ko="건당 대납">Sponsor fee</th></tr></thead>

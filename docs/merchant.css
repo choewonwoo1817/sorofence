@@ -31,6 +31,17 @@ section{min-width:0;padding:26px}
 .flow{gap:12px;margin-top:20px;font-size:14px;color:#36634e;font-weight:600}
 .flow span+span:before{content:"→";margin-right:12px;color:#769287}
 .flow span.hold{color:#884512}
+.proof{border:1px solid var(--line);border-radius:17px;background:white}
+.proof .links{margin:16px 0 12px;gap:8px}
+.proof .links button{margin:0;flex:1 0 auto}
+.history{margin:34px 0 16px}
+#example{background:transparent;border:1px solid var(--ink);color:var(--ink);margin-bottom:14px}
+@media(max-width:520px){
+  .proof{padding:14px}
+  .proof .links button{font-size:12px;padding:10px 4px;width:auto}
+  .proof table{word-break:normal}
+  .proof th,.proof td{padding:10px 3px}
+}
 .detail p{font-size:15px;min-height:46px}
 pre{background:#122f2a;color:#dbf9e6;padding:16px;font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;border-radius:10px}
 .links{font-size:14px;flex-wrap:wrap;gap:10px 16px}
