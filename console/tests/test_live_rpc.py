@@ -42,10 +42,11 @@ def env(monkeypatch):
     rpc = FakeRpc(evidence)
     tick = Tick()
     live = LiveRpcService(rpc, ttl_seconds=60, clock=tick)
-    app = create_app(runtime=SimulationRuntime(), live_service=live)
-    # The app's x402 service also reads from its own fake RPC (no network).
-    app.state.console.x402.rpc = rpc
-    with TestClient(app) as client:
+    app = create_app(runtime=SimulationRuntime(), live_service=live, db_path=":memory:")
+    # Restore the app's own RPC client before its lifespan closes the service.
+    with TestClient(app) as client, pytest.MonkeyPatch.context() as services:
+        services.setattr(app.state.console.x402, "rpc", rpc)
+        services.setattr(app.state.console.x402.verifier, "rpc", rpc)
         yield {"client": client, "rpc": rpc, "live": live, "tick": tick}
 
 

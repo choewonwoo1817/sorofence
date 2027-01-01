@@ -79,9 +79,11 @@ def app_client():
     evidence = make_evidence()
     rpc = FakeRpc(evidence)
     live = LiveRpcService(rpc, ttl_seconds=60, clock=lambda: 0.0)
-    app = create_app(runtime=SimulationRuntime(), live_service=live)
-    app.state.console.x402.rpc = rpc
-    with TestClient(app) as client:
+    app = create_app(runtime=SimulationRuntime(), live_service=live, db_path=":memory:")
+    # Restore the app's own RPC client before its lifespan closes the service.
+    with TestClient(app) as client, pytest.MonkeyPatch.context() as services:
+        services.setattr(app.state.console.x402, "rpc", rpc)
+        services.setattr(app.state.console.x402.verifier, "rpc", rpc)
         yield client, rpc
 
 
