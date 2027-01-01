@@ -8,6 +8,8 @@ The [order desk](merchant.html) runs without a wallet. Choose a city to save its
 
 For a local copy, open `docs/merchant.html` in Chrome or Edge. The page reads the bundled archive offline. Only the Horizon check and external links need network access.
 
+With Chrome, Python Playwright and the console dependencies installed, `python tests/browser/merchant.py` compares the downloaded files with the command-line export at three screen widths. A simulated mismatch followed by a connection loss keeps downloads locked. Add `--live` to repeat the check against Horizon and confirm the lock clears after all eight records match.
+
 ## One authorization, two choices
 
 A treasury sets its account threshold to three. Its signature has weight two. Each worker has weight one. The treasury approves a specific transfer once and either worker can complete it. The two workers together have insufficient weight. The same nonce prevents the alternate signature from paying again.

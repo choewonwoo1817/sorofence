@@ -98,6 +98,8 @@
   }
   $("language").onclick=()=>{ko=!ko;render();};
   $("live").onclick=async()=>{
+    if ($("live").disabled) return;
+    const unresolved = state === "mismatch";
     $("live").disabled=true;
     count=0;state="reading";status();
     try {
@@ -113,7 +115,10 @@
         count++;status();
       }
       state="complete";
-    } catch { state="unavailable"; }
+    } catch {
+      // A network outage cannot clear an earlier discrepancy.
+      state = unresolved ? "mismatch" : "unavailable";
+    }
     finally { $("live").disabled=false;status(); }
   };
   async function load() {
