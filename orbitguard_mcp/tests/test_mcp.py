@@ -698,14 +698,11 @@ def test_stdio_subprocess_initialize_tools_list_and_tools_call():
         _send(proc, {"jsonrpc": "2.0", "id": 7, "method": "ping"})
         assert _recv(proc)["id"] == 7
     finally:
-        if proc.stdin is not None:
-            proc.stdin.close()
         try:
-            proc.wait(timeout=15)
+            _, stderr = proc.communicate(timeout=15)
         except subprocess.TimeoutExpired:  # pragma: no cover
             proc.kill()
-            proc.wait(timeout=5)
-        stderr = proc.stderr.read() if proc.stderr is not None else ""
+            _, stderr = proc.communicate(timeout=5)
     assert proc.returncode == 0
     assert "sorofence" in stderr  # diagnostics stay on stderr, never on stdout
 
