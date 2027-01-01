@@ -73,7 +73,7 @@ from x402_demo.agent import SCENARIOS, DirectTransport, run_scenario  # noqa: E4
 from x402_demo.catalog import MERCHANT_ROLE_BY_ID, X402Config  # noqa: E402
 from x402_demo.clock import evidence_replay_clock  # noqa: E402
 from x402_demo.merchant import MerchantService, build_x402_router  # noqa: E402
-from x402_demo.protocol import EXPOSE_HEADERS  # noqa: E402
+from x402_demo.protocol import ALLOW_HEADERS, EXPOSE_HEADERS  # noqa: E402
 from x402_demo.storage import default_db_path  # noqa: E402
 from x402_demo.validation import (  # noqa: E402
     ValidationError,
@@ -645,12 +645,13 @@ def create_app(
                     )
         return await call_next(request)
 
+    # The hosted UI is same-origin. Only the two local console URLs need cross-origin access.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["http://127.0.0.1:8787", "http://localhost:8787"],
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["*"],
+        allow_headers=[*ALLOW_HEADERS.split(", "), "Authorization", "X-API-Token", "X-Delivery-Key"],
         expose_headers=[h.strip() for h in EXPOSE_HEADERS.split(",")],
     )
 

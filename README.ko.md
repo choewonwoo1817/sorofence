@@ -1,18 +1,16 @@
 # SoroFence
 
-SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결제하도록 합니다. Stellar 테스트넷에서 두 작업자가 같은 주문에 각각 서명한 거래 두 건이 같은 원장에 기록됐습니다. 호출은 둘 다 성공했지만 판매자는 1.5 테스트 XLM을 한 번만 받았습니다.
+**두 에이전트가 각자 서명해도 판매자에게는 한 번만 지급됩니다.**
 
-**[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race)** · [결제 방식 네 가지 비용 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
+리서치팀이 고가의 API 보고서 한 건을 승인합니다. 첫 에이전트가 응답하지 않으면 다른 에이전트가 자기 키로 서명합니다. 두 에이전트는 주문 DB를 공유할 필요 없이 Stellar에 등록한 같은 일회성 승인권을 사용합니다. 새 승인권을 발급하면 다시 결제할 수 있습니다.
 
-[**판매자에게 다시 요청하지 않고 파일 복구하기**](https://choewonwoo1817.github.io/sorofence/parcel.html) · 구매자가 결제 전에 암호화된 파일을 저장합니다. 두 작업자가 각각 서명한 결제 중 한 건만 처리됐고, 다른 프로세스가 원장과 저장본으로 38,661바이트 보고서를 복구했습니다. Stellar 테스트넷에서 파일 결제와 일반 결제의 수수료는 각각 100 stroops였습니다.
+[**두 서명 확인하기**](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
 
-[보고서](docs/PARCEL.md)는 자동 구매자 한 곳이 유효한 응답을 확인하지 못한 291건을 Base 원장의 실제 출금 11.506812 USDC와 대조합니다. 환불 전 금액입니다. Stellar 결제 실험에서는 SoroFence가 구매자와 판매자를 모두 운영했습니다. [짧은 보고서 복구](docs/DELIVERY.md) · [구매 내역 대조](docs/delivery.html#watch)
+Stellar 테스트넷 원장 **6,554,093**에서 두 호출이 모두 성공했지만 판매자는 **1.5 테스트 XLM을 한 번만** 받았습니다. 금고는 가격이 같은 다른 보고서의 결제도 거절했습니다. [서명된 거래 10건과 비용](trials/agent-pair/README.md)
 
-[외부 주문 응답 복구와 독립 서명 비용 비교](docs/MERCHANT.md) · [서로 다른 서명 키 검증](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [계약과 비용, 주문 84쌍 비교](trials/agent-pair/README.md)
+## 주문 승인은 무엇을 확인하나요?
 
-원장 6,554,093에서 두 작업자는 주문 데이터베이스를 공유하지 않고 각자의 키로 같은 승인 한 건을 사용했습니다. 별도의 [영수증 조회](docs/HANDOFF.md#recover-from-the-grant) 실험에서는 한 에이전트의 거래 수수료를 두 계정이 각각 부담하고, 두 응답을 모두 놓친 상황을 재현합니다. 구매자의 승인 기록을 단서로 Horizon에서 거래 두 건을 찾아 어느 쪽이 판매자에게 지급했는지 확인합니다.
-
-[결제 정책 비교 실험](https://choewonwoo1817.github.io/sorofence/#comparison)에서는 한 판매자가 두 보고서를 같은 가격에 판매합니다. 구매자가 승인한 상품은 보고서 B뿐입니다.
+[별도 실험](https://choewonwoo1817.github.io/sorofence/#comparison)에서 에이전트 하나가 보고서 A를 요청한 뒤 승인된 보고서 B를 구매하고 B 결제를 재시도했습니다.
 
 | Stellar 테스트넷 · 결제 정책 | 다른 보고서 A | 승인한 보고서 B | B 재시도 | 판매자 수령액 |
 |---|---:|---:|---:|---:|
@@ -20,13 +18,9 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 | 결제 ID로 중복 확인 | 1.5 | 1.5 | 0 | 3 XLM |
 | SoroFence 일회성 주문 권한 | 0 | 1.5 | 0 | 1.5 XLM |
 
-구매자는 주문별로 판매자와 결제 한도, 유효 기간을 지정합니다. 여러 작업자가 주문 DB를 공유하지 않고도 같은 승인에 따라 각자 서명할 수 있습니다. [중복 지급 비용](docs/NET_COST.md#who-bears-a-second-payout)
+승인권에는 주문과 판매자, 결제 한도, 유효 기간이 지정됩니다. 모든 작업자가 같은 DB를 신뢰하고 쓸 수 있다면 DB에서 주문을 대조하는 편이 더 저렴할 수 있습니다. [결제 방식 네 가지 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [중복 지급 비용](docs/NET_COST.md#who-bears-a-second-payout)
 
-- **[장애 후 복구](https://choewonwoo1817.github.io/sorofence/#handoff)** · 공유 DB 없이 세 프로세스가 같은 거래를 전송하고 종료됐습니다. 네 번째 프로세스가 영수증을 복구했습니다. [결제 수수료](docs/HANDOFF.md)는 공유 SQLite를 쓴 경우와 같은 62,021스트룹이었습니다.
-- **[외부 판매자 결제](https://choewonwoo1817.github.io/sorofence/#weather)** · Rail402에서 서울과 이스탄불 날씨의 가격은 같았습니다. 사전 승인한 서울 요청에만 0.001 테스트 USDC가 지급됐습니다.
-- **[테스트넷 지급 시뮬레이션](https://choewonwoo1817.github.io/sorofence/live.html#desk)** · 배포된 계약 네 개의 현재 상태로 지급을 시뮬레이션합니다. 지갑 연결이나 서명, 송금 없이 결과를 확인할 수 있습니다.
-
-[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하면 새 결제 없이 16개 항목을 확인합니다. Windows에서는 [PowerShell 명령](README.md#offline-purchase-checks)으로도 같은 항목을 검사합니다.
+[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하세요. 두 서명을 검증하고 가격이 같은 주문 84쌍을 재현하는 것부터 시작해 18개 항목을 오프라인으로 확인합니다. [Windows 명령](README.md#offline-purchase-checks)
 
 ## 구매 데스크의 동작 방식
 
@@ -52,6 +46,18 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 [동일 조건 비교](https://choewonwoo1817.github.io/sorofence/#comparison)에서 같은 에이전트가 같은 판매자에게 건당 1.5 테스트 XLM을 요청했습니다.
 
 </details>
+
+## 결제 내역과 파일 복구
+
+[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race) · 이 [영수증 조회 실험](docs/HANDOFF.md#recover-from-the-grant)에서는 한 에이전트의 거래 수수료를 두 계정이 각각 부담합니다. 두 응답을 모두 놓친 상황에서 Horizon으로 판매자에게 지급한 거래를 찾습니다. [Rail402 응답 복구와 서명 비용 비교](docs/MERCHANT.md)
+
+[**판매자에게 다시 요청하지 않고 파일 복구하기**](https://choewonwoo1817.github.io/sorofence/parcel.html) · 구매자가 결제 전에 암호화된 파일을 저장합니다. 두 작업자가 각각 서명한 결제 중 한 건만 처리됐고, 다른 프로세스가 원장과 저장본으로 38,661바이트 보고서를 복구했습니다. Stellar 테스트넷에서 파일 결제와 일반 결제의 수수료는 각각 100 stroops였습니다.
+
+[보고서](docs/PARCEL.md)는 자동 구매자 한 곳이 유효한 응답을 확인하지 못한 291건을 Base 원장의 실제 출금 11.506812 USDC와 대조합니다. 환불 전 금액입니다. Stellar 결제 실험에서는 SoroFence가 구매자와 판매자를 모두 운영했습니다. [짧은 보고서 복구](docs/DELIVERY.md) · [구매 내역 대조](docs/delivery.html#watch)
+
+- **[장애 후 복구](https://choewonwoo1817.github.io/sorofence/#handoff)** · 공유 DB 없이 세 프로세스가 같은 거래를 전송하고 종료됐습니다. 네 번째 프로세스가 영수증을 복구했습니다. [결제 수수료](docs/HANDOFF.md)는 공유 SQLite를 쓴 경우와 같은 62,021스트룹이었습니다.
+- **[외부 판매자 결제](https://choewonwoo1817.github.io/sorofence/#weather)** · Rail402에서 서울과 이스탄불 날씨의 가격은 같았습니다. 사전 승인한 서울 요청에만 0.001 테스트 USDC가 지급됐습니다.
+- **[테스트넷 지급 시뮬레이션](https://choewonwoo1817.github.io/sorofence/live.html#desk)** · 배포된 계약 네 개의 현재 상태로 지급을 시뮬레이션합니다. 지갑 연결이나 서명, 송금 없이 결과를 확인할 수 있습니다.
 
 ## 주문별 승인 비용
 
@@ -230,6 +236,8 @@ python3 scripts/verify-submission.py --archive # 저장한 XDR과 소유자 기�
 python3 scripts/verify-records.py
 python3 scripts/verify-registry-events.py --account-archive
 python3 scripts/verify-purchase-cost.py
+python3 trials/agent-pair/verify.py
+python3 trials/agent-pair/market.py
 python3 scripts/verify-orders.py
 python3 scripts/verify-checkout.py
 python3 scripts/merchant-desk.py

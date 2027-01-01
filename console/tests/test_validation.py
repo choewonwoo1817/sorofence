@@ -144,15 +144,44 @@ def test_owner_endpoints_validate_contract_id_and_signed_envelope(app_client):
     assert "signature" in no_sig.json()["detail"]["detail"]
 
 
-def test_cors_wildcard_does_not_enable_credentials(app_client):
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:8787", "http://localhost:8787"])
+@pytest.mark.parametrize(("path", "method", "headers"), [
+    ("/api/reset", "POST", "Content-Type, Authorization, X-API-Token"),
+    ("/x402/market-intel", "GET", "PAYMENT-SIGNATURE, X-Payment-Agent"),
+    ("/x402/market-intel/delivery", "GET", "X-Delivery-Key, X-Payment-Nonce"),
+])
+def test_console_cors_allows_local_clients(app_client, origin, path, method, headers):
     client, _ = app_client
-    res = client.options(
-        "/api/state",
-        headers={"Origin": "https://example.invalid", "Access-Control-Request-Method": "GET"},
-    )
+    res = client.options(path, headers={
+        "Origin": origin,
+        "Access-Control-Request-Method": method,
+        "Access-Control-Request-Headers": headers,
+    })
     assert res.status_code == 200
-    assert res.headers.get("access-control-allow-origin") == "*"
+    assert res.headers["access-control-allow-origin"] == origin
+    assert "Origin" in res.headers["vary"]
     assert "access-control-allow-credentials" not in res.headers
+
+
+@pytest.mark.parametrize("origin", ["https://example.invalid", "http://localhost:8888", "null"])
+def test_console_cors_rejects_other_origins(app_client, origin):
+    client, _ = app_client
+    for path in ("/api/health", "/x402/market-intel"):
+        preflight = client.options(path, headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+        assert preflight.status_code == 400
+        assert "access-control-allow-origin" not in preflight.headers
+        assert "access-control-allow-origin" not in client.get(path, headers={"Origin": origin}).headers
+    assert "access-control-allow-origin" not in client.options("/x402/market-intel").headers
+
+
+def test_console_cors_rejects_unknown_headers(app_client):
+    client, _ = app_client
+    response = client.options("/api/health", headers={
+        "Origin": "http://localhost:8787",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "X-Unlisted",
+    })
+    assert response.status_code == 400
 
 
 def test_live_rpc_cache_is_bounded(monkeypatch):

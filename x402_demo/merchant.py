@@ -23,7 +23,6 @@ from sorofence_core.intent import intent_for_x402
 
 from .catalog import BoundResource, X402Config, resource_payload
 from .protocol import (
-    ALLOW_HEADERS,
     EXPOSE_HEADERS,
     HEADER_REQUIRED,
     HEADER_RESPONSE,
@@ -396,17 +395,9 @@ def build_x402_router(service: MerchantService) -> APIRouter:
     router = APIRouter()
 
     @router.options("/x402/{resource_key}")
-    def x402_preflight(resource_key: str):  # noqa: ARG001 - CORS preflight
-        return Response(
-            status_code=204,
-            headers={
-                "Access-Control-Allow-Origin": "*",
-                "Access-Control-Allow-Methods": "GET, OPTIONS",
-                "Access-Control-Allow-Headers": ALLOW_HEADERS,
-                "Access-Control-Expose-Headers": EXPOSE_HEADERS,
-                "Access-Control-Max-Age": "600",
-            },
-        )
+    def x402_options(resource_key: str):  # noqa: ARG001
+        # The host application's CORS middleware handles browser preflights.
+        return Response(status_code=204, headers={"Allow": "GET, OPTIONS"})
 
     @router.get("/x402/{resource_key}/delivery")
     def recover_delivery(resource_key: str, request: Request):

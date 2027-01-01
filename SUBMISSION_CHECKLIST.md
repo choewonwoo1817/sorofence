@@ -37,6 +37,8 @@ python3 scripts/verify-submission.py --archive       # Offline saved XDR and own
 python3 scripts/verify-records.py
 python3 scripts/verify-registry-events.py --account-archive
 python3 scripts/verify-purchase-cost.py
+python3 trials/agent-pair/verify.py
+python3 trials/agent-pair/market.py
 python3 scripts/verify-orders.py
 python3 scripts/verify-checkout.py
 python3 scripts/merchant-desk.py

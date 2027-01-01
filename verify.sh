@@ -8,6 +8,8 @@ if ! "$python" -c "import stellar_sdk" 2>/dev/null; then
 fi
 "$python" -c "import stellar_sdk" || { echo "Install console/requirements.txt first." >&2; exit 1; }
 command -v node >/dev/null || { echo "Node.js 22.12+ is required." >&2; exit 1; }
+"$python" trials/agent-pair/verify.py
+"$python" trials/agent-pair/market.py
 "$python" scripts/verify-wasm.py --current --compare-source
 "$python" scripts/verify-checkout.py
 "$python" scripts/merchant-desk.py

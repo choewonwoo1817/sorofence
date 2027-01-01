@@ -1,18 +1,16 @@
 # SoroFence
 
-SoroFence lets AI agents pay for an approved API order once. In a Stellar Testnet trial, two workers signed separate transactions for the same order. Both calls succeeded in the same ledger. The seller received 1.5 test XLM once.
+**Two agents can sign. Only one payment reaches the seller.**
 
-**[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
+A research team approves a high-value API report. If the first agent stops responding, a backup can sign with its own key. Both use the same single-use Stellar grant for that report, so the team needs no shared order database. A new grant authorizes another purchase.
 
-[**Recover a paid file without the seller**](https://choewonwoo1817.github.io/sorofence/parcel.html) · Reopen a 38,661-byte reconciliation report after a worker exits. The buyer saved encrypted bytes before payment. Two separately signed attempts paid the seller once. The file payment and a direct control each cost 100 stroops on Stellar Testnet.
+[**Check both signatures**](https://choewonwoo1817.github.io/sorofence/pair.html) · [Watch 60 seconds](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
 
-[The report](docs/PARCEL.md) matches 291 purchases with no confirmed delivery to 11.506812 USDC in public Base debits. These are one automated buyer’s observations before refunds. SoroFence ran the separate Stellar trial with a cooperating test seller. [Inline reports](docs/DELIVERY.md) · [Check purchase history](docs/delivery.html#watch)
+In Stellar Testnet ledger **6,554,093**, both calls succeeded. The seller received **1.5 test XLM once**. The vault also refused a different report at the same price. [Ten signed transactions and costs](trials/agent-pair/README.md)
 
-[Recover Rail402 replies and compare signer fees](docs/MERCHANT.md) · [Check two independent signing keys](https://choewonwoo1817.github.io/sorofence/pair.html) · [60-second demo](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Contract, fees and 84 order comparisons](trials/agent-pair/README.md)
+## What does the approval cover?
 
-In ledger 6,554,093, two workers used different keys and a single grant without sharing an order database. The separate [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) simulates the loss of both replies for a single agent with two fee payers. Starting with the buyer’s grant, it finds both transactions on Horizon and identifies the one that paid the seller.
-
-In a separate [comparison](https://choewonwoo1817.github.io/sorofence/#comparison), the seller charges the same price for two different reports. The buyer approved only report B.
+In a [separate trial](https://choewonwoo1817.github.io/sorofence/#comparison), one agent requested report A, bought the approved report B and retried B.
 
 | Stellar Testnet · same agent, seller and price | Different order A | Approved order B | Retry B | Seller total |
 |---|---:|---:|---:|---:|
@@ -20,13 +18,9 @@ In a separate [comparison](https://choewonwoo1817.github.io/sorofence/#compariso
 | Limits plus a payment-ID cache | 1.5 | 1.5 | 0 | 3 XLM |
 | SoroFence single-use permission | 0 | 1.5 | 0 | 1.5 XLM |
 
-The buyer’s grant binds the order to a seller, a spending limit and an expiry. Workers can sign independently without sharing an order database. [Cost of a second payout](docs/NET_COST.md#who-bears-a-second-payout)
+The grant binds the order to its seller, spending limit and expiry. If every worker can use the same trusted database, a shared order check can cost less. [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Cost of a second payout](docs/NET_COST.md#who-bears-a-second-payout)
 
-- [**Recover after a crash**](https://choewonwoo1817.github.io/sorofence/#handoff) · Three workers submitted the same signed transaction without a shared database. A fourth recovered the receipt. The [network fee](docs/HANDOFF.md) matched a shared SQLite claim at 62,021 stroops.
-- [**Check an external purchase**](https://choewonwoo1817.github.io/sorofence/#weather) · Rail402 quoted Seoul and Istanbul at the same price. A signed test order funded only Seoul. The seller received 0.001 test USDC once.
-- [**Testnet simulation**](https://choewonwoo1817.github.io/sorofence/live.html#desk) · Four deployed contracts provide the current state for a read-only check of a two-vote seller block.
-
-**Verify offline** with `./verify.sh` after installing [console requirements](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. The script reads signed records without submitting transactions. [Windows commands](#offline-purchase-checks) use the same checks with `python` in place of `python3`.
+Run `./verify.sh` with the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. It checks the two signatures and replays 84 pairs of same-price orders first. All 18 checks run offline. [Windows commands](#offline-purchase-checks)
 
 ## How the buyer desk works
 
@@ -62,6 +56,18 @@ To check the table without starting a new order, [select **Verify grant and 8 ca
 Open **Compare the two order hashes** during a run. Only the resource changes. The [single-use payment call](docs/RESEARCH_BASIS.md#where-the-order-is-checked) checks the digest and records use in the same transaction as the transfer. The buyer links the digest to the request. The demo uses a test seller and sample reports.
 
 </details>
+
+## Recover a payment or a file
+
+[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race) · In this [receipt lookup](docs/HANDOFF.md#recover-from-the-grant), one agent uses two fee payers and loses both replies. Horizon identifies the transaction that paid the seller. [Recover Rail402 replies and compare signer fees](docs/MERCHANT.md)
+
+[**Recover a paid file without the seller**](https://choewonwoo1817.github.io/sorofence/parcel.html) · Reopen a 38,661-byte reconciliation report after a worker exits. The buyer saved encrypted bytes before payment. Two separately signed attempts paid the seller once. The file payment and a direct control each cost 100 stroops on Stellar Testnet.
+
+[The report](docs/PARCEL.md) matches 291 purchases with no confirmed delivery to 11.506812 USDC in public Base debits. These are one automated buyer’s observations before refunds. SoroFence ran the separate Stellar trial with a cooperating test seller. [Inline reports](docs/DELIVERY.md) · [Check purchase history](docs/delivery.html#watch)
+
+- [**Recover after a crash**](https://choewonwoo1817.github.io/sorofence/#handoff) · Three workers submitted the same signed transaction without a shared database. A fourth recovered the receipt. The [network fee](docs/HANDOFF.md) matched a shared SQLite claim at 62,021 stroops.
+- [**Check an external purchase**](https://choewonwoo1817.github.io/sorofence/#weather) · Rail402 quoted Seoul and Istanbul at the same price. A signed test order funded only Seoul. The seller received 0.001 test USDC once.
+- [**Testnet simulation**](https://choewonwoo1817.github.io/sorofence/live.html#desk) · Four deployed contracts provide the current state for a read-only check of a two-vote seller block.
 
 ## Is it worth the extra approval?
 
@@ -131,9 +137,11 @@ On Linux and macOS, `./scripts/run-demo.sh` starts the same Python launcher. The
 
 ### Offline purchase checks
 
-Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 16 checks below in Windows PowerShell. Stop if a command fails.
+Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 18 checks below in Windows PowerShell. Stop if a command fails.
 
 ```powershell
+python trials/agent-pair/verify.py
+python trials/agent-pair/market.py
 python scripts/verify-wasm.py --current --compare-source
 python scripts/verify-checkout.py
 python scripts/merchant-desk.py

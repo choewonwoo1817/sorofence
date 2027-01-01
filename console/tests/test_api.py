@@ -607,9 +607,11 @@ def test_optional_api_token_guards_writes_and_forced_reads(monkeypatch):
     assert client.get("/api/live/events?refresh=1").status_code == 401
     # Ordinary reads stay open, and CORS still applies to the 401 response.
     assert client.get("/api/health").status_code == 200
-    preflight = client.post("/api/reset", headers={"Origin": "https://example.test"})
-    assert preflight.status_code == 401
-    assert preflight.headers.get("access-control-allow-origin") == "*"
+    for origin in ("http://localhost:8787", "https://example.test"):
+        response = client.post("/api/reset", headers={"Origin": origin})
+        assert response.status_code == 401
+        expected = origin if origin == "http://localhost:8787" else None
+        assert response.headers.get("access-control-allow-origin") == expected
     # The paid x402 resource route is not an /api/ path and is unaffected by the token guard.
     assert client.get("/x402/market-intel").status_code == 402
 
