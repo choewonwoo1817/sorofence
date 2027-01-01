@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "release": "v10-federated-quorum-2",
+  "generated_at": "2026-12-27T20:25:07.717Z",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "status": "VERIFIED",
+  "quorum": 2,
+  "contracts": {
+    "immune_registry": {
+      "contract_id": "CAPRC6AHC2MMACOKPH4EVF22FK57ZNGXFHX6K6VAWUM6HQHR44NSOJAU",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CAPRC6AHC2MMACOKPH4EVF22FK57ZNGXFHX6K6VAWUM6HQHR44NSOJAU"
+    },
+    "org_a_sentinel": {
+      "contract_id": "CCAFGKGWSM2FXWNCGQTK2BYFRUDUX4MBFJ6QE7BJKHME6NCGXTW3DZSS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CCAFGKGWSM2FXWNCGQTK2BYFRUDUX4MBFJ6QE7BJKHME6NCGXTW3DZSS"
+    },
+    "org_b_sentinel": {
+      "contract_id": "CCSQH4RUGRZPX4KPLIWV7QJ6IMDTAOQMOJHU42JDYJFRCEE67OVSU25M",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CCSQH4RUGRZPX4KPLIWV7QJ6IMDTAOQMOJHU42JDYJFRCEE67OVSU25M"
+    },
+    "org_c_zk_subscriber": {
+      "contract_id": "CDGIEURK5KUON2KSNRCFZINLHIUEYOQCF53JTWPPV53GGOF7E6ZCOGTK",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CDGIEURK5KUON2KSNRCFZINLHIUEYOQCF53JTWPPV53GGOF7E6ZCOGTK"
+    }
+  },
+  "assertions": {
+    "single_vault_cannot_grief": true,
+    "same_vault_duplicate_vote_deduplicated": true,
+    "independent_second_vault_activates_quorum_2": true,
+    "org_c_zk_blocked_after_quorum_2": true
+  },
+  "steps": [
+    {
+      "id": "q2-01-orgA-vote1",
+      "org": "Org A Sentinel",
+      "contract_id": "CCAFGKGWSM2FXWNCGQTK2BYFRUDUX4MBFJ6QE7BJKHME6NCGXTW3DZSS",
+      "method": "spend_with_capability",
+      "label": "Org A Canary #1 -> reports=1 < quorum=2 (single org CANNOT grief network)",
+      "tx_hash": "53f0bd4cf989134f3ed6d461cb8d9d9333d9f04a578821173af097397ba71f4d",
+      "ledger": 6475886,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/53f0bd4cf989134f3ed6d461cb8d9d9333d9f04a578821173af097397ba71f4d",
+      "outcome": "REPORTED_1_OF_2 (NOT_BLOCKED)"
+    },
+    {
+      "id": "q2-02-orgA-dup-vote-deduped",
+      "org": "Org A Sentinel (Duplicate)",
+      "contract_id": "CCAFGKGWSM2FXWNCGQTK2BYFRUDUX4MBFJ6QE7BJKHME6NCGXTW3DZSS",
+      "method": "spend_with_capability",
+      "label": "Org A 2nd Canary (same vault spam) -> VaultVote deduplicates, reports stays 1 < quorum=2",
+      "tx_hash": "dc716fc54b201df2ba9dbd568635585a6d9f1367483ecd08a3dc8422a911124d",
+      "ledger": 6475887,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/dc716fc54b201df2ba9dbd568635585a6d9f1367483ecd08a3dc8422a911124d",
+      "outcome": "DEDUPED_STILL_1_OF_2 (ANTI_GRIEFING)"
+    },
+    {
+      "id": "q2-03-orgB-quorum-reached",
+      "org": "Org B Sentinel (Independent)",
+      "contract_id": "CCSQH4RUGRZPX4KPLIWV7QJ6IMDTAOQMOJHU42JDYJFRCEE67OVSU25M",
+      "method": "spend_with_capability",
+      "label": "Independent Org B Canary confirms threat -> reports=2 == quorum=2 -> Collective Immunity ACTIVE!",
+      "tx_hash": "4a46e187bf434bd75a3ae0396c0495c34216ef6cf64c26732715ac1daeac4db5",
+      "ledger": 6475888,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/4a46e187bf434bd75a3ae0396c0495c34216ef6cf64c26732715ac1daeac4db5",
+      "outcome": "QUORUM_2_OF_2_REACHED (IMMUNITY_ACTIVE)"
+    },
+    {
+      "id": "q2-04-orgC-zk-blocked",
+      "org": "Org C SoroFenceZKBudget (BN254)",
+      "contract_id": "CDGIEURK5KUON2KSNRCFZINLHIUEYOQCF53JTWPPV53GGOF7E6ZCOGTK",
+      "method": "spend_with_zk_proof",
+      "label": "Org C BN254 ZK Vault auto-blocks Merchant M after federated 2-of-2 quorum",
+      "tx_hash": "63439235e075ed549e91c6007117910e218557eb9659a5f9e870bd1688b525f2",
+      "ledger": 6475889,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/63439235e075ed549e91c6007117910e218557eb9659a5f9e870bd1688b525f2",
+      "outcome": "DENIED:ImmuneBlocked"
+    }
+  ]
+}

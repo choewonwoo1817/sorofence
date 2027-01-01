@@ -1,0 +1,112 @@
+{
+  "contract_id": "CAY3NGCDVHNE5CS76ZJ5WW5AHGRTD6LN27J36QYKLMG6MJOFELQBYPP7",
+  "matched": 13,
+  "approved": 5,
+  "denied": 8,
+  "receipts": [
+    {
+      "hash": "4efad10d49f46dcd31715570fb0b427e223ed746293b972f5aac66f451051fbd",
+      "ledger": 6475866,
+      "timestamp": 1798402990,
+      "amount_stroops": "15000000",
+      "decision": "SpendApproved",
+      "reason": "None"
+    },
+    {
+      "hash": "4acf6ce07ddaffc5d322fef023127321bcccf5d6be2f61ddd1042386afe9bfc7",
+      "ledger": 6475867,
+      "timestamp": 1798402995,
+      "amount_stroops": "30000000",
+      "decision": "SpendApproved",
+      "reason": "None"
+    },
+    {
+      "hash": "9df6a4ad17fe2cd4669ff4d9d9436fcb0e6750d469e1c5e83f01cff1a51b2bc6",
+      "ledger": 6475868,
+      "timestamp": 1798403000,
+      "amount_stroops": "10000000",
+      "decision": "SpendDenied",
+      "reason": "MerchantNotAllowed"
+    },
+    {
+      "hash": "f9bdbe6d1f4588e0875359d0461c4f49ec02888a7c411a15cab82dfbd7e1296c",
+      "ledger": 6475869,
+      "timestamp": 1798403005,
+      "amount_stroops": "60000000",
+      "decision": "SpendDenied",
+      "reason": "AmountExceedsPerTx"
+    },
+    {
+      "hash": "54122447ef27b3fdfd2653ee6be27d2942ded7f9cb6b6f5bec22ed1d7ab46902",
+      "ledger": 6475870,
+      "timestamp": 1798403010,
+      "amount_stroops": "50000000",
+      "decision": "SpendApproved",
+      "reason": "None"
+    },
+    {
+      "hash": "4650c2d9248cb3939dc655531192795b9daf62269addebae8158a9e5bc2fd054",
+      "ledger": 6475871,
+      "timestamp": 1798403015,
+      "amount_stroops": "10000000",
+      "decision": "SpendDenied",
+      "reason": "AmountExceedsDailyLimit"
+    },
+    {
+      "hash": "c91e72046ffa4b1383edb063a60ef1fda542da5a5e610e144b3adceeeb95d9e9",
+      "ledger": 6475872,
+      "timestamp": 1798403020,
+      "amount_stroops": "15000000",
+      "decision": "SpendApproved",
+      "reason": "None"
+    },
+    {
+      "hash": "412a22e45b4d7fe11c2f2f03203a74209a86889bb5a67158bba495217733dc58",
+      "ledger": 6475873,
+      "timestamp": 1798403025,
+      "amount_stroops": "5000000",
+      "decision": "SpendDenied",
+      "reason": "MerchantNotAllowed"
+    },
+    {
+      "hash": "96ba5b81caf2083760497100821f6870897422d46e5bca46d4c47df0b03a626a",
+      "ledger": 6475874,
+      "timestamp": 1798403030,
+      "amount_stroops": "1000000",
+      "decision": "SpendDenied",
+      "reason": "AgentNotRegistered"
+    },
+    {
+      "hash": "c1eb3edf97e8301d3ea4a63c8013393250af6657effc741dffd8bef1b1d791b8",
+      "ledger": 6475876,
+      "timestamp": 1798403040,
+      "amount_stroops": "10000000",
+      "decision": "SpendDenied",
+      "reason": "AgentRevoked"
+    },
+    {
+      "hash": "9cc879994a28f604ffd468d282b55243a475c342d5416362d08563cd24beb7ad",
+      "ledger": 6475878,
+      "timestamp": 1798403050,
+      "amount_stroops": "10000000",
+      "decision": "SpendDenied",
+      "reason": "VaultPaused"
+    },
+    {
+      "hash": "6ffc5f806d0b790ada57e7962ca3645cc7a71e1b8c3ed8519794cac14db598c8",
+      "ledger": 6475880,
+      "timestamp": 1798403060,
+      "amount_stroops": "5000000",
+      "decision": "SpendApproved",
+      "reason": "None"
+    },
+    {
+      "hash": "6218d49bf5f0b9676d8bbf5c6b64d7b123d1e8b20c46ac217a3969d486cb2924",
+      "ledger": 6475881,
+      "timestamp": 1798403065,
+      "amount_stroops": "1000000",
+      "decision": "SpendDenied",
+      "reason": "AmountExceedsDailyLimit"
+    }
+  ]
+}

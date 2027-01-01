@@ -1,0 +1,1837 @@
+{
+  "schema": "orbitguard.testnet-evidence.v1",
+  "kind": "x402-session",
+  "status": "DEPLOYED",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+  "generated_at": "2026-12-22T14:31:10.811Z",
+  "notes": "x402 live session — a fresh OrbitGuardPolicy vault deployed with ephemeral in-memory testnet keys (Friendbot XLM only, keys discarded at process exit). Used by the x402 merchant demo and the console's live RPC views; not the owner's submission deployment.",
+  "wasm": {
+    "file": "target/wasm32v1-none/release/orbitguard_policy.wasm",
+    "hash": "c7c195fa26c061cc75122be2d093b35639d3b7f5ef10a482922edb72e17a6312",
+    "size": 18310,
+    "built_with": "stellar contract build (stellar-cli 30.1.0, soroban-sdk 30.1.0)"
+  },
+  "accounts": {
+    "owner": "GCKUZEYCHYYL4N5HSHSZF4CB6YZVC7ZFZ6DF7BW62W3OB3DFXLZUVV5W",
+    "agent_research": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+    "agent_outreach": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+    "agent_unknown": "GBGIJURTH4F6SMZSMU3DMNQM77L55ZEHW45G7UUE2SDGHXMIZPKJ7TEZ",
+    "merchant_data_api": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+    "merchant_compute": "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4",
+    "merchant_email_api": "GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J",
+    "merchant_unlisted": "GCSRYMBYPLHEVQKQ3LABA4CSIAZACKADB2HQA6B62UPEW2F7LXXYUT3T"
+  },
+  "contract": {
+    "owner": "GCKUZEYCHYYL4N5HSHSZF4CB6YZVC7ZFZ6DF7BW62W3OB3DFXLZUVV5W",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "token_symbol": "XLM",
+    "token_decimals": 7
+  },
+  "transactions": [
+    {
+      "seq": 1,
+      "hash": "c75ead8aa9a88ebe55275bc6ca359f818134083f69fc104d78545649b081d77c",
+      "ledger": 6385224,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c75ead8aa9a88ebe55275bc6ca359f818134083f69fc104d78545649b081d77c",
+      "kind": "deploy",
+      "label": "upload WASM (sha256 c7c195fa26c061cc…)"
+    },
+    {
+      "seq": 2,
+      "hash": "3939be734aea325be7573df21cfff5a2d5e11ae4bebc960507bd7a2ce7492a5f",
+      "ledger": 6385225,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3939be734aea325be7573df21cfff5a2d5e11ae4bebc960507bd7a2ce7492a5f",
+      "kind": "deploy",
+      "label": "create contract OrbitGuardPolicy(__constructor: owner, native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)"
+    },
+    {
+      "seq": 3,
+      "hash": "10e9a83869c4d1f07212736b85ccf35042af0f1deaf59cab8fed634937682564",
+      "ledger": 6385226,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/10e9a83869c4d1f07212736b85ccf35042af0f1deaf59cab8fed634937682564",
+      "kind": "owner",
+      "label": "deposit 20 XLM (owner → vault)"
+    },
+    {
+      "seq": 4,
+      "hash": "bc8df8d1037031646b34b9f99b55e429d8d13fdb66625c36e92c5627aa263df6",
+      "ledger": 6385227,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bc8df8d1037031646b34b9f99b55e429d8d13fdb66625c36e92c5627aa263df6",
+      "kind": "owner",
+      "label": "register_agent agent-research (per-tx 5 XLM, daily 10 XLM, merchants [merchant_data_api, merchant_compute])"
+    },
+    {
+      "seq": 5,
+      "hash": "8ed08cee42f5d27a91d3c0ec2bee89d3ed27c71d9f5c160d9605ab1f1d5fc797",
+      "ledger": 6385228,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8ed08cee42f5d27a91d3c0ec2bee89d3ed27c71d9f5c160d9605ab1f1d5fc797",
+      "kind": "owner",
+      "label": "register_agent agent-outreach (per-tx 2 XLM, daily 4 XLM, merchants [merchant_email_api])"
+    },
+    {
+      "seq": 6,
+      "hash": "6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae",
+      "ledger": 6385229,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1.5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1.5 XLM (승인)",
+      "scenario_id": "market-intel",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "15000000",
+      "amount_xlm": "1.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "15000000",
+      "daily_remaining": "85000000",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "0",
+        "vault_balance": "200000000",
+        "now": 1797949797,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/market-intel",
+      "note_ko": "/x402/market-intel x402 정산"
+    },
+    {
+      "seq": 7,
+      "hash": "b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad",
+      "ledger": 6385230,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad",
+      "kind": "spend",
+      "label": "Research Agent → GPU Compute (x402 endpoint): 3 XLM (approved)",
+      "label_ko": "리서치 에이전트 → GPU 컴퓨트 (x402 엔드포인트): 3 XLM (승인)",
+      "scenario_id": "threat-feed",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-compute",
+      "merchant_label": "GPU Compute (x402 endpoint)",
+      "merchant_label_ko": "GPU 컴퓨트 (x402 엔드포인트)",
+      "amount": "30000000",
+      "amount_xlm": "3",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "45000000",
+      "daily_remaining": "55000000",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "15000000",
+        "vault_balance": "185000000",
+        "now": 1797949802,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/threat-feed",
+      "note_ko": "/x402/threat-feed x402 정산"
+    },
+    {
+      "seq": 8,
+      "hash": "457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e",
+      "ledger": 6385231,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 0.5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 0.5 XLM (승인)",
+      "scenario_id": "pulse-query",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "5000000",
+      "amount_xlm": "0.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "50000000",
+      "daily_remaining": "50000000",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "45000000",
+        "vault_balance": "155000000",
+        "now": 1797949807,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/pulse-query",
+      "note_ko": "/x402/pulse-query x402 정산"
+    },
+    {
+      "seq": 9,
+      "hash": "08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff",
+      "ledger": 6385232,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 5 XLM (승인)",
+      "scenario_id": "bulk-archive",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "50000000",
+      "amount_xlm": "5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "50000000",
+        "vault_balance": "150000000",
+        "now": 1797949812,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/bulk-archive",
+      "note_ko": "/x402/bulk-archive x402 정산"
+    },
+    {
+      "seq": 10,
+      "hash": "7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16",
+      "ledger": 6385233,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16",
+      "kind": "spend",
+      "label": "Research Agent → Unlisted merchant: 1 XLM (denied MerchantNotAllowed)",
+      "label_ko": "리서치 에이전트 → 미등록 가맹점: 1 XLM (거절 MerchantNotAllowed)",
+      "scenario_id": "partner-feed",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-unlisted",
+      "merchant_label": "Unlisted merchant",
+      "merchant_label_ko": "미등록 가맹점",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "MerchantNotAllowed",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "100000000",
+        "vault_balance": "100000000",
+        "now": 1797949817,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/partner-feed",
+      "note_ko": "/x402/partner-feed x402 정산"
+    },
+    {
+      "seq": 11,
+      "hash": "5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175",
+      "ledger": 6385234,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175",
+      "kind": "spend",
+      "label": "Research Agent → GPU Compute (x402 endpoint): 6 XLM (denied AmountExceedsPerTx)",
+      "label_ko": "리서치 에이전트 → GPU 컴퓨트 (x402 엔드포인트): 6 XLM (거절 AmountExceedsPerTx)",
+      "scenario_id": "premium-dataset",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-compute",
+      "merchant_label": "GPU Compute (x402 endpoint)",
+      "merchant_label_ko": "GPU 컴퓨트 (x402 엔드포인트)",
+      "amount": "60000000",
+      "amount_xlm": "6",
+      "approved": false,
+      "reason": "AmountExceedsPerTx",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "100000000",
+        "vault_balance": "100000000",
+        "now": 1797949822,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/premium-dataset",
+      "note_ko": "/x402/premium-dataset x402 정산"
+    },
+    {
+      "seq": 12,
+      "hash": "a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257",
+      "ledger": 6385235,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257",
+      "kind": "spend",
+      "label": "Outreach Agent → Email API (x402 endpoint): 1.5 XLM (approved)",
+      "label_ko": "아웃리치 에이전트 → 이메일 API (x402 엔드포인트): 1.5 XLM (승인)",
+      "scenario_id": "outreach-draft",
+      "agent_id": "agent-outreach",
+      "agent_label": "Outreach Agent",
+      "agent_label_ko": "아웃리치 에이전트",
+      "merchant_id": "merchant-email-api",
+      "merchant_label": "Email API (x402 endpoint)",
+      "merchant_label_ko": "이메일 API (x402 엔드포인트)",
+      "amount": "15000000",
+      "amount_xlm": "1.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "15000000",
+      "daily_remaining": "25000000",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "0",
+        "vault_balance": "100000000",
+        "now": 1797949827,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "20000000",
+          "daily_limit": "40000000",
+          "allowed_merchants": [
+            "GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/outreach-draft",
+      "note_ko": "/x402/outreach-draft x402 정산"
+    },
+    {
+      "seq": 13,
+      "hash": "bd323c38eb0680a91dd36e0618c570c5a9fa1cd84a7e272f91c826ee16f1e200",
+      "ledger": 6385236,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bd323c38eb0680a91dd36e0618c570c5a9fa1cd84a7e272f91c826ee16f1e200",
+      "kind": "owner",
+      "label": "revoke_agent agent-outreach"
+    },
+    {
+      "seq": 14,
+      "hash": "ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34",
+      "ledger": 6385237,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34",
+      "kind": "spend",
+      "label": "Outreach Agent → Email API (x402 endpoint): 1 XLM (denied AgentRevoked)",
+      "label_ko": "아웃리치 에이전트 → 이메일 API (x402 엔드포인트): 1 XLM (거절 AgentRevoked)",
+      "scenario_id": "outreach-send",
+      "agent_id": "agent-outreach",
+      "agent_label": "Outreach Agent",
+      "agent_label_ko": "아웃리치 에이전트",
+      "merchant_id": "merchant-email-api",
+      "merchant_label": "Email API (x402 endpoint)",
+      "merchant_label_ko": "이메일 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "AgentRevoked",
+      "spent_today": "15000000",
+      "daily_remaining": "25000000",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "15000000",
+        "vault_balance": "85000000",
+        "now": 1797949837,
+        "policy": {
+          "active": false,
+          "per_tx_limit": "20000000",
+          "daily_limit": "40000000",
+          "allowed_merchants": [
+            "GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/outreach-send",
+      "note_ko": "/x402/outreach-send x402 정산"
+    },
+    {
+      "seq": 15,
+      "hash": "47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487",
+      "ledger": 6385238,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1 XLM (denied AmountExceedsDailyLimit)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1 XLM (거절 AmountExceedsDailyLimit)",
+      "scenario_id": "daily-overflow",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "AmountExceedsDailyLimit",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "100000000",
+        "vault_balance": "85000000",
+        "now": 1797949842,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/daily-overflow",
+      "note_ko": "/x402/daily-overflow x402 정산"
+    },
+    {
+      "seq": 16,
+      "hash": "4ae447f2c2d6a9e38fd6c2589faf37c0c7ed61e4fffed2a7f8bc04f798a3cd7b",
+      "ledger": 6385239,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4ae447f2c2d6a9e38fd6c2589faf37c0c7ed61e4fffed2a7f8bc04f798a3cd7b",
+      "kind": "owner",
+      "label": "set_paused(true) — global kill switch"
+    },
+    {
+      "seq": 17,
+      "hash": "cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7",
+      "ledger": 6385240,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1 XLM (denied VaultPaused)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1 XLM (거절 VaultPaused)",
+      "scenario_id": "pause-probe",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "VaultPaused",
+      "spent_today": "0",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": true,
+        "spent_day": 20809,
+        "spent_today": "0",
+        "vault_balance": "85000000",
+        "now": 1797949852,
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+            "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          ],
+          "expires_at": 0
+        }
+      },
+      "note": "x402 settlement for /x402/pause-probe",
+      "note_ko": "/x402/pause-probe x402 정산"
+    },
+    {
+      "seq": 18,
+      "hash": "c5c1fbf25f7ee3a09ee91f3ff54d1bedf55af4038187aa1f7c88fa5cfbca6b27",
+      "ledger": 6385241,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c5c1fbf25f7ee3a09ee91f3ff54d1bedf55af4038187aa1f7c88fa5cfbca6b27",
+      "kind": "owner",
+      "label": "set_paused(false) — resume vault"
+    },
+    {
+      "seq": 19,
+      "hash": "076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939",
+      "ledger": 6385242,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939",
+      "kind": "spend",
+      "label": "Unregistered wallet → Data API (x402 endpoint): 0.1 XLM (denied AgentNotRegistered)",
+      "label_ko": "미등록 지갑 → 데이터 API (x402 엔드포인트): 0.1 XLM (거절 AgentNotRegistered)",
+      "scenario_id": "wallet-probe",
+      "agent_id": "agent-unknown",
+      "agent_label": "Unregistered wallet",
+      "agent_label_ko": "미등록 지갑",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "1000000",
+      "amount_xlm": "0.1",
+      "approved": false,
+      "reason": "AgentNotRegistered",
+      "spent_today": "0",
+      "daily_remaining": "0",
+      "day": 20809,
+      "expectation_ok": true,
+      "pre_state": {
+        "paused": false,
+        "spent_day": 20809,
+        "spent_today": "0",
+        "vault_balance": "85000000",
+        "now": 1797949862,
+        "policy": null
+      },
+      "note": "x402 settlement for /x402/wallet-probe",
+      "note_ko": "/x402/wallet-probe x402 정산"
+    }
+  ],
+  "snapshot": {
+    "title": "SoroFence x402 session deployment",
+    "title_ko": "SoroFence x402 세션 배포",
+    "token": {
+      "symbol": "XLM",
+      "decimals": 7,
+      "name": "Stellar native asset (via its Stellar Asset Contract)",
+      "name_ko": "스텔라 네이티브 자산 (Stellar Asset Contract 경유)"
+    },
+    "owner": {
+      "id": "owner",
+      "label": "Owner (human)",
+      "label_ko": "소유자(사람)"
+    },
+    "paused": false,
+    "now": 1797949869,
+    "day": 20809,
+    "vault_balance": "85000000",
+    "stats": {
+      "approved_count": "5",
+      "denied_count": "6",
+      "total_spent": "115000000",
+      "total_deposited": "200000000",
+      "total_withdrawn": "0"
+    },
+    "agents": [
+      {
+        "id": "agent-research",
+        "label": "Research Agent",
+        "label_ko": "리서치 에이전트",
+        "address": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "merchant-data-api",
+            "merchant-compute"
+          ],
+          "expires_at": 0
+        },
+        "merchant_labels": [
+          {
+            "id": "merchant-data-api",
+            "label": "Data API (x402 endpoint)",
+            "label_ko": "데이터 API (x402 엔드포인트)"
+          },
+          {
+            "id": "merchant-compute",
+            "label": "GPU Compute (x402 endpoint)",
+            "label_ko": "GPU 컴퓨트 (x402 엔드포인트)"
+          }
+        ],
+        "spent_today": "100000000",
+        "daily_remaining": "0",
+        "day": 20809,
+        "status": "active"
+      },
+      {
+        "id": "agent-outreach",
+        "label": "Outreach Agent",
+        "label_ko": "아웃리치 에이전트",
+        "address": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+        "policy": {
+          "active": false,
+          "per_tx_limit": "20000000",
+          "daily_limit": "40000000",
+          "allowed_merchants": [
+            "merchant-email-api"
+          ],
+          "expires_at": 0
+        },
+        "merchant_labels": [
+          {
+            "id": "merchant-email-api",
+            "label": "Email API (x402 endpoint)",
+            "label_ko": "이메일 API (x402 엔드포인트)"
+          }
+        ],
+        "spent_today": "15000000",
+        "daily_remaining": "25000000",
+        "day": 20809,
+        "status": "revoked"
+      }
+    ],
+    "merchants": [
+      {
+        "id": "merchant-data-api",
+        "label": "Data API (x402 endpoint)",
+        "label_ko": "데이터 API (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-compute",
+        "label": "GPU Compute (x402 endpoint)",
+        "label_ko": "GPU 컴퓨트 (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-email-api",
+        "label": "Email API (x402 endpoint)",
+        "label_ko": "이메일 API (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-unlisted",
+        "label": "Unlisted merchant",
+        "label_ko": "미등록 가맹점"
+      }
+    ]
+  },
+  "x402": {
+    "scenarios": [
+      {
+        "id": "market-intel",
+        "resource_id": "market-intel",
+        "path": "/x402/market-intel",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-data-api",
+        "amount": "15000000",
+        "amount_xlm": "1.5",
+        "nonce": "8ba9f9593416f1e52bda47a577f35391",
+        "expires_at": 1797950099,
+        "tx_hash": "6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae",
+        "ledger": 6385229,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae",
+        "http_status": 200,
+        "code": "settled",
+        "reason": null,
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "15000000",
+            "daily_remaining": "85000000",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385229 (created_at 1797949802)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendApproved from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1.5 XLM vs requirement 1.5 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": true,
+            "detail": "SpendApproved — funds moved from the vault to the merchant"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae",
+          "ledger": 6385229,
+          "created_at": 1797949802,
+          "nonce": "8ba9f9593416f1e52bda47a577f35391",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "15000000",
+          "amount_xlm": "1.5",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendApproved",
+          "approved": true,
+          "spent_today": "15000000",
+          "daily_remaining": "85000000",
+          "day": null,
+          "reason": null
+        },
+        "settlement": {
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": true,
+          "transaction": "6d7bd0721c685bd7a7855e1b3da3fd92cc72e361dabfb826771d7655c72571ae"
+        },
+        "replay": [
+          {
+            "case": "same-proof-again",
+            "http_status": 402,
+            "error": "nonce_already_used",
+            "detail": "this payment nonce has already been settled",
+            "ok": true
+          },
+          {
+            "case": "fresh-nonce-same-tx",
+            "http_status": 402,
+            "error": "tx_already_redeemed",
+            "detail": "this settlement transaction has already been redeemed",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "threat-feed",
+        "resource_id": "threat-feed",
+        "path": "/x402/threat-feed",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-compute",
+        "amount": "30000000",
+        "amount_xlm": "3",
+        "nonce": "f18dd36c51ca80d985e72ae48c56e5d3",
+        "expires_at": 1797950103,
+        "tx_hash": "b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad",
+        "ledger": 6385230,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad",
+        "http_status": 200,
+        "code": "settled",
+        "reason": null,
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "45000000",
+            "daily_remaining": "55000000",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385230 (created_at 1797949807)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendApproved from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4 vs requirement payTo GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 3 XLM vs requirement 3 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": true,
+            "detail": "SpendApproved — funds moved from the vault to the merchant"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad",
+          "ledger": 6385230,
+          "created_at": 1797949807,
+          "nonce": "f18dd36c51ca80d985e72ae48c56e5d3",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "30000000",
+          "amount_xlm": "3",
+          "merchant": "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4",
+          "merchant_id": "merchant-compute",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendApproved",
+          "approved": true,
+          "spent_today": "45000000",
+          "daily_remaining": "55000000",
+          "day": null,
+          "reason": null
+        },
+        "settlement": {
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": true,
+          "transaction": "b721f4babdd7a473497d0561a8c98d5bd04c4ad2d1f8babf7bf3bc4688f336ad"
+        },
+        "replay": []
+      },
+      {
+        "id": "pulse-query",
+        "resource_id": "pulse-query",
+        "path": "/x402/pulse-query",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-data-api",
+        "amount": "5000000",
+        "amount_xlm": "0.5",
+        "nonce": "94d58ed5fe50c683fc233fe257b2e290",
+        "expires_at": 1797950110,
+        "tx_hash": "457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e",
+        "ledger": 6385231,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e",
+        "http_status": 200,
+        "code": "settled",
+        "reason": null,
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "50000000",
+            "daily_remaining": "50000000",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385231 (created_at 1797949812)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendApproved from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 0.5 XLM vs requirement 0.5 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": true,
+            "detail": "SpendApproved — funds moved from the vault to the merchant"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e",
+          "ledger": 6385231,
+          "created_at": 1797949812,
+          "nonce": "94d58ed5fe50c683fc233fe257b2e290",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "5000000",
+          "amount_xlm": "0.5",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendApproved",
+          "approved": true,
+          "spent_today": "50000000",
+          "daily_remaining": "50000000",
+          "day": null,
+          "reason": null
+        },
+        "settlement": {
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": true,
+          "transaction": "457400f8bc622db75e083723ef0845e0a2f4a184267df37a4855686285cd169e"
+        },
+        "replay": []
+      },
+      {
+        "id": "bulk-archive",
+        "resource_id": "bulk-archive",
+        "path": "/x402/bulk-archive",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-data-api",
+        "amount": "50000000",
+        "amount_xlm": "5",
+        "nonce": "757e2609fc8146220a2a1f25b8735feb",
+        "expires_at": 1797950114,
+        "tx_hash": "08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff",
+        "ledger": 6385232,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff",
+        "http_status": 200,
+        "code": "settled",
+        "reason": null,
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "100000000",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385232 (created_at 1797949817)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendApproved from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 5 XLM vs requirement 5 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": true,
+            "detail": "SpendApproved — funds moved from the vault to the merchant"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff",
+          "ledger": 6385232,
+          "created_at": 1797949817,
+          "nonce": "757e2609fc8146220a2a1f25b8735feb",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "50000000",
+          "amount_xlm": "5",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendApproved",
+          "approved": true,
+          "spent_today": "100000000",
+          "daily_remaining": "0",
+          "day": null,
+          "reason": null
+        },
+        "settlement": {
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": true,
+          "transaction": "08afe46ea0896ad9e08893f56e5a337e15724c19049103042108428789648eff"
+        },
+        "replay": []
+      },
+      {
+        "id": "partner-feed",
+        "resource_id": "partner-feed",
+        "path": "/x402/partner-feed",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-unlisted",
+        "amount": "10000000",
+        "amount_xlm": "1",
+        "nonce": "2bd71de88c26f6d42b5025d470accc51",
+        "expires_at": 1797950118,
+        "tx_hash": "7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16",
+        "ledger": 6385233,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "MerchantNotAllowed",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "MerchantNotAllowed",
+            "spent_today": "100000000",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385233 (created_at 1797949822)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GCSRYMBYPLHEVQKQ3LABA4CSIAZACKADB2HQA6B62UPEW2F7LXXYUT3T vs requirement payTo GCSRYMBYPLHEVQKQ3LABA4CSIAZACKADB2HQA6B62UPEW2F7LXXYUT3T"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1 XLM vs requirement 1 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: MerchantNotAllowed"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16",
+          "ledger": 6385233,
+          "created_at": 1797949822,
+          "nonce": "2bd71de88c26f6d42b5025d470accc51",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "10000000",
+          "amount_xlm": "1",
+          "merchant": "GCSRYMBYPLHEVQKQ3LABA4CSIAZACKADB2HQA6B62UPEW2F7LXXYUT3T",
+          "merchant_id": "merchant-unlisted",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "MerchantNotAllowed"
+        },
+        "settlement": {
+          "errorReason": "policy_merchant_not_allowed",
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": false,
+          "transaction": "7d3f86007ab48796b6f97b09560586ab6777877d989e72afdd1b034db9e86f16"
+        },
+        "replay": []
+      },
+      {
+        "id": "premium-dataset",
+        "resource_id": "premium-dataset",
+        "path": "/x402/premium-dataset",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-compute",
+        "amount": "60000000",
+        "amount_xlm": "6",
+        "nonce": "dd38542e9eadfd2bc16b62dd46f77281",
+        "expires_at": 1797950124,
+        "tx_hash": "5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175",
+        "ledger": 6385234,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "AmountExceedsPerTx",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "AmountExceedsPerTx",
+            "spent_today": "100000000",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385234 (created_at 1797949827)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4 vs requirement payTo GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 6 XLM vs requirement 6 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: AmountExceedsPerTx"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175",
+          "ledger": 6385234,
+          "created_at": 1797949827,
+          "nonce": "dd38542e9eadfd2bc16b62dd46f77281",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "60000000",
+          "amount_xlm": "6",
+          "merchant": "GAGO7XYXHPNRSDJBDHVEQEY5D6FRIQV4DGNPT5KD5RH6O6HQIKIC4KH4",
+          "merchant_id": "merchant-compute",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "AmountExceedsPerTx"
+        },
+        "settlement": {
+          "errorReason": "policy_amount_exceeds_per_tx",
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": false,
+          "transaction": "5b55e2ae80005c022fcbc76dce97fa1ce6f9098f7d56c50b883bb127ae3cb175"
+        },
+        "replay": []
+      },
+      {
+        "id": "outreach-draft",
+        "resource_id": "outreach-draft",
+        "path": "/x402/outreach-draft",
+        "agent_id": "agent-outreach",
+        "merchant_id": "merchant-email-api",
+        "amount": "15000000",
+        "amount_xlm": "1.5",
+        "nonce": "731bd7028abd46d15d587cad304f5866",
+        "expires_at": 1797950128,
+        "tx_hash": "a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257",
+        "ledger": 6385235,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257",
+        "http_status": 200,
+        "code": "settled",
+        "reason": null,
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "15000000",
+            "daily_remaining": "25000000",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385235 (created_at 1797949832)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendApproved from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J vs requirement payTo GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1.5 XLM vs requirement 1.5 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN vs event agent GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN"
+          },
+          {
+            "id": "outcome",
+            "ok": true,
+            "detail": "SpendApproved — funds moved from the vault to the merchant"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257",
+          "ledger": 6385235,
+          "created_at": 1797949832,
+          "nonce": "731bd7028abd46d15d587cad304f5866",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "15000000",
+          "amount_xlm": "1.5",
+          "merchant": "GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J",
+          "merchant_id": "merchant-email-api",
+          "payer": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+          "policy_event": "SpendApproved",
+          "approved": true,
+          "spent_today": "15000000",
+          "daily_remaining": "25000000",
+          "day": null,
+          "reason": null
+        },
+        "settlement": {
+          "network": "stellar:testnet",
+          "payer": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+          "success": true,
+          "transaction": "a6c72b0e651c869e347f6b3ef2df1b1cae3992c577a7728fc5b96df3a2724257"
+        },
+        "replay": []
+      },
+      {
+        "id": "outreach-send",
+        "resource_id": "outreach-send",
+        "path": "/x402/outreach-send",
+        "agent_id": "agent-outreach",
+        "merchant_id": "merchant-email-api",
+        "amount": "10000000",
+        "amount_xlm": "1",
+        "nonce": "08b8b8d5f88104dcfc0638b0a2ed5106",
+        "expires_at": 1797950138,
+        "tx_hash": "ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34",
+        "ledger": 6385237,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "AgentRevoked",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "AgentRevoked",
+            "spent_today": "15000000",
+            "daily_remaining": "25000000",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385237 (created_at 1797949842)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J vs requirement payTo GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1 XLM vs requirement 1 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN vs event agent GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: AgentRevoked"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34",
+          "ledger": 6385237,
+          "created_at": 1797949842,
+          "nonce": "08b8b8d5f88104dcfc0638b0a2ed5106",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "10000000",
+          "amount_xlm": "1",
+          "merchant": "GDPXXEOF5AU2EVVNKWOV7UO5HSBEYS6B5RP6LRMKJXDLMOBRF7HZCI4J",
+          "merchant_id": "merchant-email-api",
+          "payer": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "AgentRevoked"
+        },
+        "settlement": {
+          "errorReason": "policy_agent_revoked",
+          "network": "stellar:testnet",
+          "payer": "GBBJTEZSQDX4ANXIA7QDTJPYQ66BYCTTI5ZQM4ALBVRYUWRRYXEW7NGN",
+          "success": false,
+          "transaction": "ccd2ba9a65bcb53de36e2c2ea5f4fcd12215f9fc92dca4f7ef1b2764a30ada34"
+        },
+        "replay": []
+      },
+      {
+        "id": "daily-overflow",
+        "resource_id": "daily-overflow",
+        "path": "/x402/daily-overflow",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-data-api",
+        "amount": "10000000",
+        "amount_xlm": "1",
+        "nonce": "001a35946ddaa60d969e49f8e104606b",
+        "expires_at": 1797950144,
+        "tx_hash": "47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487",
+        "ledger": 6385238,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "AmountExceedsDailyLimit",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "AmountExceedsDailyLimit",
+            "spent_today": "100000000",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385238 (created_at 1797949847)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1 XLM vs requirement 1 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: AmountExceedsDailyLimit"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487",
+          "ledger": 6385238,
+          "created_at": 1797949847,
+          "nonce": "001a35946ddaa60d969e49f8e104606b",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "10000000",
+          "amount_xlm": "1",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "AmountExceedsDailyLimit"
+        },
+        "settlement": {
+          "errorReason": "policy_amount_exceeds_daily_limit",
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": false,
+          "transaction": "47ee2f5bec5ff331906431a917dff3f49cb4a45d9518538e14e12e0c1cdd2487"
+        },
+        "replay": []
+      },
+      {
+        "id": "pause-probe",
+        "resource_id": "pause-probe",
+        "path": "/x402/pause-probe",
+        "agent_id": "agent-research",
+        "merchant_id": "merchant-data-api",
+        "amount": "10000000",
+        "amount_xlm": "1",
+        "nonce": "9c78c38b1286c2312442faa4407ced9f",
+        "expires_at": 1797950153,
+        "tx_hash": "cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7",
+        "ledger": 6385240,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "VaultPaused",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "VaultPaused",
+            "spent_today": "0",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385240 (created_at 1797949857)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 1 XLM vs requirement 1 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR vs event agent GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: VaultPaused"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7",
+          "ledger": 6385240,
+          "created_at": 1797949857,
+          "nonce": "9c78c38b1286c2312442faa4407ced9f",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "10000000",
+          "amount_xlm": "1",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "VaultPaused"
+        },
+        "settlement": {
+          "errorReason": "policy_vault_paused",
+          "network": "stellar:testnet",
+          "payer": "GBVQNAAJ6D4R3PKGZSVTAEANCFHQUTKK3FIYQA23WDNITINK5DEED3NR",
+          "success": false,
+          "transaction": "cdc17a74c6d6bbca35eab3440c305feb96baad011f33ed76425f461d6d5dd0a7"
+        },
+        "replay": []
+      },
+      {
+        "id": "wallet-probe",
+        "resource_id": "wallet-probe",
+        "path": "/x402/wallet-probe",
+        "agent_id": "agent-unknown",
+        "merchant_id": "merchant-data-api",
+        "amount": "1000000",
+        "amount_xlm": "0.1",
+        "nonce": "1d4ca5f962fa403accf106815d18345f",
+        "expires_at": 1797950163,
+        "tx_hash": "076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939",
+        "ledger": 6385242,
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939",
+        "http_status": 403,
+        "code": "policy_denied",
+        "reason": "AgentNotRegistered",
+        "preflight": {
+          "method": "preview_spend",
+          "receipt": {
+            "approved": false,
+            "reason": "AgentNotRegistered",
+            "spent_today": "0",
+            "daily_remaining": "0",
+            "day": 20809
+          }
+        },
+        "checks": [
+          {
+            "id": "requirement_echo",
+            "ok": true,
+            "detail": "payload.accepted matches the 402 requirement"
+          },
+          {
+            "id": "tx_status",
+            "ok": true,
+            "detail": "SUCCESS in ledger 6385242 (created_at 1797949867)"
+          },
+          {
+            "id": "policy_event",
+            "ok": true,
+            "detail": "SpendDenied from CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS"
+          },
+          {
+            "id": "merchant",
+            "ok": true,
+            "detail": "event merchant GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G vs requirement payTo GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G"
+          },
+          {
+            "id": "amount",
+            "ok": true,
+            "detail": "event amount 0.1 XLM vs requirement 0.1 XLM"
+          },
+          {
+            "id": "asset",
+            "ok": true,
+            "detail": "requirement asset CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC vs vault token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          {
+            "id": "agent",
+            "ok": true,
+            "detail": "payload agent GBGIJURTH4F6SMZSMU3DMNQM77L55ZEHW45G7UUE2SDGHXMIZPKJ7TEZ vs event agent GBGIJURTH4F6SMZSMU3DMNQM77L55ZEHW45G7UUE2SDGHXMIZPKJ7TEZ"
+          },
+          {
+            "id": "outcome",
+            "ok": false,
+            "detail": "SpendDenied: AgentNotRegistered"
+          }
+        ],
+        "receipt": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "transaction": "076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939",
+          "ledger": 6385242,
+          "created_at": 1797949867,
+          "nonce": "1d4ca5f962fa403accf106815d18345f",
+          "contract_id": "CCRSJHGZ3YNBBS7MNUHZ4EJ3SZROOB3CIWE4WRGFWBA2THFGJKLMTKAS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "amount": "1000000",
+          "amount_xlm": "0.1",
+          "merchant": "GBAMVOIJWZ6WOE3JLS2Z2HQ4YWDCG2OUSTJL7I5SHMILIEISTLBOF74G",
+          "merchant_id": "merchant-data-api",
+          "payer": "GBGIJURTH4F6SMZSMU3DMNQM77L55ZEHW45G7UUE2SDGHXMIZPKJ7TEZ",
+          "policy_event": "SpendDenied",
+          "approved": false,
+          "spent_today": null,
+          "daily_remaining": null,
+          "day": null,
+          "reason": "AgentNotRegistered"
+        },
+        "settlement": {
+          "errorReason": "policy_agent_not_registered",
+          "network": "stellar:testnet",
+          "payer": "GBGIJURTH4F6SMZSMU3DMNQM77L55ZEHW45G7UUE2SDGHXMIZPKJ7TEZ",
+          "success": false,
+          "transaction": "076126fd109e003fbfb5ea879c929d27822c9b6f7d26f51651a28283f9ff7939"
+        },
+        "replay": []
+      }
+    ],
+    "registry_after": {
+      "redeemed": 5
+    }
+  },
+  "verification": {
+    "ok": true,
+    "verified_at": "2026-12-22T14:31:10.810Z",
+    "method": "self-check by scripts/x402-live-session.mjs",
+    "checks": [
+      {
+        "name": "all transactions SUCCESS",
+        "ok": true,
+        "detail": "19 transactions"
+      },
+      {
+        "name": "spend receipts matched expectations",
+        "ok": true,
+        "detail": "11 spend attempts (5 approved, 6 denied)"
+      },
+      {
+        "name": "x402 scenarios returned the expected HTTP status",
+        "ok": true,
+        "detail": "11 scenarios"
+      },
+      {
+        "name": "x402 receipts verified on-chain by the merchant",
+        "ok": true,
+        "detail": "5 settled payments"
+      },
+      {
+        "name": "on-chain policy denials surfaced as 403",
+        "ok": true,
+        "detail": "6 denials"
+      },
+      {
+        "name": "replay attempts blocked",
+        "ok": true,
+        "detail": "2 replay attempts"
+      },
+      {
+        "name": "vault balance matches deposit minus approved spends",
+        "ok": true,
+        "detail": "vault_balance=85000000"
+      }
+    ]
+  }
+}

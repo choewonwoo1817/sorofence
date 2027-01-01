@@ -1,0 +1,19 @@
+[package]
+name = "orbitguard-policy"
+version = "1.0.0"
+edition = "2021"
+rust-version.workspace = true
+description = "OrbitGuard: on-chain spending policy guard for AI agent payments on Stellar"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+soroban-sdk = "30.1.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "30.1.0", features = ["testutils"] }
+serde_json = "1.0"
+sorofence-immune-registry = { path = "../sorofence-immune-registry" }

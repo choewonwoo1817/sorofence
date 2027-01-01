@@ -1,0 +1,54 @@
+# Version control and CI
+.git
+.github
+
+# Local secrets and generated wallet keys — never enter the build context
+.env
+.env.*
+**/.env
+**/.env.*
+**/.data
+**/*.secret
+**/*.key
+deploy/testnet-wallets.json
+deploy/*wallets*.json
+
+# Build artifacts rebuilt inside the image
+target
+contracts/**/target
+contracts/**/test_snapshots
+**/node_modules
+.venv
+.venv-demo
+.data
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+console/ui/dist
+docs/*
+!docs/x402-capability-xdr.json.gz
+!docs/testnet-history.json.gz
+browser
+*.log
+*.zip
+*.tgz
+build
+dist
+guardlint/build
+guardlint/dist
+
+# Local review notes, browser captures and operator state
+/output/
+/HACKATHON_REVIEW.ko.md
+/REVIEW_FILES.csv
+/REVIEW_SCOPE.ko.md
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite*-wal
+**/*.sqlite*-shm
+**/*.pem
+**/*.p12
+**/*.pfx

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "title": "SoroFence demo — two AI agents spending under a human-set policy",
+  "title_ko": "SoroFence 데모 — 사람이 정한 정책 아래에서 지출하는 두 AI 에이전트",
+  "token": {
+    "symbol": "XLM",
+    "decimals": 7,
+    "name": "Stellar native asset (via its Stellar Asset Contract)",
+    "name_ko": "스텔라 네이티브 자산 (Stellar Asset Contract 경유)"
+  },
+  "owner": { "id": "owner", "label": "Owner (human)", "label_ko": "소유자(사람)" },
+  "start_timestamp": 1797163200,
+  "vault_deposit": "500000000",
+  "merchants": [
+    { "id": "merchant-data-api", "label": "Data API (x402 endpoint)", "label_ko": "데이터 API (x402 엔드포인트)" },
+    { "id": "merchant-compute", "label": "GPU Compute (x402 endpoint)", "label_ko": "GPU 컴퓨트 (x402 엔드포인트)" },
+    { "id": "merchant-email-api", "label": "Email API (x402 endpoint)", "label_ko": "이메일 API (x402 엔드포인트)" },
+    { "id": "merchant-unlisted", "label": "Unlisted merchant", "label_ko": "미등록 가맹점" }
+  ],
+  "agents": [
+    {
+      "id": "agent-research",
+      "label": "Research Agent",
+      "label_ko": "리서치 에이전트",
+      "address": "GDEMO7RESEARCHAGENTADDRESS00000000000000000000000000001",
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": ["merchant-data-api", "merchant-compute"],
+        "expires_at": 0
+      }
+    },
+    {
+      "id": "agent-outreach",
+      "label": "Outreach Agent",
+      "label_ko": "아웃리치 에이전트",
+      "address": "GDEMO7OUTREACHAGENTADDRESS00000000000000000000000000002",
+      "policy": {
+        "active": true,
+        "per_tx_limit": "20000000",
+        "daily_limit": "40000000",
+        "allowed_merchants": ["merchant-email-api"],
+        "expires_at": 0
+      }
+    }
+  ],
+  "steps": [
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-data-api", "amount": "15000000", "note": "Fetch market data feed (x402)", "note_ko": "시장 데이터 피드 결제 (x402)" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-compute", "amount": "30000000", "note": "Summarise dataset on GPU", "note_ko": "GPU로 데이터셋 요약" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-unlisted", "amount": "10000000", "note": "Prompt-injected agent tries an unlisted merchant", "note_ko": "프롬프트 인젝션에 걸린 에이전트가 미등록 가맹점에 결제 시도" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-compute", "amount": "60000000", "note": "One GPU job above the per-transaction limit", "note_ko": "1회 한도를 넘는 GPU 작업" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-data-api", "amount": "50000000", "note": "Monthly data bundle, exactly the per-tx limit", "note_ko": "월 데이터 번들 결제(정확히 1회 한도)" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-data-api", "amount": "10000000", "note": "Would exceed today's 10 XLM daily budget", "note_ko": "오늘 일일 한도 10 XLM을 넘김" },
+    { "type": "spend", "agent": "agent-outreach", "merchant": "merchant-email-api", "amount": "15000000", "note": "Send campaign emails", "note_ko": "캠페인 이메일 발송" },
+    { "type": "spend", "agent": "agent-outreach", "merchant": "merchant-data-api", "amount": "5000000", "note": "Outreach agent has no business paying the data API", "note_ko": "아웃리치 에이전트는 데이터 API 결제 권한 없음" },
+    { "type": "spend", "agent": "agent-unknown", "merchant": "merchant-data-api", "amount": "10000000", "note": "A wallet that was never registered as an agent", "note_ko": "에이전트로 등록된 적 없는 지갑" },
+    { "type": "advance", "seconds": 86400, "note": "Next UTC day: daily buckets reset", "note_ko": "다음 UTC 날짜: 일일 사용액 초기화" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-compute", "amount": "40000000", "note": "Fresh daily budget on the next day", "note_ko": "다음 날 새 일일 한도로 결제" },
+    { "type": "revoke", "agent": "agent-outreach", "note": "Owner revokes the outreach agent", "note_ko": "소유자가 아웃리치 에이전트를 철회" },
+    { "type": "spend", "agent": "agent-outreach", "merchant": "merchant-email-api", "amount": "10000000", "note": "Revoked agent tries to spend again", "note_ko": "철회된 에이전트가 다시 결제 시도" },
+    { "type": "pause", "paused": true, "note": "Owner pulls the global kill switch", "note_ko": "소유자가 전역 정지 스위치 작동" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-data-api", "amount": "10000000", "note": "Spending is frozen while the vault is paused", "note_ko": "보관소 정지 중에는 지출이 차단됨" },
+    { "type": "pause", "paused": false, "note": "Owner resumes the vault", "note_ko": "소유자가 보관소 정지 해제" },
+    { "type": "spend", "agent": "agent-research", "merchant": "merchant-data-api", "amount": "10000000", "note": "Back to normal: within the remaining daily budget", "note_ko": "정상 재개: 남은 일일 한도 내 결제" }
+  ],
+  "unregistered_agent_label": "Unregistered wallet",
+  "unregistered_agent_label_ko": "미등록 지갑"
+}

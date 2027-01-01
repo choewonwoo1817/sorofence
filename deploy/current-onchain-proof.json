@@ -1,0 +1,220 @@
+{
+  "schema_version": 2,
+  "release": "SoroFence",
+  "generated_at": "2026-12-29T17:30:58.522Z",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "status": "VERIFIED",
+  "source_inputs_sha256": {
+    "Cargo.lock": "d3b08e4127663b2fb165879c84e5ba483d539e2d114ca9da90847841cbfe4bbd",
+    "Cargo.toml": "dfa4a15b4a49360314c215bc3347947bb37ba91b6a9c65955e6bb62860b49a25",
+    "contracts/orbitguard-policy/Cargo.toml": "862673ecc5f9b7559d1ea9522886db309d1399016f75ca44e79b374473007589",
+    "contracts/orbitguard-policy/src/lib.rs": "617cfadb0a7f0ff22ddbc5078513db0ca19969f34442a2b00ac1a9b91c496cef",
+    "contracts/orbitguard-policy/src/test.rs": "85f451f8faf89f9d20a8c1696ef648284a653ecf2b00d40115a91b555f7c896e",
+    "contracts/sorofence-immune-registry/Cargo.toml": "ba2bf97646e23dbb2b7fa018ddc8ec610057aaef438a8af0447289dcf5116037",
+    "contracts/sorofence-immune-registry/src/lib.rs": "be0d7e2f6aa475ac7faf19bda1673783c0f8a41755939f5ed9e2165d1db76fdb",
+    "contracts/sorofence-smart-account/Cargo.toml": "273cb4ea1321ad466ef9767d5166dfb740a9995b3dac5f0a7b53af5ca897e8d2",
+    "contracts/sorofence-smart-account/src/lib.rs": "4076ad109d8a0f07b6df27762001226117d04f82f16bcd3d3a687011145e29d3",
+    "contracts/sorofence-zk-budget/Cargo.toml": "24b53cce5ab1c35a587a6c1f2e2277e16f6a79c5b4e80e82ba04cae3bc2edf15",
+    "contracts/sorofence-zk-budget/src/lib.rs": "de1b0917c0e4fb0db9f8549ff0962e189f56470f244330bb89e35236c107ab35",
+    "shared/capability_parity_vectors.json": "7cb06f29308978d652e132d25c5f5fc2889ba2c86c767c612179d6779a137a83",
+    "shared/parity_vectors.json": "007fded519d36977c1dc07664ab3c802f2178af398a03f9042f205572072420e"
+  },
+  "verification_scope": "Five registry/payment transactions, two successful Org C transfer controls and one rejected Org C simulation. The simulation error alone does not establish its internal contract error.",
+  "headline": "Org C transfers before the threat and after clearance; its blocked simulation preserves balance and spending. A reports, B and D deny, then D approves after clearance.",
+  "contracts": {
+    "immune_registry": {
+      "name": "SoroFenceImmuneRegistry",
+      "contract_id": "CDYPN3UKOFDJYLVOYDUGS5RXGM5WASRACGFW2TE2PYTMV4S345QS7JTX",
+      "wasm_bytes": 14195,
+      "wasm_sha256": "91c28a918b42b8060ee78aee0603049a03987ddb65cb0e26eb34e024939f3a91",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CDYPN3UKOFDJYLVOYDUGS5RXGM5WASRACGFW2TE2PYTMV4S345QS7JTX"
+    },
+    "org_a_sentinel_policy": {
+      "name": "OrbitGuardPolicy (Org A Sentinel)",
+      "contract_id": "CDNJGDF4FGM3AHRVBKWDNX4JFG6YTKTF35ACPISM7LPLJOFAWALSKZEN",
+      "wasm_bytes": 61707,
+      "wasm_sha256": "bb5e167b0f8deea73647d08739707cec355469be8979777297ab5d527ed18ab3",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CDNJGDF4FGM3AHRVBKWDNX4JFG6YTKTF35ACPISM7LPLJOFAWALSKZEN"
+    },
+    "org_b_zk_budget": {
+      "name": "SoroFenceZKBudget (Org B BN254 ZK)",
+      "contract_id": "CBCGJBJ2LZPGIPFTL7U2RCM2P5FBZN57ADOMWACEXX23T77RQ55KNO3I",
+      "wasm_bytes": 17841,
+      "wasm_sha256": "fbc926cf903cc0f8ab5995fe0a936440356267c5f64e281400f5b86291c205d5",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CBCGJBJ2LZPGIPFTL7U2RCM2P5FBZN57ADOMWACEXX23T77RQ55KNO3I"
+    },
+    "org_c_smart_account": {
+      "name": "SoroFenceSmartAccount (Org C __check_auth)",
+      "contract_id": "CCKVUH5ZXTHRFCCDLJ2LHRHZDYI7ZV47XF4GOHGSPWMJAGLHMOQU53BS",
+      "wasm_bytes": 28353,
+      "wasm_sha256": "7133f03433b91b8fe59fba7cd3dd5bc254bea8c4274523d182094d1b5be36fd5",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CCKVUH5ZXTHRFCCDLJ2LHRHZDYI7ZV47XF4GOHGSPWMJAGLHMOQU53BS"
+    },
+    "org_d_policy": {
+      "name": "OrbitGuardPolicy (Org D Subscriber)",
+      "contract_id": "CB2N5BO2J6XVGEXYMLR7HQMZGU4ZHCVAV3LVPADWMMBAG4MWLUPISXDU",
+      "wasm_bytes": 61707,
+      "wasm_sha256": "bb5e167b0f8deea73647d08739707cec355469be8979777297ab5d527ed18ab3",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CB2N5BO2J6XVGEXYMLR7HQMZGU4ZHCVAV3LVPADWMMBAG4MWLUPISXDU"
+    }
+  },
+  "actors": {
+    "governance": "GCG4QXDH5DKRDCS4B723A3T7NKK5YB75HZ4FW3O6VVQYKJ3OJHJKFA3J",
+    "org_a_owner": "GBK6XULDR6W6DHHOLVP5W4P3OAAQF5PQYKXCKTL3AG27K7ANIPMARHTZ",
+    "agent_a": "GCWLQHWZCOZ3R72DIPT55YSABP2KYR2AMMQG5K24CADBVO3KIXKH72SS",
+    "agent_b": "GACDVD7XSPYILFUQOQAQMRO5BICBYJYKAC5UX7XSDPC5XYHHMVEIIJW5",
+    "session_c": "GABBUBRDT7TDW2WTMJB2JUT63I56BWWRN67NJ3L3BVOACT2QEFIZKN6M",
+    "agent_d": "GA4ZCBXESZU5BTAZD5O564EN7IWBUOJCBBXJE3NMZDDQ4GMWLH72LZ2S",
+    "attacker_merchant": "GB77O6OVGOZZAG6LA7W65UKNOAD57KFR6JLXTD7BBNXGKKP7JYJXUE25"
+  },
+  "cross_contract_assertions": {
+    "blocked_before_canary": false,
+    "blocked_after_canary": true,
+    "blocked_after_clear": false,
+    "org_b_zk_auto_blocked_before_bn254": true,
+    "org_c_smart_account_rejected": {
+      "id": "v10-03-orgC-smartaccount-rejected",
+      "expected": "Error(Contract, #23) ImmuneBlocked",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "expected_code_observed": false,
+      "latest_ledger": 6508354,
+      "diagnostic_error": "HostError: Error(Auth, InvalidAction)",
+      "diagnostic_events_xdr": [
+        "AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAg15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAAPAAAACHRyYW5zZmVyAAAAEAAAAAEAAAADAAAAEgAAAAGVWh+5vM8SiENadLPE+R4R/NefuXhnHNJ9mJAZZ2OhTgAAABIAAAAAAAAAAH/3edUzs5Abywft7tFNcAffqLHyV3mP4QtuZSn/ThN6AAAACgAAAAAAAAAAAAAAAACYloA=",
+        "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAACAAAAAAAAAAMAAAAPAAAAB2ZuX2NhbGwAAAAADQAAACCVWh+5vM8SiENadLPE+R4R/NefuXhnHNJ9mJAZZ2OhTgAAAA8AAAAMX19jaGVja19hdXRoAAAAEAAAAAEAAAADAAAADQAAACAIcDP6wd9KvM9t+fmAbu9LPM3KuzP7I5ibAsH3ewl/GAAAABAAAAABAAAAAwAAAA8AAAAHRWQyNTUxOQAAAAANAAAAIAIaBiOf5jtq02JDpNJ+2jvg2tFvvtTtew1cAU9QIVGVAAAADQAAAEAclpsw+TLr1IMOxHBkz5wgpHq4zG/JQesGWO3t18bk1pRImGnlkJAwTXtoGc+1MEbuGJM51wsWqJ0AwkaRvJ4PAAAAEAAAAAEAAAABAAAAEAAAAAEAAAACAAAADwAAAAhDb250cmFjdAAAABEAAAABAAAAAwAAAA8AAAAEYXJncwAAABAAAAABAAAAAwAAABIAAAABlVofubzPEohDWnSzxPkeEfzXn7l4ZxzSfZiQGWdjoU4AAAASAAAAAAAAAAB/93nVM7OQG8sH7e7RTXAH36ix8ld5j+ELbmUp/04TegAAAAoAAAAAAAAAAAAAAAAAmJaAAAAADwAAAAhjb250cmFjdAAAABIAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAAPAAAAB2ZuX25hbWUAAAAADwAAAAh0cmFuc2Zlcg==",
+        "AAAAAAAAAAAAAAABlVofubzPEohDWnSzxPkeEfzXn7l4ZxzSfZiQGWdjoU4AAAACAAAAAAAAAAMAAAAPAAAAB2ZuX2NhbGwAAAAADQAAACDw9u6KcUacLq7A6Gl2NzM7YEogEYttTJp+JsryW+dhLwAAAA8AAAAKaXNfYmxvY2tlZAAAAAAAEgAAAAAAAAAAf/d51TOzkBvLB+3u0U1wB9+osfJXeY/hC25lKf9OE3o=",
+        "AAAAAAAAAAAAAAAB8PbuinFGnC6uwOhpdjczO2BKIBGLbUyafibK8lvnYS8AAAACAAAAAAAAAAIAAAAPAAAACWZuX3JldHVybgAAAAAAAA8AAAAKaXNfYmxvY2tlZAAAAAAAAAAAAAE=",
+        "AAAAAAAAAAAAAAABlVofubzPEohDWnSzxPkeEfzXn7l4ZxzSfZiQGWdjoU4AAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAAAAXAAAADgAAADZlc2NhbGF0aW5nIE9rKFNjRXJyb3JUeXBlOjpDb250cmFjdCkgZnJhbWUtZXhpdCB0byBFcnIAAA==",
+        "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAkAAAAGAAAAEAAAAAEAAAADAAAADgAAAChmYWlsZWQgYWNjb3VudCBhdXRoZW50aWNhdGlvbiB3aXRoIGVycm9yAAAAEgAAAAGVWh+5vM8SiENadLPE+R4R/NefuXhnHNJ9mJAZZ2OhTgAAAAIAAAAAAAAAFw=="
+      ]
+    },
+    "org_d_policy_auto_blocked": true,
+    "governance_clear_restored_normal_spend": true
+  },
+  "registry_stats": {
+    "accredited_vaults": 1,
+    "total_reports": 1,
+    "active_blocks": 0,
+    "cleared_threats": 1
+  },
+  "org_c_session_controls": {
+    "allowed_before": {
+      "id": "v10-orgC-allowed-before-canary",
+      "tx_hash": "ffca6738debf2b9c79e86e60a42ef2b650511e25da5240414d35b9501fb20cf9",
+      "ledger": 6508351,
+      "status": "SUCCESS",
+      "amount_stroops": "10000000",
+      "before": {
+        "balance_stroops": "50000000",
+        "daily_spent_stroops": "0"
+      },
+      "after": {
+        "balance_stroops": "40000000",
+        "daily_spent_stroops": "10000000"
+      }
+    },
+    "state_after_rejection": {
+      "balance_stroops": "40000000",
+      "daily_spent_stroops": "10000000"
+    },
+    "allowed_after_clearance": {
+      "id": "v10-orgC-allowed-after-clearance",
+      "tx_hash": "0144000fdb2c2d039c8a35e8c2e82b67aec733668d809895a01dd75bfc09177b",
+      "ledger": 6508358,
+      "status": "SUCCESS",
+      "amount_stroops": "10000000",
+      "before": {
+        "balance_stroops": "40000000",
+        "daily_spent_stroops": "10000000"
+      },
+      "after": {
+        "balance_stroops": "30000000",
+        "daily_spent_stroops": "20000000"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "v10-01-orgA-canary-broadcast",
+      "org": "Org A (OrbitGuardPolicy -> ImmuneRegistry)",
+      "contract_id": "CDNJGDF4FGM3AHRVBKWDNX4JFG6YTKTF35ACPISM7LPLJOFAWALSKZEN",
+      "method": "spend_with_capability",
+      "label": "Org A Canary Trap hit -> atomic cross-contract broadcast to SoroFenceImmuneRegistry (0 XLM moved)",
+      "tx_hash": "b0373fa700a5d44d53c1629e609ed609197898a3962ee464774e5fc75a5338df",
+      "ledger": 6508353,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/b0373fa700a5d44d53c1629e609ed609197898a3962ee464774e5fc75a5338df",
+      "fee_charged_stroops": 4000867,
+      "cpu_insns": 3616244,
+      "read_bytes": 0,
+      "write_bytes": 3096,
+      "outcome": "DENIED:CanaryTriggered + IMMUNITY_BROADCAST"
+    },
+    {
+      "id": "v10-02-orgB-zk-auto-immunized",
+      "org": "Org B (SoroFenceZKBudget BN254)",
+      "contract_id": "CBCGJBJ2LZPGIPFTL7U2RCM2P5FBZN57ADOMWACEXX23T77RQ55KNO3I",
+      "method": "spend_with_zk_proof",
+      "label": "Org B BN254 ZK Vault auto-blocks allowlisted Attacker X via cross-contract immunity (0 XLM)",
+      "tx_hash": "01cf884c5e33958975fd8c9fa80807389488b722500f39701d78584b89e9f174",
+      "ledger": 6508354,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/01cf884c5e33958975fd8c9fa80807389488b722500f39701d78584b89e9f174",
+      "fee_charged_stroops": 28905,
+      "cpu_insns": 2165173,
+      "read_bytes": 0,
+      "write_bytes": 544,
+      "outcome": "DENIED:ImmuneBlocked"
+    },
+    {
+      "id": "v10-04-orgD-policy-auto-immunized",
+      "org": "Org D (OrbitGuardPolicy)",
+      "contract_id": "CB2N5BO2J6XVGEXYMLR7HQMZGU4ZHCVAV3LVPADWMMBAG4MWLUPISXDU",
+      "method": "spend",
+      "label": "Org D independent Policy Vault auto-blocks allowlisted Attacker X via cross-contract immunity (0 XLM)",
+      "tx_hash": "79d92bdea6ddc87f33d86c3cd618590db075dfadad3edbc902955f9309af1185",
+      "ledger": 6508355,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/79d92bdea6ddc87f33d86c3cd618590db075dfadad3edbc902955f9309af1185",
+      "fee_charged_stroops": 8250,
+      "cpu_insns": 2311310,
+      "read_bytes": 0,
+      "write_bytes": 904,
+      "outcome": "DENIED:ImmuneBlocked"
+    },
+    {
+      "id": "v10-05-governance-clear-threat",
+      "org": "SoroFenceImmuneRegistry",
+      "contract_id": "CDYPN3UKOFDJYLVOYDUGS5RXGM5WASRACGFW2TE2PYTMV4S345QS7JTX",
+      "method": "clear_threat",
+      "label": "Registry governance clears threat (anti-griefing false-positive recovery)",
+      "tx_hash": "e3ad9109dadeb5b6c77c2865c4e804efd80de0c393d3895566481c255dd1286a",
+      "ledger": 6508356,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/e3ad9109dadeb5b6c77c2865c4e804efd80de0c393d3895566481c255dd1286a",
+      "fee_charged_stroops": 10170,
+      "cpu_insns": 1106862,
+      "read_bytes": 0,
+      "write_bytes": 1368,
+      "outcome": "THREAT_CLEARED"
+    },
+    {
+      "id": "v10-06-orgD-resumes-after-clear",
+      "org": "Org D (OrbitGuardPolicy)",
+      "contract_id": "CB2N5BO2J6XVGEXYMLR7HQMZGU4ZHCVAV3LVPADWMMBAG4MWLUPISXDU",
+      "method": "spend",
+      "label": "Org D resumes normal 1.0 XLM spend after governance false-positive clearance",
+      "tx_hash": "de518b82b8fa76f763f5f215cdb6eab6dd1c45ea5b8b3cf658699ec8da903805",
+      "ledger": 6508359,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/de518b82b8fa76f763f5f215cdb6eab6dd1c45ea5b8b3cf658699ec8da903805",
+      "fee_charged_stroops": 605891,
+      "cpu_insns": 2600380,
+      "read_bytes": 144,
+      "write_bytes": 1476,
+      "outcome": "APPROVED"
+    }
+  ]
+}

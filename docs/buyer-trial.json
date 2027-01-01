@@ -1,0 +1,60 @@
+{
+  "start_utc": "2026-10-01",
+  "end_utc_exclusive": "2026-12-31",
+  "mainnet": {
+    "Agent402": {
+      "recipient": "GDNJXCKW7ZM7GEEVP674TWPU26YJNBQ2FI4ZIPRKTPTNUEJMDHFJWWRL",
+      "transfers": 536,
+      "at_most_one_cent": 469,
+      "total_usdc": "3.7650000",
+      "same_sender_amount_300s": 17,
+      "sha256": "380de3d94b6d689d9bb815a7c29001fe37e7470daf3915361e54cc98d17474b4"
+    },
+    "Scopuly": {
+      "recipient": "GBT2RH3RELBKMXVPEKTR7TMEV6YFSIEDOK63SH2XOHM74KFU3PZF2BMY",
+      "transfers": 9,
+      "at_most_one_cent": 9,
+      "total_usdc": "0.0720000",
+      "same_sender_amount_300s": 0,
+      "sha256": "a9435d8b4977fdea6c3f28cd671a5b2d7fcf7aaa1b80cad1867736372b4c218d"
+    }
+  },
+  "testnet_quotes": [
+    {
+      "order": "stellar-demo",
+      "url": "https://stellar.org/x402-demo/api/protected/testnet",
+      "utc": "2026-12-31T13:51:49.426131+00:00",
+      "status": 402,
+      "extensions": [],
+      "terms_match": true
+    },
+    {
+      "order": "mooring",
+      "url": "https://api.mooring.live/quote",
+      "utc": "2026-12-31T13:51:49.426131+00:00",
+      "status": 402,
+      "extensions": [],
+      "terms_match": true
+    },
+    {
+      "order": "nirium",
+      "url": "https://nirium-agent.fly.dev/api/v1/premium/market",
+      "utc": "2026-12-31T13:51:49.426131+00:00",
+      "status": 402,
+      "extensions": [
+        "bazaar"
+      ],
+      "terms_match": true
+    },
+    {
+      "order": "rail402",
+      "url": "https://demo.rail402.dev/weather",
+      "utc": "2026-12-31T13:51:49.427651+00:00",
+      "status": 402,
+      "extensions": [
+        "bazaar"
+      ],
+      "terms_match": true
+    }
+  ]
+}

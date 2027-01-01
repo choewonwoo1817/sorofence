@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sorofence": {
+      "command": "python3",
+      "args": ["-m", "orbitguard_mcp"],
+      "cwd": "/absolute/path/to/sorofence",
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/sorofence",
+        "SOROFENCE_ROOT": "/absolute/path/to/sorofence"
+      }
+    }
+  }
+}

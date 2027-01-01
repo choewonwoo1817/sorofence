@@ -1,0 +1,318 @@
+{
+  "source": "https://github.com/x402-foundation/x402/issues/4367#issuecomment-7144909920",
+  "publisher": "twzrd-sol",
+  "date": "2026-11-24",
+  "network": "Base",
+  "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "payer": "0xfb9819456bd9248a9d3c9e12f4cb7bbda5fc2578",
+  "pairs": [
+    {
+      "seller": "bitrefill",
+      "pattern": "T1",
+      "control": [
+        {
+          "tx": "0x5d9aa074001cb7bbed948d80ba472f6cf70b0b49d015fac5da3d0be5cfd965c7",
+          "block_hash": "0x3cc87c5945b40d5728bb24da28006289cccebedc52262b6f407a9bdc3e9e34e8",
+          "log_index": 32,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        },
+        {
+          "tx": "0x60c6b5f6b5f64f068452acac351e0ec336ca06667b461db449b51ea7b9c3e634",
+          "block_hash": "0xfd331d425a584445fda5d087635dcf619f44ef1e216f90c0ffbdf98172b16d33",
+          "log_index": 34,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x2885c9336c3a51f77cc4b0fdc96a108a4e83f813f8a031410bdf1f97f228a7e4",
+          "block_hash": "0x8850dcb616c7ead7eb44bbc7c67e95da18e50337cfc1e36ce4da0fb61edfeaa6",
+          "log_index": 37,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "bitrefill",
+      "pattern": "T2",
+      "control": [
+        {
+          "tx": "0x68af4260a93bacc15302b90f0c7fd3d7c84e2d3c1b4d8c00628bd4b639c6dd32",
+          "block_hash": "0x51a9220432dfe5c9f57596e2bcc2751019a81023d1de03fae2a6f1057223869c",
+          "log_index": 12,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        },
+        {
+          "tx": "0xc8662fa53fc063738dcb33ada82f0907c25440465efd58ed5e82c8ae209a3842",
+          "block_hash": "0xaf8a21fad4cefba66773ecafb3dfaa5797a670398c528145a2ab36ae80dff417",
+          "log_index": 9,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x241e373d875233b94a6abf1fa25cdbb9c039e827be714c5be3d801b3d32a1622",
+          "block_hash": "0x76de08420a253358f5215065fa38c43e77c850f324a8371dacbfe2fe19b7a3b0",
+          "log_index": 17,
+          "recipient": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "slamai",
+      "pattern": "T1",
+      "control": [
+        {
+          "tx": "0xfeb2f7723b7f4f8e81b058d15c0b93c7d3500b8255cc794c32aa94bea715aada",
+          "block_hash": "0x3041f563d3e352dc9a7b69570c710b8c4105d817f9f45aabd33e8b22b2516df6",
+          "log_index": 4,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        },
+        {
+          "tx": "0x7b06435f12424cc0882a85a04325a378eb77b39ce267b89407498ec6eca8dd0b",
+          "block_hash": "0x847bae2a6365522e8d4f57686bbd7d787c603ace2f0158093eac9f7365bd12e6",
+          "log_index": 59,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x1793477c4ca535f719651924fa5c9afd3df6c953b495577312c83355c6037eb7",
+          "block_hash": "0x7160f2ca7a3b9b0b604f27250b32f79494df5017f22d0243ac850ed73e519840",
+          "log_index": 34,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "slamai",
+      "pattern": "T2",
+      "control": [
+        {
+          "tx": "0xc8f8d1ff7f46beef6fab8259ace2b6cd9a7df0e3f3f5dfe3cc3be930bc741878",
+          "block_hash": "0x578db981ea4f5914b7abc3710b9a03a5db5a2c5e80708ce7d6c4a41ff8d69c73",
+          "log_index": 20,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        },
+        {
+          "tx": "0xee604a48cac9f742f6102f254069ae4ce842b7cadf619ad1aabc0080b4bc3b12",
+          "block_hash": "0x3fb183e21a05e1dad2b0a6464b3756a571b0a8731ca197bb097c3975ec4e2ee1",
+          "log_index": 26,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0xfeb7b2f6bbb54fda516d0f9976e6761bb845d61fdd1d49819c5c1ff2681ad9b6",
+          "block_hash": "0x79cccbedec370740eb467f82b51949214f8db5ef869e4a4edb7333318932c6a1",
+          "log_index": 8,
+          "recipient": "0xd85096faec1ac03075667b4c1a1661f5623bf111",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "laso",
+      "pattern": "T1",
+      "control": [
+        {
+          "tx": "0xf109ee91d4c91d4c636fd4064f2f36a43f29762ddf7faf474bfc26a44fef09ab",
+          "block_hash": "0xcd4ad28ddc681d2c84ae70933bc01bfc178351784b21dcb69059ee7ef43d9575",
+          "log_index": 5,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        },
+        {
+          "tx": "0x9809db1c49ba021c30a1b2328472d9ee155116b3be9dd5d0a5a2d796588349d2",
+          "block_hash": "0xa4ef3d95f5775f4c7abdb3de07eb6810aca7a52b4e69c62e522a13d18d31d0a8",
+          "log_index": 6,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x6ffea0216a06c7a8d3fdc8c5054db5bd22c5b30549b7b7a74049d4016ff19623",
+          "block_hash": "0x663d37b003b00d7a8cb73c1730302326c2eb8c55bbca61c7eea1599b31c8b0d9",
+          "log_index": 22,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "laso",
+      "pattern": "T2",
+      "control": [
+        {
+          "tx": "0xb5e0bbd2791932b0cbb11426b7f0880c113cfafe87ab4d462979641416ff0255",
+          "block_hash": "0x5a7bc004e4ad09f115b6f7a56def522030d591cea8016358a6d366d957e30242",
+          "log_index": 11,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        },
+        {
+          "tx": "0x76d3d219501ebfc1b8fe241c017bd9f5af1ca3b4b246dffc0f6446d5ad3bc360",
+          "block_hash": "0xa949cbcbdbe377c1b48df25d9ea808cb0d2cbed40b8d0e4678d775137131050b",
+          "log_index": 8,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x1959dd40d08598d2ff1ab1b4fbd0bd330c648efb8ed69b6ba05a0d1ea6436317",
+          "block_hash": "0xc2807908875b5e4e17b57e9f48dbcd50bb0eb2538dbb122380f049ed1ecc7d23",
+          "log_index": 3,
+          "recipient": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "api-xpay",
+      "pattern": "T1",
+      "control": [
+        {
+          "tx": "0x99826e91c64cea166e782c7fcf53aeec87020e8fde772be4aefe2ab085f69df3",
+          "block_hash": "0x0882e66af09b6a65daf5da87e50435f153c221c79275e8f9db209342f4fdd8b5",
+          "log_index": 31,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        },
+        {
+          "tx": "0x36ba0beac2443073a7676339f889aec1330b20fe2e01b869b2d7b00d1a483417",
+          "block_hash": "0x6cdfc856e0c38f4e3f6c9caa9b71c5b0a874896095befc699ee99012c2f190e1",
+          "log_index": 17,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x3d2260f27828676ce2518b14b11616fedc4082f803037ee87c9f970218929bca",
+          "block_hash": "0xae878da16da121b3cd61f93f4aa6f14e06701897b2a1f4781653af3df457a1df",
+          "log_index": 77,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        }
+      ]
+    },
+    {
+      "seller": "api-xpay",
+      "pattern": "T2",
+      "control": [
+        {
+          "tx": "0x49ff9d974e727e894abee2817dec26a83122c6f5060628918fb141f69335281c",
+          "block_hash": "0x2cebae4a7f0e363ceff953ce4f9985cd182be9212eb02cd3ac91963e888837aa",
+          "log_index": 3,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        },
+        {
+          "tx": "0x4f10dcbd73c147496eea69f79e494626109bff2f42d1ed292c6ceb0fbd356b79",
+          "block_hash": "0x35e6bb64fa53484df41d2217fe7c9eddf6051273646a3b744c13febef3bde9bd",
+          "log_index": 8,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0xb2d68513c2dbb8153e5f1cba62c8a1a4943e9b3ff39eae0821259c983ff98f55",
+          "block_hash": "0x2b813bd7cace7074fa3c1b7c4532e4ba755a94b9d2cc4e08b79053acc62b18f7",
+          "log_index": 7,
+          "recipient": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+          "micros": 5000
+        }
+      ]
+    },
+    {
+      "seller": "clashofcoins",
+      "pattern": "T1",
+      "control": [
+        {
+          "tx": "0xdd29188558a90fe56bdf9297c88b6a944834b5b4370c8dbd2a6221aac84841c0",
+          "block_hash": "0x388cb20fb57f1dca4e47ae288b3e9245921dd83fb9e11abd7e30956833acb882",
+          "log_index": 6,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        },
+        {
+          "tx": "0x852785abfd368cd98a2fc2d42532e5bc2ed9c35036ac426c1e85f2848297881a",
+          "block_hash": "0x8a05bedc53fdb0eb749a70bcaa41199180c914cbdb3127eea72a40075253e6e0",
+          "log_index": 37,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0x64e7e9e39bda10b12fa00b770c7207c26bc37ec0d776e0bd1b92d77dea9e2789",
+          "block_hash": "0xf28fe29b758bc72498a1f4fc615eb13485e7a736dbd25095327404a918d4593b",
+          "log_index": 120,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        }
+      ]
+    },
+    {
+      "seller": "clashofcoins",
+      "pattern": "T2",
+      "control": [
+        {
+          "tx": "0xcd45594fda4b2f66aebd9cbc31c23f87a65ecd03bbb4bc33f83491d79aa3fd09",
+          "block_hash": "0x14d2e232040228cd4e1ce569701df69da01f0092b7f6b30a9e7e431c9ae79046",
+          "log_index": 52,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        },
+        {
+          "tx": "0x267b01e3ce05f97a34c8beda7037ba0af0308c2630bae8c10191a3a621314fc3",
+          "block_hash": "0x5544d82406550944c9a770d6918892eca97d7aa1cb71acfeee4bef3cedb6b782",
+          "log_index": 17,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        }
+      ],
+      "gate": [
+        {
+          "tx": "0xfae24e9978ff238a67ef5a8bff959d7894fd9d13a4a7106e293ca70d70cc033f",
+          "block_hash": "0x46b1ebe7dc097144d17966e4abfb0e89b0eaadcdc313b9594aec8cb2e9058d80",
+          "log_index": 31,
+          "recipient": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+          "micros": 1000
+        }
+      ]
+    }
+  ],
+  "excluded": {
+    "outbid.sh": [
+      {
+        "tx": "0xf0fbde638d08872209cbf9ecc9de5007f6e8952fcc05703e4c3fdad4f581a4a1",
+        "block_hash": "0xa38c6d4dd0ba6ea3af7b1ab92c28440fe4f093baa9c8c1a34304d0aa6e66e5cc",
+        "log_index": 25,
+        "recipient": "0xb36e83ab5e6128bc0e1b76b3f59fe2fd443f0788",
+        "micros": 1000
+      },
+      {
+        "tx": "0xb354217e925d0092b8354f36ecace503e6e790b4c00cc11344ac8b0afad3870f",
+        "block_hash": "0x8061a4493b640123116a1986e2d8f56a062b78ef4d71422a806b5a3e5fc9f91c",
+        "log_index": 48,
+        "recipient": "0xb36e83ab5e6128bc0e1b76b3f59fe2fd443f0788",
+        "micros": 1000
+      }
+    ]
+  }
+}

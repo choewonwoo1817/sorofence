@@ -1,0 +1,21 @@
+{
+  "source_inputs_sha256": {
+    "Cargo.lock": "d3b08e4127663b2fb165879c84e5ba483d539e2d114ca9da90847841cbfe4bbd",
+    "Cargo.toml": "dfa4a15b4a49360314c215bc3347947bb37ba91b6a9c65955e6bb62860b49a25",
+    "contracts/orbitguard-policy/Cargo.toml": "862673ecc5f9b7559d1ea9522886db309d1399016f75ca44e79b374473007589",
+    "contracts/orbitguard-policy/src/lib.rs": "8900415ff322d42e3804b520f049132632b734c8020b931f969885b4f4d4d51f",
+    "contracts/orbitguard-policy/src/test.rs": "977dffe8989ef60628bcd4337850ca2d8f10f273976b31cec4874ff950607f77",
+    "contracts/sorofence-immune-registry/Cargo.toml": "ba2bf97646e23dbb2b7fa018ddc8ec610057aaef438a8af0447289dcf5116037",
+    "contracts/sorofence-immune-registry/src/lib.rs": "be0d7e2f6aa475ac7faf19bda1673783c0f8a41755939f5ed9e2165d1db76fdb",
+    "contracts/sorofence-smart-account/Cargo.toml": "273cb4ea1321ad466ef9767d5166dfb740a9995b3dac5f0a7b53af5ca897e8d2",
+    "contracts/sorofence-smart-account/src/lib.rs": "4076ad109d8a0f07b6df27762001226117d04f82f16bcd3d3a687011145e29d3",
+    "contracts/sorofence-zk-budget/Cargo.toml": "24b53cce5ab1c35a587a6c1f2e2277e16f6a79c5b4e80e82ba04cae3bc2edf15",
+    "contracts/sorofence-zk-budget/src/lib.rs": "de1b0917c0e4fb0db9f8549ff0962e189f56470f244330bb89e35236c107ab35",
+    "shared/capability_parity_vectors.json": "7cb06f29308978d652e132d25c5f5fc2889ba2c86c767c612179d6779a137a83",
+    "shared/parity_vectors.json": "007fded519d36977c1dc07664ab3c802f2178af398a03f9042f205572072420e"
+  },
+  "policy": {
+    "wasm_sha256": "dbdd6d22d53ad48ce32c8a30b636a88eb42b38dd2157f251c35d8ccd09460dc2",
+    "wasm_bytes": 62072
+  }
+}

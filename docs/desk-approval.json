@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "scope": "sorofence.testnet.purchase",
+    "decision": "approved",
+    "order_id": "desk-weather-2601",
+    "method": "GET",
+    "url": "https://demo.rail402.dev/weather?city=Seoul",
+    "quote": {
+      "scheme": "exact",
+      "network": "stellar:testnet",
+      "amount": "10000",
+      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "payTo": "GBSVTVRQ4AEFRNGH2MIOOWZSAVLZKOKNKI4UAGSMBZSNRP4I3FL3ELYP",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+        "areFeesSponsored": true
+      }
+    },
+    "issued": 1798734342,
+    "expires": 1798737942
+  },
+  "signature": "202ae38e1aaa7fc4d1e551e53fb5af63ff084f52a62d2ce1a6341fea1feff878e0fe3ffd2e80f63de71a1a029930a7b9f20ea50cdf66c8ddd1e753aea4bd5205"
+}

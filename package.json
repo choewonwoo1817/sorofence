@@ -1,0 +1,43 @@
+{
+  "name": "sorofence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SoroFence — on-chain spending policy guardrails for AI agent wallets on Stellar (Soroban contract + GuardLint + x402 verifier + MCP server + red-team harness + console)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "deploy:testnet": "node scripts/deploy-testnet.mjs",
+    "rehearse:testnet": "node scripts/deploy-testnet.mjs --rehearsal",
+    "verify:testnet": "node scripts/verify-testnet.mjs",
+    "verify:owner-xdr": "node scripts/verify-owner-xdr.mjs",
+    "x402:session": "node scripts/x402-live-session.mjs",
+    "x402:demo": "node scripts/python.mjs -m x402_demo.agent",
+    "x402:live": "node scripts/python.mjs scripts/demo-live-x402.py",
+    "test:ui": "npm --prefix console/ui test",
+    "test:js": "node --test tests/js/*.test.mjs packages/sorofence-sdk/test/*.test.mjs",
+    "test:core": "node scripts/python.mjs -m pytest -q tests/python",
+    "test:py": "node scripts/python.mjs -m pytest -q console/tests",
+    "test:mcp": "node scripts/python.mjs -m pytest -q orbitguard_mcp/tests",
+    "test:redteam": "node scripts/python.mjs -m pytest -q redteam/tests",
+    "redteam": "node scripts/python.mjs -m redteam --check",
+    "mcp": "node scripts/python.mjs -m orbitguard_mcp",
+    "lint:py": "node scripts/python.mjs -m ruff check .",
+    "scan": "node scripts/python.mjs scripts/scan-contracts.py",
+    "ui:install": "npm --prefix console/ui ci --ignore-scripts",
+    "ui:build": "npm --prefix console/ui run build",
+    "ui:typecheck": "npm --prefix console/ui run typecheck",
+    "console": "node scripts/python.mjs scripts/run-demo.py",
+    "budget": "node scripts/python.mjs -m console.budget"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "axios": "1.22.0"
+    }
+  }
+}

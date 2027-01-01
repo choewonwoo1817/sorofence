@@ -1,0 +1,8 @@
+order,approved,requested,status,transfer,delivery
+desk1,report,archive,declined,,
+desk1,report,report,settled,p1,unconfirmed
+desk1,report,report,settled,p1,received
+desk2,report,report,settled,p2,unconfirmed
+desk2,report,report,settled,p3,unconfirmed
+desk3,report,report,unknown,,
+desk4,report,archive,settled,p4,received

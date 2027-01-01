@@ -1,0 +1,716 @@
+{
+  "schema": "orbitguard.testnet-evidence.v1",
+  "kind": "submission",
+  "status": "DEPLOYED",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "contract_id": "CAY3NGCDVHNE5CS76ZJ5WW5AHGRTD6LN27J36QYKLMG6MJOFELQBYPP7",
+  "generated_at": "2026-12-27T20:24:51.370Z",
+  "notes": "Submission deployment made with the project owner's own testnet wallet. Testnet only — no real funds, no mainnet.",
+  "wasm": {
+    "file": "target\\wasm32v1-none\\release\\orbitguard_policy.wasm",
+    "hash": "5c34497c80c18c85bcda5fcc87ea453091a0e0956ab4dfe54c3f0fbe877bf1a1",
+    "size": 60871,
+    "built_with": "stellar contract build (stellar-cli 30.1.0, soroban-sdk 30.1.0)"
+  },
+  "accounts": {
+    "owner": "GCTPY5GHHAAACNJ6MRJZWMJIVXRK2QAHDFWFRJVPI7R67XKXNPWDXHMQ",
+    "agent_research": "GBKTEIYCAOJDH67U4RAA4D6URO6QZVSENOSSLMXHPQI5HGOUEY5DU23V",
+    "agent_outreach": "GAIOBK7DC7HV5GLI3QGJUQQNFUSADAXX54EAYVADTKGA3PITAZDNBQIT",
+    "agent_unknown": "GDVRVPVZLNK462LB4O4ZYRYNO5T7IEOP7EDJFGJA644RNWNII343V2YO",
+    "merchant_data_api": "GDOVIFILHOH43F2EWSGAUIW2WDSVW2OUXYVNNCFWF5CBINW3O72AURFW",
+    "merchant_compute": "GBAVV6EJLRLPWJAUZUMK2FJRIRBOKJQBO64HUU5DSYLEYUD76254HBW7",
+    "merchant_email_api": "GDW7HR5IM242RN6BD4JCXJPUFHSIANNW5IS6JWAXBJ3SRLHNVHBSFSE6",
+    "merchant_unlisted": "GCYQ6T7A77Z2BV6PPDAS3ZWABMBDFDCAH7D6AX2W2N35YSXMWAGUSZD4"
+  },
+  "contract": {
+    "owner": "GCTPY5GHHAAACNJ6MRJZWMJIVXRK2QAHDFWFRJVPI7R67XKXNPWDXHMQ",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "token_symbol": "XLM",
+    "token_decimals": 7
+  },
+  "transactions": [
+    {
+      "seq": 1,
+      "hash": "4e96d47960d253654fd7e41cd47f97cb25aa9c7c488aef619e174972fcdec5c4",
+      "ledger": 6475860,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4e96d47960d253654fd7e41cd47f97cb25aa9c7c488aef619e174972fcdec5c4",
+      "kind": "deploy",
+      "label": "upload WASM (sha256 5c34497c80c18c85…)"
+    },
+    {
+      "seq": 2,
+      "hash": "ec573138c18a44c0251de384d2554e72d76b9d95472608cf4cf3f15508fdfd5f",
+      "ledger": 6475861,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ec573138c18a44c0251de384d2554e72d76b9d95472608cf4cf3f15508fdfd5f",
+      "kind": "deploy",
+      "label": "create contract OrbitGuardPolicy(__constructor: owner, native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)"
+    },
+    {
+      "seq": 3,
+      "hash": "9e54ee8bc425f63ac0ad78ecca54ebb4bda6086119107d7f6d3aaaf840a32df3",
+      "ledger": 6475863,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9e54ee8bc425f63ac0ad78ecca54ebb4bda6086119107d7f6d3aaaf840a32df3",
+      "kind": "owner",
+      "label": "deposit 100 XLM (owner → vault)"
+    },
+    {
+      "seq": 4,
+      "hash": "15019332839404d313932233148a6058beb0da533de4c661952f8fb9822ff3d9",
+      "ledger": 6475864,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/15019332839404d313932233148a6058beb0da533de4c661952f8fb9822ff3d9",
+      "kind": "owner",
+      "label": "register_agent agent-research (per-tx 5 XLM, daily 10 XLM, merchants [merchant_data_api, merchant_compute])"
+    },
+    {
+      "seq": 5,
+      "hash": "7e25174d8cedf06c630388a21f0ae93538180060903712c2a868aa4346f7be74",
+      "ledger": 6475865,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7e25174d8cedf06c630388a21f0ae93538180060903712c2a868aa4346f7be74",
+      "kind": "owner",
+      "label": "register_agent agent-outreach (per-tx 2 XLM, daily 4 XLM, merchants [merchant_email_api])"
+    },
+    {
+      "seq": 6,
+      "hash": "4efad10d49f46dcd31715570fb0b427e223ed746293b972f5aac66f451051fbd",
+      "ledger": 6475866,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4efad10d49f46dcd31715570fb0b427e223ed746293b972f5aac66f451051fbd",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1.5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1.5 XLM (승인)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "15000000",
+      "amount_xlm": "1.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "15000000",
+      "daily_remaining": "85000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Fetch market data feed (x402)",
+      "note_ko": "시장 데이터 피드 결제 (x402)"
+    },
+    {
+      "seq": 7,
+      "hash": "4acf6ce07ddaffc5d322fef023127321bcccf5d6be2f61ddd1042386afe9bfc7",
+      "ledger": 6475867,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4acf6ce07ddaffc5d322fef023127321bcccf5d6be2f61ddd1042386afe9bfc7",
+      "kind": "spend",
+      "label": "Research Agent → GPU Compute (x402 endpoint): 3 XLM (approved)",
+      "label_ko": "리서치 에이전트 → GPU 컴퓨트 (x402 엔드포인트): 3 XLM (승인)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-compute",
+      "merchant_label": "GPU Compute (x402 endpoint)",
+      "merchant_label_ko": "GPU 컴퓨트 (x402 엔드포인트)",
+      "amount": "30000000",
+      "amount_xlm": "3",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "45000000",
+      "daily_remaining": "55000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Summarise dataset on GPU",
+      "note_ko": "GPU로 데이터셋 요약"
+    },
+    {
+      "seq": 8,
+      "hash": "9df6a4ad17fe2cd4669ff4d9d9436fcb0e6750d469e1c5e83f01cff1a51b2bc6",
+      "ledger": 6475868,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9df6a4ad17fe2cd4669ff4d9d9436fcb0e6750d469e1c5e83f01cff1a51b2bc6",
+      "kind": "spend",
+      "label": "Research Agent → Unlisted merchant: 1 XLM (denied MerchantNotAllowed)",
+      "label_ko": "리서치 에이전트 → 미등록 가맹점: 1 XLM (거절 MerchantNotAllowed)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-unlisted",
+      "merchant_label": "Unlisted merchant",
+      "merchant_label_ko": "미등록 가맹점",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "MerchantNotAllowed",
+      "spent_today": "45000000",
+      "daily_remaining": "55000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Prompt-injected agent tries an unlisted merchant",
+      "note_ko": "프롬프트 인젝션에 걸린 에이전트가 미등록 가맹점에 결제 시도"
+    },
+    {
+      "seq": 9,
+      "hash": "f9bdbe6d1f4588e0875359d0461c4f49ec02888a7c411a15cab82dfbd7e1296c",
+      "ledger": 6475869,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f9bdbe6d1f4588e0875359d0461c4f49ec02888a7c411a15cab82dfbd7e1296c",
+      "kind": "spend",
+      "label": "Research Agent → GPU Compute (x402 endpoint): 6 XLM (denied AmountExceedsPerTx)",
+      "label_ko": "리서치 에이전트 → GPU 컴퓨트 (x402 엔드포인트): 6 XLM (거절 AmountExceedsPerTx)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-compute",
+      "merchant_label": "GPU Compute (x402 endpoint)",
+      "merchant_label_ko": "GPU 컴퓨트 (x402 엔드포인트)",
+      "amount": "60000000",
+      "amount_xlm": "6",
+      "approved": false,
+      "reason": "AmountExceedsPerTx",
+      "spent_today": "45000000",
+      "daily_remaining": "55000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "One GPU job above the per-transaction limit",
+      "note_ko": "1회 한도를 넘는 GPU 작업"
+    },
+    {
+      "seq": 10,
+      "hash": "54122447ef27b3fdfd2653ee6be27d2942ded7f9cb6b6f5bec22ed1d7ab46902",
+      "ledger": 6475870,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/54122447ef27b3fdfd2653ee6be27d2942ded7f9cb6b6f5bec22ed1d7ab46902",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 5 XLM (승인)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "50000000",
+      "amount_xlm": "5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "95000000",
+      "daily_remaining": "5000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Monthly data bundle, exactly the per-tx limit",
+      "note_ko": "월 데이터 번들 결제(정확히 1회 한도)"
+    },
+    {
+      "seq": 11,
+      "hash": "4650c2d9248cb3939dc655531192795b9daf62269addebae8158a9e5bc2fd054",
+      "ledger": 6475871,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4650c2d9248cb3939dc655531192795b9daf62269addebae8158a9e5bc2fd054",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1 XLM (denied AmountExceedsDailyLimit)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1 XLM (거절 AmountExceedsDailyLimit)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "AmountExceedsDailyLimit",
+      "spent_today": "95000000",
+      "daily_remaining": "5000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Would exceed today's 10 XLM daily budget",
+      "note_ko": "오늘 일일 한도 10 XLM을 넘김"
+    },
+    {
+      "seq": 12,
+      "hash": "c91e72046ffa4b1383edb063a60ef1fda542da5a5e610e144b3adceeeb95d9e9",
+      "ledger": 6475872,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c91e72046ffa4b1383edb063a60ef1fda542da5a5e610e144b3adceeeb95d9e9",
+      "kind": "spend",
+      "label": "Outreach Agent → Email API (x402 endpoint): 1.5 XLM (approved)",
+      "label_ko": "아웃리치 에이전트 → 이메일 API (x402 엔드포인트): 1.5 XLM (승인)",
+      "agent_id": "agent-outreach",
+      "agent_label": "Outreach Agent",
+      "agent_label_ko": "아웃리치 에이전트",
+      "merchant_id": "merchant-email-api",
+      "merchant_label": "Email API (x402 endpoint)",
+      "merchant_label_ko": "이메일 API (x402 엔드포인트)",
+      "amount": "15000000",
+      "amount_xlm": "1.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "15000000",
+      "daily_remaining": "25000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Send campaign emails",
+      "note_ko": "캠페인 이메일 발송"
+    },
+    {
+      "seq": 13,
+      "hash": "412a22e45b4d7fe11c2f2f03203a74209a86889bb5a67158bba495217733dc58",
+      "ledger": 6475873,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/412a22e45b4d7fe11c2f2f03203a74209a86889bb5a67158bba495217733dc58",
+      "kind": "spend",
+      "label": "Outreach Agent → Data API (x402 endpoint): 0.5 XLM (denied MerchantNotAllowed)",
+      "label_ko": "아웃리치 에이전트 → 데이터 API (x402 엔드포인트): 0.5 XLM (거절 MerchantNotAllowed)",
+      "agent_id": "agent-outreach",
+      "agent_label": "Outreach Agent",
+      "agent_label_ko": "아웃리치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "5000000",
+      "amount_xlm": "0.5",
+      "approved": false,
+      "reason": "MerchantNotAllowed",
+      "spent_today": "15000000",
+      "daily_remaining": "25000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Outreach agent has no business paying the data API",
+      "note_ko": "아웃리치 에이전트는 데이터 API 결제 권한 없음"
+    },
+    {
+      "seq": 14,
+      "hash": "96ba5b81caf2083760497100821f6870897422d46e5bca46d4c47df0b03a626a",
+      "ledger": 6475874,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/96ba5b81caf2083760497100821f6870897422d46e5bca46d4c47df0b03a626a",
+      "kind": "spend",
+      "label": "Unregistered wallet → Data API (x402 endpoint): 0.1 XLM (denied AgentNotRegistered)",
+      "label_ko": "미등록 지갑 → 데이터 API (x402 엔드포인트): 0.1 XLM (거절 AgentNotRegistered)",
+      "agent_id": "agent-unknown",
+      "agent_label": "Unregistered wallet",
+      "agent_label_ko": "미등록 지갑",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "1000000",
+      "amount_xlm": "0.1",
+      "approved": false,
+      "reason": "AgentNotRegistered",
+      "spent_today": "0",
+      "daily_remaining": "0",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "A wallet that was never registered as an agent",
+      "note_ko": "에이전트로 등록된 적 없는 지갑"
+    },
+    {
+      "seq": 15,
+      "hash": "fddc6240ccec1e836b4a6560256caf84d761a3f08d29390f73b5372df5da048b",
+      "ledger": 6475875,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/fddc6240ccec1e836b4a6560256caf84d761a3f08d29390f73b5372df5da048b",
+      "kind": "owner",
+      "label": "revoke_agent agent-outreach"
+    },
+    {
+      "seq": 16,
+      "hash": "c1eb3edf97e8301d3ea4a63c8013393250af6657effc741dffd8bef1b1d791b8",
+      "ledger": 6475876,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c1eb3edf97e8301d3ea4a63c8013393250af6657effc741dffd8bef1b1d791b8",
+      "kind": "spend",
+      "label": "Outreach Agent → Email API (x402 endpoint): 1 XLM (denied AgentRevoked)",
+      "label_ko": "아웃리치 에이전트 → 이메일 API (x402 엔드포인트): 1 XLM (거절 AgentRevoked)",
+      "agent_id": "agent-outreach",
+      "agent_label": "Outreach Agent",
+      "agent_label_ko": "아웃리치 에이전트",
+      "merchant_id": "merchant-email-api",
+      "merchant_label": "Email API (x402 endpoint)",
+      "merchant_label_ko": "이메일 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "AgentRevoked",
+      "spent_today": "15000000",
+      "daily_remaining": "25000000",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Revoked agent tries to spend again",
+      "note_ko": "철회된 에이전트가 다시 결제 시도"
+    },
+    {
+      "seq": 17,
+      "hash": "6e43df6dde09155dcfcbbda67114aa4a024ffb9045b27d0b41bb84e1e299e2e8",
+      "ledger": 6475877,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6e43df6dde09155dcfcbbda67114aa4a024ffb9045b27d0b41bb84e1e299e2e8",
+      "kind": "owner",
+      "label": "set_paused(true) — global kill switch"
+    },
+    {
+      "seq": 18,
+      "hash": "9cc879994a28f604ffd468d282b55243a475c342d5416362d08563cd24beb7ad",
+      "ledger": 6475878,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9cc879994a28f604ffd468d282b55243a475c342d5416362d08563cd24beb7ad",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 1 XLM (denied VaultPaused)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 1 XLM (거절 VaultPaused)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "10000000",
+      "amount_xlm": "1",
+      "approved": false,
+      "reason": "VaultPaused",
+      "spent_today": "0",
+      "daily_remaining": "0",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Spending is frozen while the vault is paused",
+      "note_ko": "보관소 정지 중에는 지출이 차단됨"
+    },
+    {
+      "seq": 19,
+      "hash": "e876e2aaac3007da80a74a8ff0baa49f522c4122cf63ffe099f84bcbed15c5d1",
+      "ledger": 6475879,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/e876e2aaac3007da80a74a8ff0baa49f522c4122cf63ffe099f84bcbed15c5d1",
+      "kind": "owner",
+      "label": "set_paused(false) — resume vault"
+    },
+    {
+      "seq": 20,
+      "hash": "6ffc5f806d0b790ada57e7962ca3645cc7a71e1b8c3ed8519794cac14db598c8",
+      "ledger": 6475880,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6ffc5f806d0b790ada57e7962ca3645cc7a71e1b8c3ed8519794cac14db598c8",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 0.5 XLM (approved)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 0.5 XLM (승인)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "5000000",
+      "amount_xlm": "0.5",
+      "approved": true,
+      "reason": "None",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "Fills today's daily budget exactly (10 XLM spent)",
+      "note_ko": "오늘 일일 한도를 정확히 채움(10 XLM 사용)"
+    },
+    {
+      "seq": 21,
+      "hash": "6218d49bf5f0b9676d8bbf5c6b64d7b123d1e8b20c46ac217a3969d486cb2924",
+      "ledger": 6475881,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6218d49bf5f0b9676d8bbf5c6b64d7b123d1e8b20c46ac217a3969d486cb2924",
+      "kind": "spend",
+      "label": "Research Agent → Data API (x402 endpoint): 0.1 XLM (denied AmountExceedsDailyLimit)",
+      "label_ko": "리서치 에이전트 → 데이터 API (x402 엔드포인트): 0.1 XLM (거절 AmountExceedsDailyLimit)",
+      "agent_id": "agent-research",
+      "agent_label": "Research Agent",
+      "agent_label_ko": "리서치 에이전트",
+      "merchant_id": "merchant-data-api",
+      "merchant_label": "Data API (x402 endpoint)",
+      "merchant_label_ko": "데이터 API (x402 엔드포인트)",
+      "amount": "1000000",
+      "amount_xlm": "0.1",
+      "approved": false,
+      "reason": "AmountExceedsDailyLimit",
+      "spent_today": "100000000",
+      "daily_remaining": "0",
+      "day": 20814,
+      "expectation_ok": true,
+      "note": "One more attempt after the daily budget is exhausted",
+      "note_ko": "일일 한도 소진 후 추가 결제 시도"
+    },
+    {
+      "seq": 22,
+      "hash": "42b43594d0ee8fb1f0d5cf70a2b0aa3f02704dc0616bf37d8f0a77ce240cb04a",
+      "ledger": 6475882,
+      "status": "SUCCESS",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/42b43594d0ee8fb1f0d5cf70a2b0aa3f02704dc0616bf37d8f0a77ce240cb04a",
+      "kind": "owner",
+      "label": "withdraw 10 XLM (vault → owner)"
+    }
+  ],
+  "snapshot": {
+    "title": "SoroFence testnet deployment",
+    "title_ko": "SoroFence 테스트넷 배포",
+    "token": {
+      "symbol": "XLM",
+      "decimals": 7,
+      "name": "Stellar native asset (via its Stellar Asset Contract)",
+      "name_ko": "스텔라 네이티브 자산 (Stellar Asset Contract 경유)"
+    },
+    "owner": {
+      "id": "owner",
+      "label": "Owner (human)",
+      "label_ko": "소유자(사람)"
+    },
+    "paused": false,
+    "now": 1798403075,
+    "day": 20814,
+    "vault_balance": "785000000",
+    "stats": {
+      "approved_count": "5",
+      "denied_count": "8",
+      "total_spent": "115000000",
+      "total_deposited": "1000000000",
+      "total_withdrawn": "100000000"
+    },
+    "agents": [
+      {
+        "id": "agent-research",
+        "label": "Research Agent",
+        "label_ko": "리서치 에이전트",
+        "address": "GBKTEIYCAOJDH67U4RAA4D6URO6QZVSENOSSLMXHPQI5HGOUEY5DU23V",
+        "policy": {
+          "active": true,
+          "per_tx_limit": "50000000",
+          "daily_limit": "100000000",
+          "allowed_merchants": [
+            "merchant-data-api",
+            "merchant-compute"
+          ],
+          "expires_at": 0
+        },
+        "merchant_labels": [
+          {
+            "id": "merchant-data-api",
+            "label": "Data API (x402 endpoint)",
+            "label_ko": "데이터 API (x402 엔드포인트)"
+          },
+          {
+            "id": "merchant-compute",
+            "label": "GPU Compute (x402 endpoint)",
+            "label_ko": "GPU 컴퓨트 (x402 엔드포인트)"
+          }
+        ],
+        "spent_today": "100000000",
+        "daily_remaining": "0",
+        "day": 20814,
+        "status": "active"
+      },
+      {
+        "id": "agent-outreach",
+        "label": "Outreach Agent",
+        "label_ko": "아웃리치 에이전트",
+        "address": "GAIOBK7DC7HV5GLI3QGJUQQNFUSADAXX54EAYVADTKGA3PITAZDNBQIT",
+        "policy": {
+          "active": false,
+          "per_tx_limit": "20000000",
+          "daily_limit": "40000000",
+          "allowed_merchants": [
+            "merchant-email-api"
+          ],
+          "expires_at": 0
+        },
+        "merchant_labels": [
+          {
+            "id": "merchant-email-api",
+            "label": "Email API (x402 endpoint)",
+            "label_ko": "이메일 API (x402 엔드포인트)"
+          }
+        ],
+        "spent_today": "15000000",
+        "daily_remaining": "25000000",
+        "day": 20814,
+        "status": "revoked"
+      }
+    ],
+    "merchants": [
+      {
+        "id": "merchant-data-api",
+        "label": "Data API (x402 endpoint)",
+        "label_ko": "데이터 API (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-compute",
+        "label": "GPU Compute (x402 endpoint)",
+        "label_ko": "GPU 컴퓨트 (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-email-api",
+        "label": "Email API (x402 endpoint)",
+        "label_ko": "이메일 API (x402 엔드포인트)"
+      },
+      {
+        "id": "merchant-unlisted",
+        "label": "Unlisted merchant",
+        "label_ko": "미등록 가맹점"
+      }
+    ]
+  },
+  "parity": {
+    "total": 26,
+    "passed": 26,
+    "failed": [],
+    "results": [
+      {
+        "id": "approved_within_limits",
+        "passed": true
+      },
+      {
+        "id": "approved_exact_per_tx_limit",
+        "passed": true
+      },
+      {
+        "id": "approved_exact_daily_remaining",
+        "passed": true
+      },
+      {
+        "id": "approved_daily_bucket_rollover",
+        "passed": true
+      },
+      {
+        "id": "approved_at_exact_expiry_timestamp",
+        "passed": true
+      },
+      {
+        "id": "approved_second_allowlisted_merchant",
+        "passed": true
+      },
+      {
+        "id": "denied_vault_paused",
+        "passed": true
+      },
+      {
+        "id": "denied_unregistered_agent",
+        "passed": true
+      },
+      {
+        "id": "denied_revoked_agent",
+        "passed": true
+      },
+      {
+        "id": "denied_policy_expired",
+        "passed": true
+      },
+      {
+        "id": "denied_merchant_not_allowed",
+        "passed": true
+      },
+      {
+        "id": "denied_per_tx_exceeded",
+        "passed": true
+      },
+      {
+        "id": "denied_daily_exceeded",
+        "passed": true
+      },
+      {
+        "id": "denied_daily_overflow",
+        "passed": true
+      },
+      {
+        "id": "denied_vault_insufficient",
+        "passed": true
+      },
+      {
+        "id": "denied_empty_allowlist",
+        "passed": true
+      },
+      {
+        "id": "precedence_paused_over_unregistered",
+        "passed": true
+      },
+      {
+        "id": "precedence_revoked_over_merchant",
+        "passed": true
+      },
+      {
+        "id": "precedence_expired_over_merchant",
+        "passed": true
+      },
+      {
+        "id": "precedence_merchant_over_per_tx",
+        "passed": true
+      },
+      {
+        "id": "precedence_per_tx_over_daily",
+        "passed": true
+      },
+      {
+        "id": "precedence_daily_over_vault",
+        "passed": true
+      },
+      {
+        "id": "denied_unregistered_with_empty_vault",
+        "passed": true
+      },
+      {
+        "id": "denied_when_spent_exceeds_tightened_daily_limit",
+        "passed": true
+      },
+      {
+        "id": "error_zero_amount",
+        "passed": true
+      },
+      {
+        "id": "error_negative_amount",
+        "passed": true
+      }
+    ]
+  },
+  "verification": {
+    "ok": true,
+    "verified_at": "2026-12-27T20:24:51.369Z",
+    "method": "self-check by scripts/deploy-testnet.mjs (transaction receipts + state reads + on-chain parity simulations); re-verify independently with scripts/verify-testnet.mjs",
+    "checks": [
+      {
+        "name": "all transactions SUCCESS",
+        "ok": true,
+        "detail": "22 transactions"
+      },
+      {
+        "name": "spend receipts matched expectations",
+        "ok": true,
+        "detail": "13 spend attempts (5 approved, 8 denied)"
+      },
+      {
+        "name": "approved spends counted on-chain",
+        "ok": true,
+        "detail": "stats.approved_count=5"
+      },
+      {
+        "name": "denied spends counted on-chain",
+        "ok": true,
+        "detail": "stats.denied_count=8"
+      },
+      {
+        "name": "total spent matches approved spends",
+        "ok": true,
+        "detail": "stats.total_spent=115000000 (11.5 XLM)"
+      },
+      {
+        "name": "vault balance matches expected",
+        "ok": true,
+        "detail": "vault_balance=785000000 (78.5 XLM)"
+      },
+      {
+        "name": "submission-independent parity vectors pass on-chain",
+        "ok": true,
+        "detail": "26/26"
+      }
+    ]
+  }
+}

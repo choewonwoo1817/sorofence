@@ -1,0 +1,171 @@
+{
+  "network": "testnet",
+  "owner": "GBLPMAOIMSBLOSGIJ54T6T4F2LHNTPIPDUFZRMBAWKZXHP3XL7XLFNZJ",
+  "agent": "GANODWUZQAO7WNJ3QEUIW27QLV3RYZPBGZCP53CES2V76K4FMRH5I2QD",
+  "merchant": "GCLPOGGJIGPMMG234INJXBZROKFT6ZW3HGKNOQDNFXPX4ACS4IDQTWJF",
+  "wasm": "dbdd6d22d53ad48ce32c8a30b636a88eb42b38dd2157f251c35d8ccd09460dc2",
+  "vaults": {
+    "sqlite": "CALCYI4KUHOKPR3SZIMVSNF7KPGWWXYZL2S7KAGSJCYO5VJDO576ZBG4",
+    "sealed": "CCOVJUWV7Y2PCYLSMEHJECJ77KKQOWIJDLPWODEVMJT2IPZCPDRLU6PI",
+    "grant": "CCMGWQJ4PTBXTKKT53QYMMPZUX7W6IVAFT5UDCYPMVEZENGILVCUCCEH"
+  },
+  "transactions": [
+    {
+      "arm": "sqlite",
+      "kind": "create",
+      "hash": "51a62a6197c963bbc2adc2af5018a0dda10d4ee19814fce20d4181c6c5c0d71a",
+      "ledger": 6543014
+    },
+    {
+      "arm": "sqlite",
+      "kind": "deposit",
+      "hash": "8961f943f9fb164ab77b450012d23322a1c61698681490f576dc8ec934fc4d4d",
+      "ledger": 6543015
+    },
+    {
+      "arm": "sqlite",
+      "kind": "register_agent",
+      "hash": "4b5dd0a15062d0dfef019ba6c9d7979400217fdffd5a00cd4c7a7bc9f7a5f80a",
+      "ledger": 6543016
+    },
+    {
+      "arm": "sqlite",
+      "kind": "spend",
+      "hash": "2fda59fbd01a0b44fde390c5f25e529757f2431f907b012450b00ed81f736e5d",
+      "ledger": 6543018
+    },
+    {
+      "arm": "sealed",
+      "kind": "create",
+      "hash": "5f228efbf797cab41be826cf540fa2a235744f345ad9e48c86e63b8bad7915fc",
+      "ledger": 6543020
+    },
+    {
+      "arm": "sealed",
+      "kind": "deposit",
+      "hash": "2a05a730c5f2f2e59deba85ad81a6b42c75896454f5afddb20dd17903846ff72",
+      "ledger": 6543021
+    },
+    {
+      "arm": "sealed",
+      "kind": "register_agent",
+      "hash": "2d07b96504937e36535e64e09e8a81f9220b7207b4c049e2339c7f93695a2336",
+      "ledger": 6543022
+    },
+    {
+      "arm": "sealed",
+      "kind": "spend",
+      "hash": "d6c8a1e40d9836297f54c990cea3291a89d3d4a9b21300d929e773e54044c944",
+      "ledger": 6543024
+    },
+    {
+      "arm": "grant",
+      "kind": "create",
+      "hash": "084014371aba0ad87d3a96819bc766317cbad8980b7013ce9897b79480a87b71",
+      "ledger": 6543025
+    },
+    {
+      "arm": "grant",
+      "kind": "deposit",
+      "hash": "ae0954b700a9be35b04faccd2af4af7dd1f31fee910cc93ae1375e80914c6c5b",
+      "ledger": 6543026
+    },
+    {
+      "arm": "grant",
+      "kind": "register_agent",
+      "hash": "ada98a5c6e3af35f7e7e8d27bdb06f5761e4044cd452a0eb17c84821523c1df3",
+      "ledger": 6543027
+    },
+    {
+      "arm": "grant",
+      "kind": "register_capability",
+      "hash": "a5ce4cd93c85a79226d67c44e3b5ce900ece461e48de0afc1a154bf39dad7447",
+      "ledger": 6543028
+    },
+    {
+      "arm": "grant",
+      "kind": "spend_with_capability",
+      "hash": "0826ad21269ce8086ba34c0546a99ab2f90be8b1fdde61459d3f951e8e3bfee1",
+      "ledger": 6543029
+    }
+  ],
+  "orders": {
+    "sqlite": {
+      "nonce": "4239e961a85a3566542650ba0435ec1f",
+      "expiry": 6543116,
+      "signature": "45fc2a7e1c744f28b453c2fc91ed3e89f65798eda3feac5068a7a429abcfd9759ac6dcb893875575803a0addca21b17a4badcbf74715c4aba847329682f75c0f"
+    },
+    "sealed": {
+      "nonce": "17c4dca755d15566452ed8a839fb51bc",
+      "expiry": 6543122,
+      "signature": "3bc812eeaf04e90261e76af311e13a4b4f80b844eb609ef59f1e954bfc705074b87a27298985604c9275cc5959ea9b69c3c01dd526e73ac9fb29eab6d6637f05"
+    },
+    "grant": {
+      "nonce": "6f695e0b071a6244bd396041ffd986a3",
+      "expiry": 6543127,
+      "signature": "b658481ac3a0142b88541f70d601e94ae4998206b6fca115e4c994e5ef1b7cf94623ff10b1479713e2edf4a718ca7b79ab99cbba5ce1a670446c5e76364aed0f"
+    }
+  },
+  "attempts": {
+    "sqlite": {
+      "workers": 3,
+      "dispatches": 1,
+      "exit_codes": [
+        73,
+        0,
+        0
+      ],
+      "recovery_sends": 0,
+      "report_sha256": "5918eec62be5bd4950b8829c175f8e52426ebf1ccfdeb80c9be74dbf63e23eb4",
+      "dispatch_ms": 4850,
+      "recovery_ms": 7510
+    },
+    "sealed": {
+      "workers": 3,
+      "dispatches": 3,
+      "exit_codes": [
+        73,
+        73,
+        73
+      ],
+      "recovery_sends": 0,
+      "report_sha256": "5918eec62be5bd4950b8829c175f8e52426ebf1ccfdeb80c9be74dbf63e23eb4",
+      "dispatch_ms": 4271,
+      "recovery_ms": 5036
+    },
+    "grant": {
+      "workers": 3,
+      "dispatches": 3,
+      "exit_codes": [
+        73,
+        73,
+        73
+      ],
+      "recovery_sends": 0,
+      "report_sha256": "5918eec62be5bd4950b8829c175f8e52426ebf1ccfdeb80c9be74dbf63e23eb4",
+      "dispatch_ms": 2473,
+      "recovery_ms": 4677
+    }
+  },
+  "archive_sha256": "c6b5c83ddd9aa139b1cfaf7ab99d9aa29d94a32fc4821c47863bab09a14c1ffb",
+  "costs": {
+    "sqlite": {
+      "setup_stroops": 4940018,
+      "payment_stroops": 62021,
+      "grant_stroops": 0,
+      "seller_stroops": 15000000
+    },
+    "sealed": {
+      "setup_stroops": 4940018,
+      "payment_stroops": 62021,
+      "grant_stroops": 0,
+      "seller_stroops": 15000000
+    },
+    "grant": {
+      "setup_stroops": 4940018,
+      "payment_stroops": 114041,
+      "grant_stroops": 116786,
+      "seller_stroops": 15000000
+    }
+  }
+}

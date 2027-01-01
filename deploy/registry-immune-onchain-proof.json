@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "release": "v10-collective-immune-system",
+  "generated_at": "2026-12-27T20:04:33.174Z",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "status": "VERIFIED",
+  "headline": "After A reported, B and D denied payments one and two ledgers later. C returned InvalidAction in a separate simulation. Its cause is unconfirmed.",
+  "contracts": {
+    "immune_registry": {
+      "name": "SoroFenceImmuneRegistry",
+      "contract_id": "CDSRYQ2FWO6UB74E5E2VMNP63DAP472T7AKAM62TVNNFOYD3VT7KKGZK",
+      "wasm_bytes": 12818,
+      "wasm_sha256": "1f6cec6f4973fe7e6b4934e7dd3f42864d0fa0a6a99da538704057dce0b6e417",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CDSRYQ2FWO6UB74E5E2VMNP63DAP472T7AKAM62TVNNFOYD3VT7KKGZK"
+    },
+    "org_a_sentinel_policy": {
+      "name": "OrbitGuardPolicy (Org A Sentinel)",
+      "contract_id": "CCGETOF24YSEBPRRRYI3JRXSWXLO5MKTMJU5TIW5BIMO422423LZGZAA",
+      "wasm_bytes": 60871,
+      "wasm_sha256": "5c34497c80c18c85bcda5fcc87ea453091a0e0956ab4dfe54c3f0fbe877bf1a1",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CCGETOF24YSEBPRRRYI3JRXSWXLO5MKTMJU5TIW5BIMO422423LZGZAA"
+    },
+    "org_b_zk_budget": {
+      "name": "SoroFenceZKBudget (Org B BN254 ZK)",
+      "contract_id": "CDEIUYDPODHVLBTSVZYFULKBXPER3MLRUGTJ3SZSVHMIL2K5STAY6RVF",
+      "wasm_bytes": 17753,
+      "wasm_sha256": "23c7fbf68d12d3f0330a69b61d7b3b0f14bd3012bfce024914cb2cb74e771b8b",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CDEIUYDPODHVLBTSVZYFULKBXPER3MLRUGTJ3SZSVHMIL2K5STAY6RVF"
+    },
+    "org_c_smart_account": {
+      "name": "SoroFenceSmartAccount v2 (Org C __check_auth)",
+      "contract_id": "CCBWJQSRQP6RLUHDQFXPSSAU2VA3XG3TPIKXXJFXDMG6RLON7CN6HHA7",
+      "wasm_bytes": 18554,
+      "wasm_sha256": "4ff49170ed23ae62b328c62812a82d0fc4c3e93ddfc9d91f5e7e507ac3352154",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CCBWJQSRQP6RLUHDQFXPSSAU2VA3XG3TPIKXXJFXDMG6RLON7CN6HHA7"
+    },
+    "org_d_policy": {
+      "name": "OrbitGuardPolicy (Org D Subscriber)",
+      "contract_id": "CD222OSPT7LO45L4BNOROAYRAEMGK6C3O5DEEFT6LD4FSCHICDA4NRKA",
+      "wasm_bytes": 60871,
+      "wasm_sha256": "5c34497c80c18c85bcda5fcc87ea453091a0e0956ab4dfe54c3f0fbe877bf1a1",
+      "explorer_url": "https://stellar.expert/explorer/testnet/contract/CD222OSPT7LO45L4BNOROAYRAEMGK6C3O5DEEFT6LD4FSCHICDA4NRKA"
+    }
+  },
+  "actors": {
+    "governance": "GBPXFNBZXWNRDSF2NJNNT5O6X67YW4I5CLGELZVBUL6ELYXM2PMVLTGR",
+    "org_a_owner": "GDLEIAUEHDPA3DWK4Q6GOVWVIT625BQQPZTOUMSP3LCXELWWQTJLLT55",
+    "agent_a": "GD7DSXAXYUEV7C6TK2HI64KYAT22KEF2I4KBSUT7LD724RS3PZXAICYT",
+    "agent_b": "GCUKJCJCAPKKWLFRHPM23PD7LQR26WGVL7RFDDIKIFIU3X4P4S4P3NJX",
+    "agent_d": "GCS2XG4SK2RFX2ELT2ASLWSXHJ6QUPDIRYC7MIWLWTJIYMZX75OSP5YI",
+    "attacker_merchant": "GBKZV674PVH64WKP6JP67XTZSV4265BKUTDHWUEOTCNDSLRG7NDF4SLW"
+  },
+  "cross_contract_assertions": {
+    "blocked_before_canary": false,
+    "blocked_after_canary": true,
+    "org_b_zk_auto_blocked_before_bn254": true,
+    "org_c_smart_account_rejected": {
+      "id": "v10-03-orgC-smartaccount-rejected",
+      "expected": "Error(Contract, #23) ImmuneBlocked",
+      "error": "HostError: Error(Auth, InvalidAction)"
+    },
+    "org_d_policy_auto_blocked": true,
+    "governance_clear_restored_normal_spend": true
+  },
+  "registry_stats": {
+    "accredited_vaults": 1,
+    "total_reports": 1,
+    "active_blocks": 0,
+    "cleared_threats": 1
+  },
+  "steps": [
+    {
+      "id": "v10-01-orgA-canary-broadcast",
+      "org": "Org A (OrbitGuardPolicy -> ImmuneRegistry)",
+      "contract_id": "CCGETOF24YSEBPRRRYI3JRXSWXLO5MKTMJU5TIW5BIMO422423LZGZAA",
+      "method": "spend_with_capability",
+      "label": "Org A Canary Trap hit -> atomic cross-contract broadcast to SoroFenceImmuneRegistry (0 XLM moved)",
+      "tx_hash": "4b52433e8ae330c00bfc17b41bcc397a82de0559ca31be5b57881f54cc0d2888",
+      "ledger": 6475638,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/4b52433e8ae330c00bfc17b41bcc397a82de0559ca31be5b57881f54cc0d2888",
+      "fee_charged_stroops": 2010247,
+      "cpu_insns": 3400247,
+      "read_bytes": 0,
+      "write_bytes": 2868,
+      "outcome": "DENIED:CanaryTriggered + IMMUNITY_BROADCAST"
+    },
+    {
+      "id": "v10-02-orgB-zk-auto-immunized",
+      "org": "Org B (SoroFenceZKBudget BN254)",
+      "contract_id": "CDEIUYDPODHVLBTSVZYFULKBXPER3MLRUGTJ3SZSVHMIL2K5STAY6RVF",
+      "method": "spend_with_zk_proof",
+      "label": "Org B BN254 ZK Vault auto-blocks allowlisted Attacker X via cross-contract immunity (0 XLM, ~85M CPU saved)",
+      "tx_hash": "038fb56cfe6d1d9419c491928002add400ade9cd7a5de70f7f0cebe445932d17",
+      "ledger": 6475639,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/038fb56cfe6d1d9419c491928002add400ade9cd7a5de70f7f0cebe445932d17",
+      "fee_charged_stroops": 28893,
+      "cpu_insns": 2125462,
+      "read_bytes": 0,
+      "write_bytes": 544,
+      "outcome": "DENIED:ImmuneBlocked"
+    },
+    {
+      "id": "v10-04-orgD-policy-auto-immunized",
+      "org": "Org D (OrbitGuardPolicy)",
+      "contract_id": "CD222OSPT7LO45L4BNOROAYRAEMGK6C3O5DEEFT6LD4FSCHICDA4NRKA",
+      "method": "spend",
+      "label": "Org D independent Policy Vault auto-blocks allowlisted Attacker X via cross-contract immunity (0 XLM)",
+      "tx_hash": "bd384472a2f5154d84ce7b341e86cfadfa47d340c613a1792bb506d20e0d8bac",
+      "ledger": 6475640,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/bd384472a2f5154d84ce7b341e86cfadfa47d340c613a1792bb506d20e0d8bac",
+      "fee_charged_stroops": 8233,
+      "cpu_insns": 2254042,
+      "read_bytes": 0,
+      "write_bytes": 904,
+      "outcome": "DENIED:ImmuneBlocked"
+    },
+    {
+      "id": "v10-05-governance-clear-threat",
+      "org": "SoroFenceImmuneRegistry",
+      "contract_id": "CDSRYQ2FWO6UB74E5E2VMNP63DAP472T7AKAM62TVNNFOYD3VT7KKGZK",
+      "method": "clear_threat",
+      "label": "Registry governance clears threat (anti-griefing false-positive recovery)",
+      "tx_hash": "520fea6a0a60214f7f6528f3ffcfc8ffc929d93f140e5ef97ecc0055fb37bd87",
+      "ledger": 6475641,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/520fea6a0a60214f7f6528f3ffcfc8ffc929d93f140e5ef97ecc0055fb37bd87",
+      "fee_charged_stroops": 7167,
+      "cpu_insns": 887288,
+      "read_bytes": 0,
+      "write_bytes": 1008,
+      "outcome": "THREAT_CLEARED"
+    },
+    {
+      "id": "v10-06-orgD-resumes-after-clear",
+      "org": "Org D (OrbitGuardPolicy)",
+      "contract_id": "CD222OSPT7LO45L4BNOROAYRAEMGK6C3O5DEEFT6LD4FSCHICDA4NRKA",
+      "method": "spend",
+      "label": "Org D resumes normal 1.0 XLM spend after governance false-positive clearance",
+      "tx_hash": "6d044b86477aa48920cfe4a33006df1e706a4b2cb2945b20d0b8c00893ea1bec",
+      "ledger": 6475642,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/6d044b86477aa48920cfe4a33006df1e706a4b2cb2945b20d0b8c00893ea1bec",
+      "fee_charged_stroops": 355671,
+      "cpu_insns": 2466244,
+      "read_bytes": 144,
+      "write_bytes": 1476,
+      "outcome": "APPROVED"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Render Blueprint — one-click live demo of the SoroFence console (free tier).
+#
+#   Render Dashboard -> New + -> Blueprint -> select the GitHub repository.
+#   Render reads this file, builds ./Dockerfile and deploys the web service.
+#
+# No secrets or environment credentials are required: the console never holds
+# keys and reads Stellar testnet through the public Soroban RPC endpoint.
+# Free instances sleep after inactivity, so the first request can take ~30-60 s.
+services:
+  - type: web
+    name: sorofence-console
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"

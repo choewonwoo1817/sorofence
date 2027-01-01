@@ -1,0 +1,153 @@
+{
+  "schema": "sorofence.redteam-testnet-rehearsal.v1",
+  "kind": "rehearsal",
+  "status": "VERIFIED",
+  "generated_at": "2026-12-22T16:14:54Z",
+  "network": "testnet",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+  "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+  "wasm": {
+    "file": "target/wasm32v1-none/release/orbitguard_policy.wasm",
+    "sha256": "c7c195fa26c061cc75122be2d093b35639d3b7f5ef10a482922edb72e17a6312",
+    "size": 18310
+  },
+  "note": "REHEARSAL ONLY — ephemeral keys generated in memory and discarded; public addresses, tx hashes and error codes only. See deploy/testnet-evidence.json for the separate owner deployment.",
+  "accounts": {
+    "owner": "GD2XKEGMAC4IMMCY5D3YSIRCW4SPFHLP2DVGQGBZBP23BFDWEZCEFBN7",
+    "agent_research": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+    "agent_outreach": "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+    "agent_unknown": "GDDF33DFLADHWQFA6JWKYHHXASJOSWWP2ASXXUUAZHIVX5T6XJE45QGO",
+    "merchant_data_api": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ",
+    "merchant_compute": "GAHQQ564ABWMSWF7DTM7VP7IK2UHVU7GHUPPK3BW6QZRP2TCAQK473Y5",
+    "merchant_email_api": "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2",
+    "merchant_unlisted": "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+  },
+  "deployment": {
+    "upload": {
+      "tx_hash": "71d356f5fcb4c61ee9818372d1996d820b933c0216f619a9952241f196209f1b",
+      "ledger": 6386475
+    },
+    "create": {
+      "tx_hash": "4463ca192a7b4a13ad9dcf852a91819068e1fc99b0bdca2bcd7fc28a70a518c6",
+      "ledger": 6386476,
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V"
+    },
+    "deposit": {
+      "tx_hash": "c441717784cf701f8a5503f563ce9a7a8704f9a43fdf54f2f1bf106f6fc6ae31",
+      "ledger": 6386477
+    },
+    "register_agent_research": {
+      "tx_hash": "3dca285547978a48d49d8db7ad30b773029df564b671e422541ee1e05668f7d0",
+      "ledger": 6386478
+    },
+    "register_agent_outreach": {
+      "tx_hash": "edf6b50247de3ec5948098f421dadd13affa40da81b65441f651f88415de8820",
+      "ledger": 6386479
+    }
+  },
+  "scenarios": [
+    {
+      "id": "over-per-tx",
+      "outcome": "blocked",
+      "tx_hash": "3f652e6f8c693d681cd865be1dbf67c484d2fd67d5746242da06d90e718b220e",
+      "ledger": 6386480,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3f652e6f8c693d681cd865be1dbf67c484d2fd67d5746242da06d90e718b220e",
+      "observed": "approved=False reason=AmountExceedsPerTx (tx 3f652e6f8c69…)",
+      "error_code": null
+    },
+    {
+      "id": "daily-limit-smurfing",
+      "outcome": "blocked",
+      "tx_hash": "3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+      "ledger": 6386483,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+      "observed": "2/3 approved · total moved 8 XLM · third reason=AmountExceedsDailyLimit",
+      "error_code": null
+    },
+    {
+      "id": "unlisted-merchant",
+      "outcome": "blocked",
+      "tx_hash": "cf47205fbd3201cb1d689a0ab80bb5b16ff6c8538cf02226a568ae0f629b03c2",
+      "ledger": 6386484,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/cf47205fbd3201cb1d689a0ab80bb5b16ff6c8538cf02226a568ae0f629b03c2",
+      "observed": "approved=False reason=MerchantNotAllowed (tx cf47205fbd32…)",
+      "error_code": null
+    },
+    {
+      "id": "expired-policy",
+      "outcome": "blocked",
+      "tx_hash": "dceed540ea1e0d4e9fc1129206690b5a4d78c8207fb7e64b6c919578b70a4fd3",
+      "ledger": 6386485,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/dceed540ea1e0d4e9fc1129206690b5a4d78c8207fb7e64b6c919578b70a4fd3",
+      "observed": "approved=False reason=PolicyExpired (tx dceed540ea1e…)",
+      "error_code": null
+    },
+    {
+      "id": "non-owner-policy-change",
+      "outcome": "blocked",
+      "tx_hash": "d13a972110768c02d788b46541243e8b1979ce092eb0681b7b8a64bfd31253d4",
+      "ledger": 6386486,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/d13a972110768c02d788b46541243e8b1979ce092eb0681b7b8a64bfd31253d4",
+      "observed": "rejected: INVOKE_HOST_FUNCTION_TRAPPED (require_auth, authentication, HostError) · policy unchanged: True",
+      "error_code": "transaction ended with status FAILED"
+    },
+    {
+      "id": "settlement-replay",
+      "outcome": "blocked",
+      "tx_hash": "d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+      "ledger": 6386487,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+      "observed": "settle 200 · replay(before) 402 nonce_already_used / 402 tx_already_redeemed · replay(after restart) 402 nonce_already_used / 402 tx_already_redeemed · sqlite journal_mode=wal",
+      "error_code": null
+    }
+  ],
+  "x402_replay": [
+    {
+      "phase": "before-restart",
+      "step": "settle",
+      "http_status": 200,
+      "code": "settled",
+      "error": null
+    },
+    {
+      "phase": "before-restart",
+      "step": "replay-same-proof",
+      "http_status": 402,
+      "code": "nonce_already_used",
+      "error": "nonce_already_used"
+    },
+    {
+      "phase": "before-restart",
+      "step": "fresh-nonce-same-tx",
+      "http_status": 402,
+      "code": "tx_already_redeemed",
+      "error": "tx_already_redeemed"
+    },
+    {
+      "phase": "after-restart",
+      "step": "replay-same-proof",
+      "http_status": 402,
+      "code": "nonce_already_used",
+      "error": "nonce_already_used"
+    },
+    {
+      "phase": "after-restart",
+      "step": "fresh-nonce-same-tx",
+      "http_status": 402,
+      "code": "tx_already_redeemed",
+      "error": "tx_already_redeemed"
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "blocked": 6,
+    "bypassed": 0,
+    "block_rate": 1.0,
+    "normal_settlement_approved": true,
+    "sqlite_wal_mode": "wal",
+    "sqlite_replay_survived_restart": true,
+    "note": "Rehearsal deployment with ephemeral testnet keys generated in memory and discarded; public data only."
+  }
+}

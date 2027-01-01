@@ -1,0 +1,258 @@
+{
+  "schema": "sorofence.v8-onchain-proof.v1",
+  "generated_at": "2026-12-29T17:27:04.630Z",
+  "network": "testnet",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "ephemeral_keys_note": "All Testnet Ed25519 and P-256 Passkey pairs were ephemeral in-memory keys; zero secrets written.",
+  "policy_v8": {
+    "contract_id": "CA5I6EQHMKJCS7A6ERROL6YECFF5HBKVX2PPFAWMQUZS6SOPWRUHMJBZ",
+    "explorer_url": "https://stellar.expert/explorer/testnet/contract/CA5I6EQHMKJCS7A6ERROL6YECFF5HBKVX2PPFAWMQUZS6SOPWRUHMJBZ",
+    "owner": "GCRKJFKZZPUX65OISMHUOZOCCHLEJ724JXBFTF6GVPWB5S3EDHFWSJSV",
+    "agent": "GCDO3742APM4FYRGK3KB37HHVRYFYKMLLYJE5LQWRRTCEPIUYEIS57XY",
+    "cosigner_ed25519_pubkey_hex": "379c3fa9c45eead3b5ed7b0bc2e61e18a21732d3616a5813178387d0dd89f22c",
+    "plaintext_allowed_merchants_count": 0,
+    "merkle_tree_merchants_count": 4,
+    "merkle_root_hex": "ea67b3ed202aa445761be4d3b3c310c71329f1381721c49350f775e6828b7095",
+    "cosign_digest_hex": "d830f006c212223fdd2772df5a4ff544eaab43b4d46ed7e7a8163ecb0e6ae5b8",
+    "cosign_digest_onchain_matched": true,
+    "audit_head_seq": 5,
+    "audit_head_hex": "caa98619f418510cdfa1e92bbd20ed282e27702ccd2ebc68deac399d61a64988",
+    "wasm": {
+      "size": 61707,
+      "sha256": "bb5e167b0f8deea73647d08739707cec355469be8979777297ab5d527ed18ab3"
+    },
+    "steps": [
+      {
+        "id": "v8-01-set-merkle-root",
+        "label": "Owner commits 32-byte Merkle-Blind merchant root (no stored plaintext allowlist)",
+        "method": "set_merchant_merkle_root",
+        "tx_hash": "c64b3381792287d5a8d60957472f9c5e26895a254454d44499a1cc587c238f82",
+        "ledger": 6508298,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/c64b3381792287d5a8d60957472f9c5e26895a254454d44499a1cc587c238f82",
+        "outcome": "MERKLE_ROOT_SET",
+        "fee_charged_stroops": 525299,
+        "cpu_insns": 1002093,
+        "read_bytes": 0,
+        "write_bytes": 180
+      },
+      {
+        "id": "v8-02-merkle-approved",
+        "label": "Agent spends 1 XLM via O(log N) Merkle-Blind proof (no stored plaintext allowlist)",
+        "method": "spend_guarded",
+        "tx_hash": "a10b85f344d08505e035f07c2f5ab086bd6eeef25079730e1344d47a686a9394",
+        "ledger": 6508299,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/a10b85f344d08505e035f07c2f5ab086bd6eeef25079730e1344d47a686a9394",
+        "outcome": "APPROVED",
+        "fee_charged_stroops": 604435,
+        "cpu_insns": 2185989,
+        "read_bytes": 144,
+        "write_bytes": 1400
+      },
+      {
+        "id": "v8-03-merkle-rogue-denied",
+        "label": "Rogue merchant with stolen proof denied non-silently (MerkleProofInvalid, 0 XLM)",
+        "method": "spend_guarded",
+        "tx_hash": "649dcd22ccda08202b0dfa2da0238750e343b15ae15ae4c140e945c3461deca1",
+        "ledger": 6508300,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/649dcd22ccda08202b0dfa2da0238750e343b15ae15ae4c140e945c3461deca1",
+        "outcome": "DENIED:MerkleProofInvalid",
+        "fee_charged_stroops": 8745,
+        "cpu_insns": 1803009,
+        "read_bytes": 0,
+        "write_bytes": 828
+      },
+      {
+        "id": "v8-04-configure-cosigner",
+        "label": "Owner arms Tier-2 Semantic Firewall Ed25519 co-signer (fast_lane = 1 XLM)",
+        "method": "configure_cosigner",
+        "tx_hash": "4d2cafeccc0b5b8ea6afd1e86eac5bc07bcdbe5cd1d46d2d4ff7351c1906a677",
+        "ledger": 6508301,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/4d2cafeccc0b5b8ea6afd1e86eac5bc07bcdbe5cd1d46d2d4ff7351c1906a677",
+        "outcome": "COSIGNER_ARMED",
+        "fee_charged_stroops": 768183,
+        "cpu_insns": 1033119,
+        "read_bytes": 0,
+        "write_bytes": 264
+      },
+      {
+        "id": "v8-05-tier2-missing-cosign",
+        "label": "Tier-2 spend (3 XLM > 1 XLM fast-lane) without co-signer denied (CosignerRequired)",
+        "method": "spend_guarded",
+        "tx_hash": "5e7cf597c06d636452e25943ae440e2d252ce762000929979f9ef9a3efc0c02d",
+        "ledger": 6508302,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/5e7cf597c06d636452e25943ae440e2d252ce762000929979f9ef9a3efc0c02d",
+        "outcome": "DENIED:CosignerRequired",
+        "fee_charged_stroops": 9057,
+        "cpu_insns": 1998765,
+        "read_bytes": 0,
+        "write_bytes": 828
+      },
+      {
+        "id": "v8-06-tier2-cosigned-approved",
+        "label": "Tier-2 spend (3 XLM) approved with Merkle-Blind proof + Semantic Firewall Ed25519 co-sign",
+        "method": "spend_guarded",
+        "tx_hash": "60a0dd27c39888ee0f3bcd73c273f1a100973a02d59d333511d8de3a32c5438e",
+        "ledger": 6508303,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/60a0dd27c39888ee0f3bcd73c273f1a100973a02d59d333511d8de3a32c5438e",
+        "outcome": "APPROVED",
+        "fee_charged_stroops": 618192,
+        "cpu_insns": 3252740,
+        "read_bytes": 144,
+        "write_bytes": 1608
+      },
+      {
+        "id": "v8-07-tier2-cosign-replayed",
+        "label": "Replaying consumed Tier-2 Ed25519 co-signature blocked (CosignerReplayed, 0 XLM)",
+        "method": "spend_guarded",
+        "tx_hash": "a723e0be9ad62878a37da4a41ab88a4c7894829e8187259b38a574dbea312cec",
+        "ledger": 6508304,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/a723e0be9ad62878a37da4a41ab88a4c7894829e8187259b38a574dbea312cec",
+        "outcome": "DENIED:CosignerReplayed",
+        "fee_charged_stroops": 9652,
+        "cpu_insns": 2121407,
+        "read_bytes": 0,
+        "write_bytes": 828
+      }
+    ]
+  },
+  "smart_account_v2": {
+    "contract_id": "CAPWJWP4YVYJGXN23LTEFZWZJZXY23XDXDXK4ASZDKKQUU3S5UTWA6ET",
+    "explorer_url": "https://stellar.expert/explorer/testnet/contract/CAPWJWP4YVYJGXN23LTEFZWZJZXY23XDXDXK4ASZDKKQUU3S5UTWA6ET",
+    "owner_ed25519_pubkey_hex": "868db1548da52e366f9860576306745685c97fd503d57d8ae22bbbf6a95bad1f",
+    "owner_passkey_secp256r1_sec1_hex": "049e98593323e9ddc15513353ccc13da69a14ee01284f583db8ab67ce9e39245c812a17e61f0d0871d6e3aa9d9464d25c9107c54ccaa0bf377d783407cacf45721",
+    "session_ed25519_pubkey_hex": "91863845df381024b42935b43fc4bb26837cdfac4efcad64f216ab8b2fc8efa5",
+    "facilitator": "GBCL7EATTRYKHKK4JYTMV4N73A55QJS2ROQRASKX2LMQFEYBVWIU3IJL",
+    "merchant": "GAQHNVI44VRH2HHJ5VIWWLONGJWBN6XQQW5LPUNVMNLBFZLI6OLBQINJ",
+    "fund_tx_hash": "7301d6baaf4f0345cfd1c35d086ddfa9775b8b1843a754c31b5b361a474c7396",
+    "wasm": {
+      "size": 28353,
+      "sha256": "7133f03433b91b8fe59fba7cd3dd5bc254bea8c4274523d182094d1b5be36fd5"
+    },
+    "steps": [
+      {
+        "id": "sa-v8-01-attach-passkey",
+        "label": "Owner Ed25519 attaches 65-byte SEC1 P-256 Passkey via __check_auth",
+        "method": "set_owner_passkey",
+        "signer_mode": "OwnerEd25519",
+        "tx_hash": "fb7ad6ebc526774be50d0cb633eac1916927d8a45526894c5814ffcff61616f7",
+        "ledger": 6508308,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/fb7ad6ebc526774be50d0cb633eac1916927d8a45526894c5814ffcff61616f7",
+        "outcome": "AUTHORIZED_BY___check_auth(OwnerEd25519)",
+        "fee_charged_stroops": 319041,
+        "cpu_insns": 2233666,
+        "read_bytes": 0,
+        "write_bytes": 392
+      },
+      {
+        "id": "sa-v8-01b-bind-webauthn",
+        "label": "Owner binds WebAuthn RP ID, origin and mandatory UP/UV",
+        "method": "set_webauthn_policy",
+        "signer_mode": "OwnerEd25519",
+        "tx_hash": "9768327ca7c39660ba181e3aab79f8ef359c0969cd5cfb5ba60df48c447e4c9a",
+        "ledger": 6508309,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/9768327ca7c39660ba181e3aab79f8ef359c0969cd5cfb5ba60df48c447e4c9a",
+        "outcome": "AUTHORIZED_BY___check_auth(OwnerEd25519)",
+        "fee_charged_stroops": 480564,
+        "cpu_insns": 2133848,
+        "read_bytes": 0,
+        "write_bytes": 556
+      },
+      {
+        "id": "sa-v8-02-webauthn-add-session",
+        "label": "Software-generated WebAuthn assertion (native secp256r1_verify) grants scoped AI Ed25519 session key",
+        "method": "add_session_key",
+        "signer_mode": "WebAuthn_secp256r1",
+        "tx_hash": "e3faca8ad874f40d821b9f8db50416e13f06a9abd0da21b21f766b53433bc48c",
+        "ledger": 6508310,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/e3faca8ad874f40d821b9f8db50416e13f06a9abd0da21b21f766b53433bc48c",
+        "outcome": "AUTHORIZED_BY___check_auth(WebAuthn_secp256r1)",
+        "fee_charged_stroops": 1235334,
+        "cpu_insns": 4850274,
+        "read_bytes": 0,
+        "write_bytes": 496
+      },
+      {
+        "id": "sa-v8-03-session-x402-transfer",
+        "label": "Passkey-granted AI Ed25519 session key authorizes native SEP-41 XLM transfer (1.5 XLM)",
+        "method": "transfer",
+        "signer_mode": "AgentSessionEd25519",
+        "tx_hash": "124c914eb22cb4e66586a8febf211e2242c70d2c8e49019ef3ad2ac5a90a650e",
+        "ledger": 6508311,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/124c914eb22cb4e66586a8febf211e2242c70d2c8e49019ef3ad2ac5a90a650e",
+        "outcome": "AUTHORIZED_BY___check_auth(AgentSessionEd25519)",
+        "fee_charged_stroops": 613958,
+        "cpu_insns": 2049127,
+        "read_bytes": 144,
+        "write_bytes": 648
+      },
+      {
+        "id": "sa-v8-04-passkey-emergency-pause",
+        "label": "Software-generated WebAuthn assertion (native secp256r1_verify) triggers emergency pause via __check_auth",
+        "method": "set_paused",
+        "signer_mode": "WebAuthn_secp256r1",
+        "tx_hash": "96674401c270e14a72eacc2e211eb562061e17d630589f658b17b6d0f3e56f09",
+        "ledger": 6508312,
+        "status": "SUCCESS",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/96674401c270e14a72eacc2e211eb562061e17d630589f658b17b6d0f3e56f09",
+        "outcome": "AUTHORIZED_BY___check_auth(WebAuthn_secp256r1)",
+        "fee_charged_stroops": 8630,
+        "cpu_insns": 4652447,
+        "read_bytes": 0,
+        "write_bytes": 556
+      }
+    ],
+    "rejected_simulations": [
+      {
+        "id": "sa-v8-05-webauthn-replay-rejected",
+        "expected": "WebAuthnChallengeMismatch (#22)",
+        "error": "HostError: Error(Auth, InvalidAction)",
+        "expected_code_observed": false,
+        "latest_ledger": 6508312,
+        "diagnostic_error": "HostError: Error(Auth, InvalidAction)",
+        "diagnostic_events_xdr": [
+          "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"
+        ]
+      },
+      {
+        "id": "sa-v8-06-session-self-escalation-rejected",
+        "expected": "SelfCallForbidden (#9)",
+        "error": "HostError: Error(Auth, InvalidAction)",
+        "expected_code_observed": false,
+        "latest_ledger": 6508311,
+        "diagnostic_error": "HostError: Error(Auth, InvalidAction)",
+        "diagnostic_events_xdr": [
+          "AAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAADwAAAAdmbl9jYWxsAAAAAA0AAAAgH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAAPAAAACnNldF9wYXVzZWQAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAACAAAAAAAAAAMAAAAPAAAAB2ZuX2NhbGwAAAAADQAAACAfZNn8xXCTXbra5kLm2U5vjW7juO6uAlkalQpTcu0nYAAAAA8AAAAMX19jaGVja19hdXRoAAAAEAAAAAEAAAADAAAADQAAACB/SC+YoXedPOB/76aa7EoWV/aGLhxkbINQGxYVzMIIRgAAABAAAAABAAAAAwAAAA8AAAAHRWQyNTUxOQAAAAANAAAAIJGGOEXfOBAktCk1tD/EuyaDfN+sTvytZPIWq4svyO+lAAAADQAAAEDY34AyceQQH3kC+qLTAuluXTyJrl0xv5qYf7KvwvGV5wXytAeL6Uub0Q0NYwa5vNMHmCno/zxGWZbZxkBQWwwJAAAAEAAAAAEAAAABAAAAEAAAAAEAAAACAAAADwAAAAhDb250cmFjdAAAABEAAAABAAAAAwAAAA8AAAAEYXJncwAAABAAAAABAAAAAQAAAAAAAAAAAAAADwAAAAhjb250cmFjdAAAABIAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAAPAAAAB2ZuX25hbWUAAAAADwAAAApzZXRfcGF1c2VkAAA=",
+          "AAAAAAAAAAAAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAAAAJAAAADgAAADZlc2NhbGF0aW5nIE9rKFNjRXJyb3JUeXBlOjpDb250cmFjdCkgZnJhbWUtZXhpdCB0byBFcnIAAA==",
+          "AAAAAAAAAAAAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAkAAAAGAAAAEAAAAAEAAAADAAAADgAAAChmYWlsZWQgYWNjb3VudCBhdXRoZW50aWNhdGlvbiB3aXRoIGVycm9yAAAAEgAAAAEfZNn8xXCTXbra5kLm2U5vjW7juO6uAlkalQpTcu0nYAAAAAIAAAAAAAAACQ==",
+          "AAAAAAAAAAAAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAkAAAAGAAAADgAAAEhlc2NhbGF0aW5nIGVycm9yIHRvIFZNIHRyYXAgZnJvbSBmYWlsZWQgaG9zdCBmdW5jdGlvbiBjYWxsOiByZXF1aXJlX2F1dGg=",
+          "AAAAAAAAAAAAAAABH2TZ/MVwk1262uZC5tlOb41u47jurgJZGpUKU3LtJ2AAAAACAAAAAAAAAAEAAAAPAAAAA2xvZwAAAAAQAAAAAQAAAAMAAAAOAAAAHlZNIGNhbGwgdHJhcHBlZCB3aXRoIEhvc3RFcnJvcgAAAAAADwAAAApzZXRfcGF1c2VkAAAAAAACAAAACQAAAAY="
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total_txs": 12,
+    "policy_v8_txs": 7,
+    "smart_account_v2_txs": 5,
+    "rejected_simulations": 2,
+    "all_success": true
+  }
+}

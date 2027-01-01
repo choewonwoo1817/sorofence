@@ -1,0 +1,405 @@
+{
+  "network": "testnet",
+  "owner": "GAFRTZUSEDXJZC622MIRGY466ZXPIHVA5APCBKG4BI5EKYXGW6FLV2PB",
+  "agent": "GBD7ZYBFEFHXNOG2ZDGZ2VSFRGN6QNUNLIZJ6KDVF4N6LUKR5RUY6P3F",
+  "merchant": "GA7DELDHSEGUMDOPG4NI5OC2ZQUFD7SYI67SGYE4RLUHGQ2MJ4RDY7PV",
+  "wasm": {
+    "control": "bb5e167b0f8deea73647d08739707cec355469be8979777297ab5d527ed18ab3",
+    "optimized": "dbdd6d22d53ad48ce32c8a30b636a88eb42b38dd2157f251c35d8ccd09460dc2"
+  },
+  "vaults": {
+    "basic": "CBQKP57JPINTTRHF7JTJUJJLIG27WO6XHREJYOV2U5LGQXK4XUF7MNFO",
+    "control": "CAP5RTQKOSPY4ATTME5YUU6LCLALFOKHVC4CD3JWL5OWYED2S27U5MGA",
+    "optimized": "CBNZHJ2BU2GCSOUOV2M6SRFXTKKEHHD4M25AEPNNJDO2WJHURVC7MXMV"
+  },
+  "transactions": [
+    {
+      "kind": "upload",
+      "label": "control 0",
+      "hash": "459fa854698b920bc907e3f07982ecb3dec2ff9f486b84fa850525a16a245e37",
+      "ledger": 6508808,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/459fa854698b920bc907e3f07982ecb3dec2ff9f486b84fa850525a16a245e37",
+      "arm": "control",
+      "trial": 0,
+      "elapsed_ms": 3919
+    },
+    {
+      "kind": "upload",
+      "label": "optimized 0",
+      "hash": "016c81f2a5ad0784f94be2253895e9e711b053231321025b5d78f4d21e5fac84",
+      "ledger": 6508809,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/016c81f2a5ad0784f94be2253895e9e711b053231321025b5d78f4d21e5fac84",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 5504
+    },
+    {
+      "kind": "create",
+      "label": "basic 0",
+      "hash": "dac68404e41e5dc343573b113e9d0c2c204ae9d8b0d171351650f78fe6815cb8",
+      "ledger": 6508810,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/dac68404e41e5dc343573b113e9d0c2c204ae9d8b0d171351650f78fe6815cb8",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 4314
+    },
+    {
+      "kind": "deposit",
+      "label": "basic 0",
+      "hash": "07cd2a7255a37d72e4a123888461d33bc84da9887afcd02af37abeaa4e8ae4a5",
+      "ledger": 6508811,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/07cd2a7255a37d72e4a123888461d33bc84da9887afcd02af37abeaa4e8ae4a5",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 4468
+    },
+    {
+      "kind": "register_agent",
+      "label": "basic 0",
+      "hash": "1db89b861a4ffcabcae72f35a7bd32a03ed8a5ff01cd4e68241bbe394974799c",
+      "ledger": 6508812,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/1db89b861a4ffcabcae72f35a7bd32a03ed8a5ff01cd4e68241bbe394974799c",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 5545
+    },
+    {
+      "kind": "create",
+      "label": "control 0",
+      "hash": "05ba2352794b545f55af9f9c3488efdd0f47f74298515dfee7368c9bfb79ac93",
+      "ledger": 6508813,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/05ba2352794b545f55af9f9c3488efdd0f47f74298515dfee7368c9bfb79ac93",
+      "arm": "control",
+      "trial": 0,
+      "elapsed_ms": 4329
+    },
+    {
+      "kind": "deposit",
+      "label": "control 0",
+      "hash": "f997290235c2f7b258a3ad47190a3ac5d4ba88ad72e2161a8de97ac53c3c450c",
+      "ledger": 6508814,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f997290235c2f7b258a3ad47190a3ac5d4ba88ad72e2161a8de97ac53c3c450c",
+      "arm": "control",
+      "trial": 0,
+      "elapsed_ms": 5559
+    },
+    {
+      "kind": "register_agent",
+      "label": "control 0",
+      "hash": "a0eb4e6d1e5a563d078939ea0320ad8f010ed6d3e9e100254d4b437f895ed94e",
+      "ledger": 6508815,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a0eb4e6d1e5a563d078939ea0320ad8f010ed6d3e9e100254d4b437f895ed94e",
+      "arm": "control",
+      "trial": 0,
+      "elapsed_ms": 4310
+    },
+    {
+      "kind": "create",
+      "label": "optimized 0",
+      "hash": "74bfe6ccf46e59e11647fd61fb0ef718e37f5d43d5c086df53adac700df2c383",
+      "ledger": 6508816,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/74bfe6ccf46e59e11647fd61fb0ef718e37f5d43d5c086df53adac700df2c383",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 4316
+    },
+    {
+      "kind": "deposit",
+      "label": "optimized 0",
+      "hash": "7b75f46959b8c764d449ed9af0339bdbbc0dc8cd46fe93e884ecc5ceb7401ca9",
+      "ledger": 6508817,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7b75f46959b8c764d449ed9af0339bdbbc0dc8cd46fe93e884ecc5ceb7401ca9",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 5520
+    },
+    {
+      "kind": "register_agent",
+      "label": "optimized 0",
+      "hash": "ae2e3b609f0b429a1c545cacf8545547c866e36dd6d91de42152c9696212db42",
+      "ledger": 6508818,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ae2e3b609f0b429a1c545cacf8545547c866e36dd6d91de42152c9696212db42",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 4320
+    },
+    {
+      "kind": "spend",
+      "label": "basic 1",
+      "hash": "3043d034209c2dbbf1ed37fc0ba3f2aaa48a0a024b2670f3a5ea68c2d2a362ed",
+      "ledger": 6508819,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3043d034209c2dbbf1ed37fc0ba3f2aaa48a0a024b2670f3a5ea68c2d2a362ed",
+      "arm": "basic",
+      "trial": 1,
+      "elapsed_ms": 4343
+    },
+    {
+      "kind": "register_capability",
+      "label": "control 1",
+      "hash": "ecbb4798f9207fe387bd12e530be7ac81c884a849fedeaea63e5ec75264019d5",
+      "ledger": 6508820,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ecbb4798f9207fe387bd12e530be7ac81c884a849fedeaea63e5ec75264019d5",
+      "arm": "control",
+      "trial": 1,
+      "elapsed_ms": 4343
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 1",
+      "hash": "094bc9eb4a45d36a2cf68985adfbed6b691f8f6369e753837f1f68f1d1b5f721",
+      "ledger": 6508821,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/094bc9eb4a45d36a2cf68985adfbed6b691f8f6369e753837f1f68f1d1b5f721",
+      "arm": "control",
+      "trial": 1,
+      "elapsed_ms": 4361
+    },
+    {
+      "kind": "register_capability",
+      "label": "optimized 1",
+      "hash": "c287da652a628915feda78c90634746894609052e64313d5a333b2bee12e46d5",
+      "ledger": 6508822,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c287da652a628915feda78c90634746894609052e64313d5a333b2bee12e46d5",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 5552
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 1",
+      "hash": "689b8ced331a32d3ace162450ad82ffe31b74166418bd4c12e7ba5e2b50c9363",
+      "ledger": 6508823,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/689b8ced331a32d3ace162450ad82ffe31b74166418bd4c12e7ba5e2b50c9363",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 4340
+    },
+    {
+      "kind": "register_capability",
+      "label": "control 2",
+      "hash": "a2925abe82ffa297633c51bc7c6db54ad28d811d108dc65d00d9fdc2efc1c31a",
+      "ledger": 6508824,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a2925abe82ffa297633c51bc7c6db54ad28d811d108dc65d00d9fdc2efc1c31a",
+      "arm": "control",
+      "trial": 2,
+      "elapsed_ms": 4352
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 2",
+      "hash": "e6b7017de5a188abc6c4ae0074ac047c29044f43d4696ce46d414ff38a63b58f",
+      "ledger": 6508825,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/e6b7017de5a188abc6c4ae0074ac047c29044f43d4696ce46d414ff38a63b58f",
+      "arm": "control",
+      "trial": 2,
+      "elapsed_ms": 4339
+    },
+    {
+      "kind": "register_capability",
+      "label": "optimized 2",
+      "hash": "7cbd8afc1f574efab5c2cc3f39a6c71a2add593118f0725a792292b999f2f241",
+      "ledger": 6508828,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7cbd8afc1f574efab5c2cc3f39a6c71a2add593118f0725a792292b999f2f241",
+      "arm": "optimized",
+      "trial": 2,
+      "elapsed_ms": 15305
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 2",
+      "hash": "6f171cfb37f42c01123e4db4bfcc885e19cc74652f41792e1a9b0b2343903386",
+      "ledger": 6508829,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6f171cfb37f42c01123e4db4bfcc885e19cc74652f41792e1a9b0b2343903386",
+      "arm": "optimized",
+      "trial": 2,
+      "elapsed_ms": 4338
+    },
+    {
+      "kind": "spend",
+      "label": "basic 2",
+      "hash": "dae84f973dabe1aa227d27d28e0c622cb4963a176e980e06ef1cbde6bc654675",
+      "ledger": 6508830,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/dae84f973dabe1aa227d27d28e0c622cb4963a176e980e06ef1cbde6bc654675",
+      "arm": "basic",
+      "trial": 2,
+      "elapsed_ms": 4315
+    },
+    {
+      "kind": "register_capability",
+      "label": "optimized 3",
+      "hash": "ceffb13520fcf4b6cd79f03eb7e16b181b66a7f50264282cc42260134fc26180",
+      "ledger": 6508831,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ceffb13520fcf4b6cd79f03eb7e16b181b66a7f50264282cc42260134fc26180",
+      "arm": "optimized",
+      "trial": 3,
+      "elapsed_ms": 4308
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 3",
+      "hash": "338a5e53c298f5df611af8e9d004f45bb90bf381eb8a1f743494152c4904349e",
+      "ledger": 6508832,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/338a5e53c298f5df611af8e9d004f45bb90bf381eb8a1f743494152c4904349e",
+      "arm": "optimized",
+      "trial": 3,
+      "elapsed_ms": 4329
+    },
+    {
+      "kind": "spend",
+      "label": "basic 3",
+      "hash": "3d4c20bf6f7a1781d8ead7838765cbc8ff0f59ac7e7226d78b0fe3acd33a93e9",
+      "ledger": 6508833,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3d4c20bf6f7a1781d8ead7838765cbc8ff0f59ac7e7226d78b0fe3acd33a93e9",
+      "arm": "basic",
+      "trial": 3,
+      "elapsed_ms": 5584
+    },
+    {
+      "kind": "register_capability",
+      "label": "control 3",
+      "hash": "1ec1657408d07c8a5e736d38c897d0a72c53df4eb0798904ddbdc7ab66ac83b3",
+      "ledger": 6508834,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/1ec1657408d07c8a5e736d38c897d0a72c53df4eb0798904ddbdc7ab66ac83b3",
+      "arm": "control",
+      "trial": 3,
+      "elapsed_ms": 4312
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 3",
+      "hash": "3b66ba1fe1b2e04523db83a17a0e1d78a1658ef49d789a3612816f3961d6b421",
+      "ledger": 6508835,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3b66ba1fe1b2e04523db83a17a0e1d78a1658ef49d789a3612816f3961d6b421",
+      "arm": "control",
+      "trial": 3,
+      "elapsed_ms": 5571
+    },
+    {
+      "kind": "spend",
+      "label": "basic 4",
+      "hash": "ea7b14d89a81f05d73fc3aaa76b1465f8ae2e4d7f44e7ff097d4eea26e861974",
+      "ledger": 6508836,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ea7b14d89a81f05d73fc3aaa76b1465f8ae2e4d7f44e7ff097d4eea26e861974",
+      "arm": "basic",
+      "trial": 4,
+      "elapsed_ms": 3151
+    },
+    {
+      "kind": "spend",
+      "label": "basic 4",
+      "hash": "f2f46a6ffc5192dbec604a729eae0c12597079d706d76c43f00359f5f527728a",
+      "ledger": 6508837,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f2f46a6ffc5192dbec604a729eae0c12597079d706d76c43f00359f5f527728a",
+      "arm": "basic",
+      "trial": 4,
+      "elapsed_ms": 5543
+    },
+    {
+      "kind": "spend",
+      "label": "basic 4",
+      "hash": "49b2fcfd4a93f931f04b3f9b05f8c37d7eaa3d03ffc00821c9c3dd0702e625c0",
+      "ledger": 6508838,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/49b2fcfd4a93f931f04b3f9b05f8c37d7eaa3d03ffc00821c9c3dd0702e625c0",
+      "arm": "basic",
+      "trial": 4,
+      "elapsed_ms": 4327
+    },
+    {
+      "kind": "register_capability",
+      "label": "control 4",
+      "hash": "d036d9d3d4d9fd556607d31d01c8b335ffcfb4547886618cbfca98df62ea08a6",
+      "ledger": 6508839,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d036d9d3d4d9fd556607d31d01c8b335ffcfb4547886618cbfca98df62ea08a6",
+      "arm": "control",
+      "trial": 4,
+      "elapsed_ms": 5545
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 4",
+      "hash": "daf836c917ff1438d6c3b0fb3f4f5535ef5b7091b78ce9eaeb842d5f039c75ec",
+      "ledger": 6508840,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/daf836c917ff1438d6c3b0fb3f4f5535ef5b7091b78ce9eaeb842d5f039c75ec",
+      "arm": "control",
+      "trial": 4,
+      "elapsed_ms": 4330
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 4",
+      "hash": "84c2790b248e5cd1c259a4a8b7901bd10a703f50df85a520ffb3fc0909b7aebd",
+      "ledger": 6508841,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/84c2790b248e5cd1c259a4a8b7901bd10a703f50df85a520ffb3fc0909b7aebd",
+      "arm": "control",
+      "trial": 4,
+      "elapsed_ms": 4349
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "control 4",
+      "hash": "398bc305cfb35541615a4303f8b77fa77cad3e429a1dfedff5329a4abb4d83c4",
+      "ledger": 6508842,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/398bc305cfb35541615a4303f8b77fa77cad3e429a1dfedff5329a4abb4d83c4",
+      "arm": "control",
+      "trial": 4,
+      "elapsed_ms": 5568
+    },
+    {
+      "kind": "register_capability",
+      "label": "optimized 4",
+      "hash": "4e792cb551a3340b2ac99a5a9f6df8a66f86827444858e91417d416441d3971a",
+      "ledger": 6508843,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4e792cb551a3340b2ac99a5a9f6df8a66f86827444858e91417d416441d3971a",
+      "arm": "optimized",
+      "trial": 4,
+      "elapsed_ms": 4316
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 4",
+      "hash": "ec6861a1838c8f41febd6030475260cb8048de51772d82059504b243ce82a925",
+      "ledger": 6508844,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ec6861a1838c8f41febd6030475260cb8048de51772d82059504b243ce82a925",
+      "arm": "optimized",
+      "trial": 4,
+      "elapsed_ms": 4694
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 4",
+      "hash": "612e34bbeb85b4c620785e70ccc9b04ecf09b9a734e0c760c70fc122433f2969",
+      "ledger": 6508845,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/612e34bbeb85b4c620785e70ccc9b04ecf09b9a734e0c760c70fc122433f2969",
+      "arm": "optimized",
+      "trial": 4,
+      "elapsed_ms": 4308
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 4",
+      "hash": "4e0c4605101b7117f094d96d5cf75b096c7551941e8a27ae2cc8c0b00f04ddd0",
+      "ledger": 6508846,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4e0c4605101b7117f094d96d5cf75b096c7551941e8a27ae2cc8c0b00f04ddd0",
+      "arm": "optimized",
+      "trial": 4,
+      "elapsed_ms": 5527
+    }
+  ],
+  "orders": [
+    {
+      "nonce": "77a4acf498ad0134d101a2dcd8ae3938",
+      "expiry": 6508868
+    },
+    {
+      "nonce": "21a78569790b2aaa2eb89d18544e0571",
+      "expiry": 6508873
+    },
+    {
+      "nonce": "c93fb71a10ea629d6fa713b9a8d496b3",
+      "expiry": 6508880
+    },
+    {
+      "nonce": "640bc5b25efa178b592e9c70d20ef2db",
+      "expiry": 6508885
+    }
+  ]
+}

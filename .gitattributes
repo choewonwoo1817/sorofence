@@ -1,0 +1,14 @@
+# Keep source, shell scripts and prebuilt UI files identical across checkouts.
+* text=auto eol=lf
+
+# Preserve the original bytes of recorded transactions and generated reports.
+deploy/*.json -text whitespace=cr-at-eol
+evaluation/REPORT.md -text
+evaluation/results.* -text
+redteam/results/* -text whitespace=cr-at-eol
+
+*.woff2 binary
+*.png binary
+*.mp4 binary
+*.zip binary
+*.gz binary

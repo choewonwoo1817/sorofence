@@ -1,0 +1,3 @@
+order,approved,requested,status,transfer,delivery,unit,paid,recovered,fees,review_cost,review_seconds,wait_ms
+one,B,A,declined,,,usd_cents,,,4,1,3,120
+one,B,B,settled,second,received,usd_cents,100,0,4,1,3,120

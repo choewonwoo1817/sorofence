@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/Dexter-DAO/dexter-x402-sdk/blob/06c49daa4db5411a49c26f95e082fbc4be511fc7/FINDINGS-pay-timeout-double-charge-2026-05-21.md",
+  "network": "Base",
+  "receipts": [
+    {
+      "transactionHash": "0x9c2001108c46d8b5a048897e4e604ff7a1b5dbe654089c214226c679b32e09d0",
+      "blockNumber": "0x2c1fd57",
+      "blockHash": "0x1c0e35b5ce81eabbef6483d75f58e472a149612d6adb5bdf81ba819dd3a48a55",
+      "status": "0x1",
+      "transfer": {
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000e1b4eec2f02c8e55d5d68e2fd060cd282923e73d",
+          "0x00000000000000000000000029322ea7ecb34aa6164cb2ddeb9ce650902e4f60"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000000000000003d090",
+        "logIndex": "0x12e"
+      }
+    },
+    {
+      "transactionHash": "0x8cd421e0246bee1792674c751e187b2ffbda8710e3c8939fa8b69b40f0d8e3ad",
+      "blockNumber": "0x2c1fd60",
+      "blockHash": "0xef48c34141559dfd1ba95cf447fa737678c9bedf3b0d6c60f87d968d35b727ad",
+      "status": "0x1",
+      "transfer": {
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000e1b4eec2f02c8e55d5d68e2fd060cd282923e73d",
+          "0x00000000000000000000000029322ea7ecb34aa6164cb2ddeb9ce650902e4f60"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000000000000003d090",
+        "logIndex": "0x1cd"
+      }
+    }
+  ]
+}

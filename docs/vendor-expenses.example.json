@@ -1,0 +1,20 @@
+{
+  "payment_id": {
+    "payment_fees_cents": 0,
+    "recovery_fees_cents": 0,
+    "staff_seconds": 120,
+    "other_cents": 0
+  },
+  "shared_db": {
+    "payment_fees_cents": 0,
+    "recovery_fees_cents": 0,
+    "staff_seconds": 0,
+    "other_cents": 0
+  },
+  "vault": {
+    "payment_fees_cents": 0,
+    "recovery_fees_cents": 0,
+    "staff_seconds": 150,
+    "other_cents": 0
+  }
+}

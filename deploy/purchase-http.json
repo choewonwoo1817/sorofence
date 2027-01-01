@@ -1,0 +1,317 @@
+{
+  "ok": true,
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "generated_at": "2026-12-29T18:09:23Z",
+  "elapsed_ms": 46942.8,
+  "resource": {
+    "id": "market-intel",
+    "path": "/x402/market-intel",
+    "title": "Market intel",
+    "amount": "15000000",
+    "amount_xlm": "1.5",
+    "agent_id": "agent-research",
+    "merchant_id": "merchant-data-api",
+    "agent_address": "GB2NOCOF4PU6BO2RBDVGENCOAQ56OTUIOZ47R7BKFJSUYEKDI4UG3TDF",
+    "merchant_address": "GA7GWHMFPA7YUSA7TDYRCXZTZTOS7S4SHF3Z7HCRCH6OFL7PFYCGQJLZ"
+  },
+  "owner_address": "GDCITWJZ4LWYBRO3JGMV4R4WOGL6OZUQSY62TOB7W6S3XVLTO6WB4UT2",
+  "contract_id": "CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT",
+  "wasm": {
+    "file": "optimized.wasm",
+    "sha256": "dbdd6d22d53ad48ce32c8a30b636a88eb42b38dd2157f251c35d8ccd09460dc2",
+    "size": 62072
+  },
+  "policy": {
+    "per_tx_limit": "15000000",
+    "daily_limit": "30000000",
+    "allowed_merchants": [
+      "GA7GWHMFPA7YUSA7TDYRCXZTZTOS7S4SHF3Z7HCRCH6OFL7PFYCGQJLZ"
+    ],
+    "expires_at": 0
+  },
+  "transactions": [
+    {
+      "kind": "upload",
+      "label": "upload WASM (sha256 dbdd6d22d53ad48c…)",
+      "hash": "e38733faa60337c08aefbe147090e87048f1ca128fd2648db5009027ccfaff32",
+      "ledger": 6508815,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/e38733faa60337c08aefbe147090e87048f1ca128fd2648db5009027ccfaff32"
+    },
+    {
+      "kind": "create",
+      "label": "create OrbitGuardPolicy vault",
+      "hash": "840f6d83bada1e593c53e3e49fe67156be23e2bb61fb267345b0bbb9f59ce80c",
+      "ledger": 6508816,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/840f6d83bada1e593c53e3e49fe67156be23e2bb61fb267345b0bbb9f59ce80c"
+    },
+    {
+      "kind": "deposit",
+      "label": "deposit 20 XLM",
+      "hash": "03d2a7f8c2ed4502d67d6ac04b3c771cfed374b22dbbde7ae935c172f9d9cc95",
+      "ledger": 6508817,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/03d2a7f8c2ed4502d67d6ac04b3c771cfed374b22dbbde7ae935c172f9d9cc95"
+    },
+    {
+      "kind": "register",
+      "label": "register agent (per-tx 1.5 XLM, daily 1.5×2 XLM, 1 merchant)",
+      "hash": "ae66ad31e424ceeb452c7120b6629d3e51c83a99db207067beee145edce6a254",
+      "ledger": 6508818,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ae66ad31e424ceeb452c7120b6629d3e51c83a99db207067beee145edce6a254"
+    },
+    {
+      "kind": "register_capability",
+      "label": "register purchase grant",
+      "hash": "68d3260598c8962c5f2c02dc562bbd61e73887ad845fe63775e39a18f7cbdecd",
+      "ledger": 6508819,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/68d3260598c8962c5f2c02dc562bbd61e73887ad845fe63775e39a18f7cbdecd"
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "spend_with_capability 1.5 XLM (agent → merchant)",
+      "hash": "ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806",
+      "ledger": 6508820,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806"
+    }
+  ],
+  "steps": [
+    {
+      "id": "wallets",
+      "title": "Ephemeral testnet wallets",
+      "ok": true,
+      "detail": "3 keypairs generated in memory and funded by Friendbot"
+    },
+    {
+      "id": "deploy",
+      "title": "Deploy OrbitGuardPolicy vault",
+      "ok": true,
+      "detail": "contract CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT",
+      "contract_id": "CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT"
+    },
+    {
+      "id": "setup",
+      "title": "Deposit and register agent policy",
+      "ok": true,
+      "detail": "vault funded 20 XLM · agent per-tx 1.5 XLM · allowlist [merchant]"
+    },
+    {
+      "id": "http-402",
+      "title": "HTTP 402 PAYMENT-REQUIRED",
+      "ok": true,
+      "detail": "402 · nonce 2d0fd65a102c… · 1.5 XLM → merchant-data-api · expires_at 1798568053",
+      "http_status": 402
+    },
+    {
+      "id": "grant",
+      "title": "Owner registers a single-use capability",
+      "ok": true,
+      "detail": "f67218ad2e72252365635741daa6f86adff4454fa74c6da3f6702bc7d0a89e2a",
+      "tx_hash": "68d3260598c8962c5f2c02dc562bbd61e73887ad845fe63775e39a18f7cbdecd",
+      "ledger": 6508819
+    },
+    {
+      "id": "preflight",
+      "title": "On-chain preview_spend_with_capability",
+      "ok": true,
+      "detail": "approved · spent_today 15000000 · daily_remaining 15000000"
+    },
+    {
+      "id": "settle-chain",
+      "title": "On-chain spend_with_capability",
+      "ok": true,
+      "detail": "tx ca30ad1773a21e5e… · ledger 6508820 · transaction confirmed",
+      "tx_hash": "ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806",
+      "ledger": 6508820
+    },
+    {
+      "id": "http-200",
+      "title": "HTTP 200 OK — verified settlement",
+      "ok": true,
+      "detail": "200 · settled tx ca30ad1773a21e5e… · ledger 6508820 · 10/10 verification checks ok",
+      "http_status": 200
+    },
+    {
+      "id": "replay-proof",
+      "title": "Replay the same payment proof",
+      "ok": true,
+      "detail": "402 nonce_already_used",
+      "http_status": 402
+    },
+    {
+      "id": "replay-tx",
+      "title": "Fresh 402 nonce, same redeemed tx hash",
+      "ok": true,
+      "detail": "402 tx_already_redeemed",
+      "http_status": 402
+    }
+  ],
+  "http": [
+    {
+      "step": "GET resource (no payment)",
+      "status": 402,
+      "code": "PAYMENT-SIGNATURE header is required"
+    },
+    {
+      "step": "GET resource (PAYMENT-SIGNATURE)",
+      "status": 200,
+      "code": "settled"
+    },
+    {
+      "step": "replay same PAYMENT-SIGNATURE",
+      "status": 402,
+      "code": "nonce_already_used"
+    },
+    {
+      "step": "fresh 402 nonce + same tx hash",
+      "status": 402,
+      "code": "tx_already_redeemed"
+    }
+  ],
+  "requirement": {
+    "amount": "15000000",
+    "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "extra": {
+      "areFeesSponsored": false,
+      "assetDecimals": 7,
+      "assetSymbol": "XLM",
+      "cap_id": "f67218ad2e72252365635741daa6f86adff4454fa74c6da3f6702bc7d0a89e2a",
+      "contract_id": "CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT",
+      "expires_at": 1798568053,
+      "intent_hash": "438d004290f58d59ee9a9fa47c05f2a6cc603fe221fcea1aacd8db93a5da3610",
+      "merchant_id": "merchant-data-api",
+      "nonce": "2d0fd65a102ca22fc86d4bb7dd9a35ff",
+      "settlement": "orbitguard-policy-vault",
+      "soroban_method": "spend_with_capability(agent, merchant, amount, cap_id, intent_hash)"
+    },
+    "maxTimeoutSeconds": 300,
+    "network": "stellar:testnet",
+    "payTo": "GA7GWHMFPA7YUSA7TDYRCXZTZTOS7S4SHF3Z7HCRCH6OFL7PFYCGQJLZ",
+    "scheme": "exact"
+  },
+  "preview": {
+    "approved": true,
+    "reason": "None",
+    "spent_today": 15000000,
+    "daily_remaining": 15000000,
+    "day": 20816
+  },
+  "settlement_tx": {
+    "kind": "spend_with_capability",
+    "label": "spend_with_capability 1.5 XLM (agent → merchant)",
+    "hash": "ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806",
+    "ledger": 6508820,
+    "explorer": "https://stellar.expert/explorer/testnet/tx/ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806"
+  },
+  "receipt": {
+    "x402Version": 2,
+    "scheme": "exact",
+    "network": "stellar:testnet",
+    "transaction": "ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806",
+    "ledger": 6508820,
+    "created_at": 1798567761,
+    "nonce": "2d0fd65a102ca22fc86d4bb7dd9a35ff",
+    "contract_id": "CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT",
+    "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "amount": "15000000",
+    "amount_xlm": "1.5",
+    "merchant": "GA7GWHMFPA7YUSA7TDYRCXZTZTOS7S4SHF3Z7HCRCH6OFL7PFYCGQJLZ",
+    "merchant_id": "merchant-data-api",
+    "payer": "GB2NOCOF4PU6BO2RBDVGENCOAQ56OTUIOZ47R7BKFJSUYEKDI4UG3TDF",
+    "policy_event": "SpendApproved",
+    "approved": true,
+    "spent_today": "15000000",
+    "daily_remaining": "15000000",
+    "day": null,
+    "capability_event": "CapabilitySpent",
+    "cap_id": "f67218ad2e72252365635741daa6f86adff4454fa74c6da3f6702bc7d0a89e2a",
+    "intent_hash": "438d004290f58d59ee9a9fa47c05f2a6cc603fe221fcea1aacd8db93a5da3610",
+    "consumed_ledger": 6508820,
+    "settlement_mode": "vault_capability",
+    "reason": null
+  },
+  "payment_method": "spend_with_capability",
+  "verification_checks": [
+    {
+      "id": "requirement_echo",
+      "ok": true,
+      "detail": "payload.accepted matches the 402 requirement"
+    },
+    {
+      "id": "tx_status",
+      "ok": true,
+      "detail": "SUCCESS in ledger 6508820 (created_at 1798567761)"
+    },
+    {
+      "id": "tx_time",
+      "ok": true,
+      "detail": "tx created_at 1798567761 inside challenge window 1798567693..1798568113 (±60s skew)"
+    },
+    {
+      "id": "policy_event",
+      "ok": true,
+      "detail": "SpendApproved from CCRNN2…JMN4ZT"
+    },
+    {
+      "id": "merchant",
+      "ok": true,
+      "detail": "event merchant GA7GWH…CGQJLZ vs requirement payTo GA7GWH…CGQJLZ"
+    },
+    {
+      "id": "amount",
+      "ok": true,
+      "detail": "event amount 1.5 XLM vs requirement 1.5 XLM"
+    },
+    {
+      "id": "asset",
+      "ok": true,
+      "detail": "requirement asset CDLZFC…HGCYSC vs vault token CDLZFC…HGCYSC"
+    },
+    {
+      "id": "agent",
+      "ok": true,
+      "detail": "payload agent GB2NOC…UG3TDF vs event agent GB2NOC…UG3TDF"
+    },
+    {
+      "id": "outcome",
+      "ok": true,
+      "detail": "SpendApproved — funds moved from the vault to the merchant"
+    },
+    {
+      "id": "capability_intent",
+      "ok": true,
+      "detail": "CapabilitySpent cap_id=f67218…a89e2a intent_hash=438d00…da3610"
+    }
+  ],
+  "secret_scan": {
+    "patterns": [
+      "Stellar secret seed (S...)",
+      "PEM private key"
+    ],
+    "hits": 0
+  },
+  "note": "Ephemeral keys were generated in memory, used for Friendbot testnet XLM only and discarded on return. No secret is included in this result.",
+  "log": [
+    "[18:08:36] live x402 demo · resource market-intel (1.5 XLM) · Stellar Testnet",
+    "[18:08:36] generated ephemeral owner / agent / merchant keypairs in memory (3 keys, never logged)",
+    "[18:08:44] Friendbot owner    GDCITW…4UT2 (funded)",
+    "[18:08:49] Friendbot agent    GB2NOC…3TDF (funded)",
+    "[18:08:53] Friendbot merchant GA7GWH…QJLZ (funded)",
+    "[18:08:53] PASS Ephemeral testnet wallets — 3 keypairs generated in memory and funded by Friendbot",
+    "[18:08:58] uploaded WASM → tx e38733faa603… ledger 6508815",
+    "[18:09:03] deployed contract CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT → tx 840f6d83bada… ledger 6508816",
+    "[18:09:03] PASS Deploy OrbitGuardPolicy vault — contract CCRNN2APBVOHHI66BNHBJ6FINSPVCKKS5NCFFDW2ILTYZPBSRSJMN4ZT",
+    "[18:09:08] deposited 20 XLM into the vault → tx 03d2a7f8c2ed… ledger 6508817",
+    "[18:09:13] registered agent policy → tx ae66ad31e424… ledger 6508818",
+    "[18:09:13] PASS Deposit and register agent policy — vault funded 20 XLM · agent per-tx 1.5 XLM · allowlist [merchant]",
+    "[18:09:13] PASS HTTP 402 PAYMENT-REQUIRED — 402 · nonce 2d0fd65a102c… · 1.5 XLM → merchant-data-api · expires_at 1798568053",
+    "[18:09:18] PASS Owner registers a single-use capability — f67218ad2e72252365635741daa6f86adff4454fa74c6da3f6702bc7d0a89e2a",
+    "[18:09:18] PASS On-chain preview_spend_with_capability — approved · spent_today 15000000 · daily_remaining 15000000",
+    "[18:09:23] PASS On-chain spend_with_capability — tx ca30ad1773a21e5e… · ledger 6508820 · transaction confirmed",
+    "[18:09:23] PASS HTTP 200 OK — verified settlement — 200 · settled tx ca30ad1773a21e5e… · ledger 6508820 · 10/10 verification checks ok",
+    "[18:09:23] PASS Replay the same payment proof — 402 nonce_already_used",
+    "[18:09:23] PASS Fresh 402 nonce, same redeemed tx hash — 402 tx_already_redeemed"
+  ],
+  "expiry_ledger": 6508868
+}

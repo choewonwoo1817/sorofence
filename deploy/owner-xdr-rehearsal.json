@@ -1,0 +1,104 @@
+{
+  "schema": "orbitguard.owner-xdr-rehearsal.v1",
+  "kind": "owner-xdr-rehearsal",
+  "status": "VERIFIED",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "generated_at": "2026-12-22T15:05:09.553Z",
+  "notes": "REHEARSAL ONLY — a fresh OrbitGuardPolicy vault deployed with an ephemeral owner key generated in process memory and discarded at exit. Proves the console /api/owner/prepare -> Ed25519 sign -> /api/owner/submit round trip for set_paused(true) then set_paused(false). Not the submission deployment.",
+  "contract_id": "CD3ZNNTQY3SFWUL4OCNS4N67XQOC3D656WNWXJISEYQ3X5QLPEQRBZTN",
+  "owner": "GBV7HPK5TVISD3OHXEXCG7IWJVOJHI2V7FGGI7SWWRUNZUNNDS4IRUL5",
+  "wasm": {
+    "file": "target/wasm32v1-none/release/orbitguard_policy.wasm",
+    "hash": "c7c195fa26c061cc75122be2d093b35639d3b7f5ef10a482922edb72e17a6312",
+    "size": 18310
+  },
+  "deployment": {
+    "upload": {
+      "hash": "a68e703be639155ff75aae44b9734567aa84f445ccec9a190942504842725f60",
+      "ledger": 6385647,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a68e703be639155ff75aae44b9734567aa84f445ccec9a190942504842725f60"
+    },
+    "create": {
+      "hash": "12b71523b87c3c3bed6fbbb2ac43399377643ec3247bce6e18663106d8f61c01",
+      "ledger": 6385648,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/12b71523b87c3c3bed6fbbb2ac43399377643ec3247bce6e18663106d8f61c01"
+    }
+  },
+  "console_api": {
+    "prepare": "/api/owner/prepare",
+    "submit": "/api/owner/submit"
+  },
+  "non_owner_check": {
+    "address": "GB5JOBZITAMHZIB4ZKGGDFAKRFR5SIWTVFWTP3N7XVULTJQABPAHZDZR",
+    "http_status": 403,
+    "code": "not_vault_owner"
+  },
+  "actions": [
+    {
+      "seq": 1,
+      "action": "set_paused",
+      "params": {
+        "paused": true
+      },
+      "method": "set_paused",
+      "network": "stellar:testnet",
+      "unsigned_xdr_sha256": "c65ed1304faefb270d986d9672a7335d22ba34e971b83d40393fd2de380e4b86",
+      "unsigned_xdr_signatures": 0,
+      "signer": "GBV7HPK5TVISD3OHXEXCG7IWJVOJHI2V7FGGI7SWWRUNZUNNDS4IRUL5",
+      "tx_hash": "1f6266645b8d9cf1455e27fbfd868cf99f87ca740e46976e3874b7858e1330b8",
+      "ledger": 6385649,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/1f6266645b8d9cf1455e27fbfd868cf99f87ca740e46976e3874b7858e1330b8",
+      "paused_before": false,
+      "paused_after": true
+    },
+    {
+      "seq": 2,
+      "action": "set_paused",
+      "params": {
+        "paused": false
+      },
+      "method": "set_paused",
+      "network": "stellar:testnet",
+      "unsigned_xdr_sha256": "dc9aeaa7cbd6f44266534ab82cc1d50421cb826dfc3d251447aff1adbff5c37e",
+      "unsigned_xdr_signatures": 0,
+      "signer": "GBV7HPK5TVISD3OHXEXCG7IWJVOJHI2V7FGGI7SWWRUNZUNNDS4IRUL5",
+      "tx_hash": "f1a7f96ec1e7397996c637b1fb15335f768556fc4d4724fd67227b3e849b46e4",
+      "ledger": 6385650,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/f1a7f96ec1e7397996c637b1fb15335f768556fc4d4724fd67227b3e849b46e4",
+      "paused_before": true,
+      "paused_after": false
+    }
+  ],
+  "checks": [
+    {
+      "name": "console backend /api/health ok",
+      "ok": true,
+      "detail": "mode=simulation"
+    },
+    {
+      "name": "non-owner prepare rejected with 403 not_vault_owner",
+      "ok": true,
+      "detail": "HTTP 403 not_vault_owner"
+    },
+    {
+      "name": "set_paused(true) signed + submitted + on-chain state changed",
+      "ok": true,
+      "detail": "tx 1f6266645b8d9cf1455e27fbfd868cf99f87ca740e46976e3874b7858e1330b8 ledger 6385649: paused false -> true"
+    },
+    {
+      "name": "set_paused(false) signed + submitted + on-chain state changed",
+      "ok": true,
+      "detail": "tx f1a7f96ec1e7397996c637b1fb15335f768556fc4d4724fd67227b3e849b46e4 ledger 6385650: paused true -> false"
+    }
+  ],
+  "verification": {
+    "ok": true,
+    "verified_at": "2026-12-22T15:05:09.553Z",
+    "method": "self-check by scripts/verify-owner-xdr.mjs: console HTTP responses + Soroban RPC getTransaction status + get_config paused flag before/after each action"
+  }
+}

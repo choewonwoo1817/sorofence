@@ -1,0 +1,19 @@
+[package]
+name = "sorofence-smart-account"
+version = "1.0.0"
+edition = "2021"
+rust-version.workspace = true
+description = "SoroFence Smart Account: CAP-0046-11 __check_auth spending-policy account for native @x402/stellar SEP-41 transfers"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+p256 = { version = "0.13.2", default-features = false, features = ["arithmetic"] }
+soroban-sdk = "30.1.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "30.1.0", features = ["testutils"] }
+sorofence-immune-registry = { path = "../sorofence-immune-registry" }

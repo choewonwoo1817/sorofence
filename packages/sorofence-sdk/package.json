@@ -1,0 +1,45 @@
+{
+  "name": "@sorofence/sdk",
+  "version": "10.0.0",
+  "description": "Local Stellar spending policy preflight, collective immunity callbacks, Merkle allowlists and co-signing helpers for Node.js.",
+  "files": ["dist", "examples"],
+  "engines": { "node": ">=22.12.0" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./policy": {
+      "types": "./dist/policy.d.ts",
+      "import": "./dist/policy.js",
+      "require": "./dist/policy.js",
+      "default": "./dist/policy.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@types/node": "22.20.8"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit --strict --target ES2022 --module NodeNext test/consumer.ts",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "ai-agents",
+    "passkey",
+    "secp256r1",
+    "merkle",
+    "security"
+  ],
+  "license": "MIT"
+}

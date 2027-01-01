@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "release": "v9-zk-budget",
+  "generated_at": "2026-12-27T07:43:59.203Z",
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "status": "VERIFIED",
+  "cryptography": {
+    "curve": "BN254 (alt_bn128) \u2014 Stellar Protocol 25/26+ native env.crypto().bn254()",
+    "commitment_scheme": "Pedersen C_limit = limit_units * G + r * H (zero trusted setup)",
+    "range_proof": "12-bit CDS 1-out-of-2 Sigma OR-Proof + native g1_msm homomorphic check",
+    "bit_width": 12,
+    "max_hidden_units": 4095,
+    "plaintext_budget_bytes_onchain": 0
+  },
+  "contract": {
+    "name": "SoroFenceZKBudget",
+    "contract_id": "CAABG4WBOM3A6EHOLWWDPOXX33IV4JKQWP6JVSCPAYIOQ65F6AL2HXI4",
+    "wasm_bytes": 17121,
+    "wasm_sha256": "a2beadfc8ec230625d0352ba9c879d87b707f40eb50c27e0c410341c58f2b3cd",
+    "explorer_url": "https://stellar.expert/explorer/testnet/contract/CAABG4WBOM3A6EHOLWWDPOXX33IV4JKQWP6JVSCPAYIOQ65F6AL2HXI4"
+  },
+  "actors": {
+    "owner": "GA6SII7XVNFGZDMHYDUFNRUWOIVKZCN3CCT6PU4J72EWZCSWBTFVBZ4Y",
+    "agent": "GDITH7OHQCZOIFLAJP56KGXCHLPCPLHGDVJSILRU3NT342T2C6PTRMZR",
+    "merchant": "GCJMRQXHVJWSELUDCPAW46XHBBYQHOAKI3IN7NCAT4LZ43AKWYKTIRUR",
+    "token_xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "demo_scenario": {
+    "hidden_daily_limit_xlm": "10.0 (NEVER stored or transmitted on-chain)",
+    "unit_stroops": "1000000",
+    "limit_commitment_hex": "2c4fcb83d3a61a0f10507fab1858ed43c1148ef564473611707f7de3989c1109255dd287e2ab71848c368c1fef47285b9ed77aa9700347f487e7f316cd4ac80d",
+    "onchain_policy_fields": [
+      "active",
+      "allowed_merchants",
+      "expires_at",
+      "limit_commitment",
+      "per_tx_max_units",
+      "unit_stroops"
+    ],
+    "has_plaintext_daily_limit_field": false
+  },
+  "final_state": {
+    "approved": 3,
+    "denied": 2,
+    "zk_proofs_verified": 3,
+    "total_spent_stroops": "100000000",
+    "vault_balance_stroops": "100000000"
+  },
+  "steps": [
+    {
+      "id": "zk-01-deposit",
+      "label": "Deposit 20 XLM into SoroFenceZKBudget",
+      "method": "deposit",
+      "tx_hash": "1a4d7277f3db0ba9f1f45bd52d87c803ce1ffe088b7b448d7c87a245b9e892a9",
+      "ledger": 6466746,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/1a4d7277f3db0ba9f1f45bd52d87c803ce1ffe088b7b448d7c87a245b9e892a9",
+      "fee_charged_stroops": 101884,
+      "cpu_insns": 873332,
+      "read_bytes": 144,
+      "write_bytes": 368,
+      "outcome": "DEPOSITED_20_XLM"
+    },
+    {
+      "id": "zk-02-register-hidden",
+      "label": "Register agent with hidden 10.0 XLM BN254 Pedersen commitment (0 plaintext budget)",
+      "method": "register_zk_agent",
+      "tx_hash": "091c2d889932455d4264625c4ab597e1e4e29e36761de6cb1ad9f276e64272b8",
+      "ledger": 6466747,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/091c2d889932455d4264625c4ab597e1e4e29e36761de6cb1ad9f276e64272b8",
+      "fee_charged_stroops": 753975,
+      "cpu_insns": 852919,
+      "read_bytes": 0,
+      "write_bytes": 448,
+      "outcome": "REGISTERED_HIDDEN_COMMITMENT"
+    },
+    {
+      "id": "zk-03-spend-4xlm",
+      "label": "Spend 4.0 XLM (40 units) with native BN254 12-bit ZK Range Proof",
+      "method": "spend_with_zk_proof",
+      "tx_hash": "c29dd37755420e61e8accb43e20b4d9e00c98c74752f41eba3b1409ff05b5bf9",
+      "ledger": 6466749,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/c29dd37755420e61e8accb43e20b4d9e00c98c74752f41eba3b1409ff05b5bf9",
+      "fee_charged_stroops": 617654,
+      "cpu_insns": 88616669,
+      "read_bytes": 144,
+      "write_bytes": 1168,
+      "outcome": "APPROVED",
+      "receipt": {
+        "approved": true,
+        "reason_code": 0,
+        "reason": "None",
+        "amount_stroops": "40000000",
+        "spent_today_units": 40
+      },
+      "prover_ms": 4667
+    },
+    {
+      "id": "zk-04-spend-5xlm",
+      "label": "Spend 5.0 XLM (cumulative 9.0 <= hidden 10.0) with BN254 ZK Range Proof",
+      "method": "spend_with_zk_proof",
+      "tx_hash": "974e7b97eb922bdb523ea3ffc2fb6720daa98f8af1690e2018925a5a57bcf4c5",
+      "ledger": 6466751,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/974e7b97eb922bdb523ea3ffc2fb6720daa98f8af1690e2018925a5a57bcf4c5",
+      "fee_charged_stroops": 289723,
+      "cpu_insns": 88639911,
+      "read_bytes": 144,
+      "write_bytes": 1168,
+      "outcome": "APPROVED",
+      "receipt": {
+        "approved": true,
+        "reason_code": 0,
+        "reason": "None",
+        "amount_stroops": "50000000",
+        "spent_today_units": 90
+      },
+      "prover_ms": 4449
+    },
+    {
+      "id": "zk-05-overbudget-denied",
+      "label": "Over-budget attack (2.0 XLM -> 11.0 > hidden 10.0) non-silently denied",
+      "method": "spend_with_zk_proof",
+      "tx_hash": "8c7c2b2aabed88f899e2216d872fcbca4974b79296820adfa742cb2640d696ee",
+      "ledger": 6466752,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/8c7c2b2aabed88f899e2216d872fcbca4974b79296820adfa742cb2640d696ee",
+      "fee_charged_stroops": 31392,
+      "cpu_insns": 10016064,
+      "read_bytes": 0,
+      "write_bytes": 468,
+      "outcome": "DENIED:ZkProofInvalid",
+      "receipt": {
+        "approved": false,
+        "reason_code": 8,
+        "reason": "ZkProofInvalid",
+        "amount_stroops": "0",
+        "spent_today_units": 90
+      }
+    },
+    {
+      "id": "zk-06-spend-1xlm-exact",
+      "label": "Spend exact remaining 1.0 XLM (cumulative 10.0, rem = 0) with BN254 ZK Proof",
+      "method": "spend_with_zk_proof",
+      "tx_hash": "8b3253a86cbb92b117e56d8018fd19968b074b1bc66ed5b02367535f155076e8",
+      "ledger": 6466754,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/8b3253a86cbb92b117e56d8018fd19968b074b1bc66ed5b02367535f155076e8",
+      "fee_charged_stroops": 289721,
+      "cpu_insns": 88632360,
+      "read_bytes": 144,
+      "write_bytes": 1168,
+      "outcome": "APPROVED",
+      "receipt": {
+        "approved": true,
+        "reason_code": 0,
+        "reason": "None",
+        "amount_stroops": "10000000",
+        "spent_today_units": 100
+      },
+      "prover_ms": 4462
+    },
+    {
+      "id": "zk-07-offcurve-denied",
+      "label": "Forged off-curve G1 point attack non-silently denied (0 host traps)",
+      "method": "spend_with_zk_proof",
+      "tx_hash": "dea5de52f42a4b8083467f1c43033798660bb7230f280a8eba5dfcd309e43188",
+      "ledger": 6466755,
+      "status": "SUCCESS",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/dea5de52f42a4b8083467f1c43033798660bb7230f280a8eba5dfcd309e43188",
+      "fee_charged_stroops": 29418,
+      "cpu_insns": 3434399,
+      "read_bytes": 0,
+      "write_bytes": 468,
+      "outcome": "DENIED:ZkProofInvalid",
+      "receipt": {
+        "approved": false,
+        "reason_code": 8,
+        "reason": "ZkProofInvalid",
+        "amount_stroops": "0",
+        "spent_today_units": 100
+      }
+    }
+  ]
+}

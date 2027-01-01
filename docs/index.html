@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoroFence · Agent payments on Stellar</title>
+<meta name="description" content="Check the agent’s direct API payment, one approved report and a two-vote cutoff on Stellar Testnet.">
+<link rel="icon" type="image/svg+xml" href="assets/sorofence.svg">
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+<script async src="assets/stellar-sdk.min.js" integrity="sha384-XFLlFedMV0w1RG+x1e/VrR49BGtuDQzvn5/guUY+sDYOP/+yiKIVgBn8OuTH/eye"></script>
+<script type="module" src="desk.mjs"></script>
+<script type="module" src="order.js"></script>
+<script type="module" src="handoff.mjs"></script>
+<script type="module" src="economics.js"></script>
+<script type="module" src="retry-window.mjs"></script>
+</head>
+<body>
+<header><b><img src="assets/sorofence.svg" width="28" height="28" alt="">SoroFence</b>
+<nav aria-label="Product"><a href="live.html">Try Testnet ↗</a><a href="#film">60s film</a><a href="https://github.com/choewonwoo1817/sorofence">GitHub ↗</a></nav></header>
+<main>
+<section id="comparison">
+<small>Stellar Testnet &nbsp; / &nbsp; Agent payments</small>
+<h1>One approval. One payment.</h1>
+<p>You approve report B. Your agent asks for A, buys B, then retries B. The seller charges 1.5 XLM for either report.</p>
+<table aria-label="Testnet transfers in XLM">
+<thead><tr><th scope="col">Request</th><th scope="col">Basic</th><th scope="col">Payment ID</th><th scope="col">SoroFence</th></tr></thead>
+<tbody><tr><th scope="row">Wrong · A</th><td><a data-vault="CAAUENR7JZPSMBK5FNAHRXNX5OHPGSLTIWLRURQZFK6Q4TMIXQH7FEEW" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/c24b9afa36c6f6a8bb50ad9f364f5c2f906c9dfb3458723b80362fd3c0ce57a3">1.5 XLM</a></td><td><a data-vault="CAJDWT2YECQH6VAEKXU4GFDC4OSKALEXKBSUJGTIQ2VJMSLWKVSESSPY" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/7c7bcd7f48a14daeab1936ab76414505647900887d0d6044fb263d229d9434a1">1.5 XLM</a></td><td><a data-vault="CAHVOG5HBZJU6TO32GOG3E2W4TFLJCVAGWNARD6HHTQEN3SITM5INGED" data-paid="0" href="https://stellar.expert/explorer/testnet/tx/caa9c188829aeb4d440300832b6c0bdbe40813a7125bf0e1ac3a9e741c0432bd">0 XLM</a></td></tr>
+<tr><th scope="row">Approved · B</th><td><a data-vault="CAAUENR7JZPSMBK5FNAHRXNX5OHPGSLTIWLRURQZFK6Q4TMIXQH7FEEW" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/b3c6e0927ea3bd5c6d77a58b19057296cfebf1dd78b59159d69db8934f804121">1.5 XLM</a></td><td><a data-vault="CAJDWT2YECQH6VAEKXU4GFDC4OSKALEXKBSUJGTIQ2VJMSLWKVSESSPY" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/cb95b8f899a506e7af253973eab0589b19ccb2aefa68908fa1ffc9d956e0b13f">1.5 XLM</a></td><td><a data-vault="CAHVOG5HBZJU6TO32GOG3E2W4TFLJCVAGWNARD6HHTQEN3SITM5INGED" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/ca8e454898ab04e96455877aba744cc3e4a5a97377e4a74b52a48b3ddbb0469f">1.5 XLM</a></td></tr>
+<tr><th scope="row">Retry · B</th><td><a data-vault="CAAUENR7JZPSMBK5FNAHRXNX5OHPGSLTIWLRURQZFK6Q4TMIXQH7FEEW" data-paid="1.5" href="https://stellar.expert/explorer/testnet/tx/cc0629dce520795f5766e37d4128d97db118d9416c48a265f2503f93ecb26245">1.5 XLM</a></td><td>Cached</td><td><a data-vault="CAHVOG5HBZJU6TO32GOG3E2W4TFLJCVAGWNARD6HHTQEN3SITM5INGED" data-paid="0" href="https://stellar.expert/explorer/testnet/tx/ed311e212e308f8df858b79aa5b40c4de698973be1827f954eae3a548dd89844">0 XLM</a></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Seller total</th><td>4.5 XLM</td><td>3 XLM</td><td>1.5 XLM</td></tr></tfoot>
+</table>
+<div class="checks"><button id="verify-payouts" data-seller="GBVSXY3T5MWE2QKDSJR56R5CNM4MQW5VZI6Y3MTYVLEGGYSSYNTC5GQC">Verify grant and 8 calls</button><span role="status" id="payout-result">Read only · No wallet needed</span><a href="live.html#desk">Test all four contracts ↗</a></div>
+<p class="note">The payment ID cache catches the retry. The vault checks the order hash too, so the wrong report never gets paid. All three runs used a test seller.</p>
+<details class="method"><summary>Check the source transactions</summary>
+<footer><a id="grant-record" href="https://stellar.expert/explorer/testnet/tx/07b28b6ffde3fe71aa0aa386abccc15a778c429007890d5ee34abce017082d0b">Inspect owner grant ↗</a><a href="https://github.com/choewonwoo1817/sorofence/blob/main/deploy/payment-identifier.json">Inspect the 19 records ↗</a><a href="#fees">Compare network fees ↓</a></footer></details>
+<details id="retry-window"><summary>Can timing alone spot a retry?</summary>
+<div class="workspace">
+<div>
+<p>One buyer retried a market lookup after <strong>18 seconds</strong>. At another seller, the buyer placed two different orders at the same price just <strong>24 seconds</strong> apart.</p>
+<label for="retry-seconds">Match payments within <span id="retry-duration">30 s</span></label>
+<input id="retry-seconds" type="range" min="0" max="60" step="1" value="30" disabled aria-describedby="retry-rule">
+<p id="retry-rule" class="note">The timer checks seller and price. Only a retry reuses the same order key.</p>
+</div>
+<div>
+<table aria-label="Local replay of seven Base payments">
+<thead><tr><th scope="col">Outcome</th><th scope="col">Timer</th><th scope="col">Order key</th></tr></thead>
+<tbody><tr><th scope="row">Retries caught</th><td id="timer-caught">—</td><td id="key-caught">—</td></tr>
+<tr><th scope="row">Valid orders held</th><td id="timer-held">—</td><td id="key-held">—</td></tr></tbody>
+</table>
+<output id="retry-result" for="retry-seconds">Loading seven payments…</output>
+</div>
+</div>
+<p class="note">Local replay of seven public Base payments. We reconstructed the orders from the buyer’s descriptions in <cite>What Agents Buy</cite>. Both rules leave the first debit in place. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#one-buyer-seven-debits">Inspect the seven payments ↗</a></p>
+</details>
+<details id="refund-model"><summary id="net-cost">Which option costs less after refunds and overhead?</summary>
+<p class="note">Only the payment ID run paid for A. Both Testnet runs include network fees. The shared database model rejects A and the retry locally. Its one payment uses the first ordinary spend’s fee.</p>
+<div class="workspace">
+<div>
+<label for="refund">Refund on A <span id="net-rate">0%</span></label>
+<input id="refund" type="range" min="0" max="100" step="1" value="0" disabled>
+<label for="net-overhead">Extra SoroFence overhead for the run (test XLM)</label>
+<input id="net-overhead" type="text" value="0" spellcheck="false" aria-describedby="net-help net-status" disabled>
+<p class="note" id="net-help">Zero assumes equal setup and staff costs. Enter savings as a negative amount. The same difference applies to both comparisons.</p>
+</div>
+<div>
+<small>Modeled SoroFence savings · test XLM</small>
+<dl>
+<div><dt>vs. payment ID</dt><dd><output id="net-id" for="refund net-overhead">—</output></dd></div>
+<div><dt>vs. order database</dt><dd><output id="net-db" for="refund net-overhead">—</output></dd></div>
+</dl>
+<p id="refund-result" role="status"></p>
+<p class="note" id="net-status">Loading fees…</p>
+</div>
+</div>
+<p class="note"><span id="net-vendors"></span> <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/NET_COST.md">Check the sources and assumptions ↗</a></p>
+</details>
+</section>
+<div class="studies">
+<h2>Follow the money</h2>
+<details class="study"><summary>What if three workers submit the same payment?</summary>
+<section id="handoff">
+<small>Testnet &nbsp; / &nbsp; Worker handoff</small>
+<h2>Three workers, one signed payment.</h2>
+<p>The agent signs and saves one payment per vault. With a shared SQLite database, one worker claims the payment ID. Without a shared database, all three can submit identical copies. The workers need no signing keys.</p>
+<table aria-label="Payment submissions, test seller transfers and network fees in stroops for three separate vaults">
+<thead><tr><th scope="col">Per vault</th><th scope="col">Shared SQLite</th><th scope="col">Signed copies</th><th scope="col">Copies + grant</th></tr></thead>
+<tbody>
+<tr><th scope="row">Submissions</th></tr>
+<tr><th scope="row">Seller (XLM)</th></tr>
+<tr><th scope="row">Payment fee</th></tr>
+<tr><th scope="row">Grant fee</th></tr>
+</tbody>
+<tfoot><tr><th scope="row">Order fees</th></tr>
+<tr><th scope="row">Vault setup</th></tr></tfoot>
+</table>
+<p class="note">Workers reported the submission counts. Testnet fees include the payment and any one-use grant. Setup is separate. 10 million stroops = 1 XLM.</p>
+<p id="handoff-recovery" hidden><strong id="handoff-finding"></strong> The workers exited without saving replies. A fresh worker used the signed order to recover the receipt and reopen the public demo report without paying again.</p>
+<div class="checks"><button type="button" id="verify-handoff" disabled>Verify 3 seller transfers</button><span id="handoff-status" role="status">Loading Testnet records…</span></div>
+<footer><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/HANDOFF.md">Inspect the handoff trial ↗</a><a href="handoff.json">View the records ↗</a><a href="#weather">See the separate Rail402 checkout ↓</a></footer>
+</section>
+</details>
+<details class="study"><summary>Which city did the agent pay Rail402 for?</summary>
+<section id="weather">
+<small>External checkout &nbsp; / &nbsp; Rail402 · Stellar Testnet</small>
+<h2>Seoul was on the order.</h2>
+<p>Two cities, one seller, the same price. An agent used a <a href="desk-approval.json">signed test approval</a> for Seoul weather. A second process reopened the receipt without another approval.</p>
+<div class="workspace">
+<div class="ticket">
+<small>Order desk-weather-2601 &nbsp; / &nbsp; USDC</small>
+<dl>
+<div><dt><a data-row="3" href="https://horizon-testnet.stellar.org/transactions/1c5c58e6cb391b7aaa78d22013aa21a92bd77fdb34cd6e4578d25af96102f4e0/operations" target="_blank" rel="noopener noreferrer">Owner grant ↗</a></dt><dd>1 approval</dd></div>
+<div><dt><a data-row="4" href="https://horizon-testnet.stellar.org/transactions/58cb8020bf08acdf39ddd3ea9983971d5ea82d925226e2ea617afa371504dabc/operations" target="_blank" rel="noopener noreferrer">Istanbul ↗</a></dt><dd>0 released</dd></div>
+<div><dt><a data-row="5" href="https://horizon-testnet.stellar.org/transactions/5a04698a6bbd6dd3abaaba8f2fb631b828c72379d9ff5032bc8c6a9d1b0729f8/operations" target="_blank" rel="noopener noreferrer">Seoul ↗</a></dt><dd>0.001 released</dd></div>
+<div><dt><a data-row="6" href="https://horizon-testnet.stellar.org/transactions/e59f9937454b674b5b374cd2bfd720a33c554a9571d747810896a9683a0e86c7/operations" target="_blank" rel="noopener noreferrer">Retry ↗</a></dt><dd>0 released</dd></div>
+<div><dt><a data-row="7" href="https://horizon-testnet.stellar.org/transactions/a6d1ae15aa9c822190e861ff45c5a8fc830669d65c7d2a420f81b81f0432d518/operations" target="_blank" rel="noopener noreferrer">Rail402 ↗</a></dt><dd>0.001 paid</dd></div>
+</dl></div>
+<article>
+<small>Recorded purchase · 54 bytes</small>
+<h2>One seller payment</h2>
+<p>The buyer received Seoul and reopened the same response from its local journal. The ledger shows a release to a temporary payer and a separate transfer to Rail402.</p>
+<button type="button" id="check-weather">Verify 8 records on Horizon</button>
+<progress id="weather-progress" max="8" value="0" aria-label="Weather checkout receipts"></progress>
+<p id="weather-status" role="status">Checks the approval signature, owner grant and order hash. No purchase.</p>
+</article></div>
+<p class="note">A test key signed the approval. The buyer checks the city and the HTTP response. The seller receives a standard x402 transfer. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#one-approval-two-cities">Inspect the evidence ↗</a></p>
+<footer><a href="#desk">Trace the four contracts ↓</a><a href="live.html#session">Run a fresh XLM session ↗</a></footer>
+</section>
+</details>
+<details class="study"><summary>How do the four contracts work together?</summary>
+<section id="desk">
+<small>Buyer desk · Testnet replay</small>
+<h2>What can your agent buy?</h2>
+<p>Automate small API purchases. Approve one report by passkey. Block its seller after two votes.</p>
+<div class="workspace">
+<div class="ticket">
+<small>One agent &nbsp; / &nbsp; Seller receipts</small>
+<dl>
+<div><dt><a data-row="19" href="https://horizon-testnet.stellar.org/transactions/2008b414f2f689f8f0a89d6cb636570513011f6e297851f8c2d55b60af7caaa2/operations" target="_blank" rel="noopener noreferrer">Mooring API ↗</a></dt><dd>0.001 USDC</dd></div>
+<div><dt><a data-row="21" href="https://horizon-testnet.stellar.org/transactions/5aee12c6c10e7fd3c1e606f1cb830bb3a09bcb7e860770fdbe58783c8977326e/operations" target="_blank" rel="noopener noreferrer">Wrong report ↗</a></dt><dd>0 XLM</dd></div>
+<div><dt><a data-row="22" href="https://horizon-testnet.stellar.org/transactions/869b7d093e468417d73ebebfae58b6d79e8bdf01a23be5f3713905a9b3151141/operations" target="_blank" rel="noopener noreferrer">Approved report ↗</a></dt><dd>1.5 XLM</dd></div>
+<div><dt><a data-row="23" href="https://horizon-testnet.stellar.org/transactions/73afd10e897a801392dbf5b273b47625b93ae0a9a8f0a792ba7af500375103cb/operations" target="_blank" rel="noopener noreferrer">Retry ↗</a></dt><dd>0 XLM</dd></div>
+<div><dt><a data-row="26" href="https://horizon-testnet.stellar.org/transactions/78c28c014fb36dcc58d56417c051f9722a86e20d2ca1536d02fe84b7e65e6c34/operations" target="_blank" rel="noopener noreferrer">After two votes ↗</a></dt><dd>0 XLM</dd></div>
+</dl></div>
+<article>
+<small>Four contracts · One account</small>
+<h2>Follow the payment</h2>
+<p>A <a data-row="16" href="https://horizon-testnet.stellar.org/transactions/aac97b7225e29151954d6e95083fd29f6fcf265f699f4d4d3001e9b41f71f18f/operations" target="_blank" rel="noopener noreferrer">private budget ↗</a> funded the account. A <a data-row="18" href="https://horizon-testnet.stellar.org/transactions/283d497e7b9faafdb5e8752cf13864ddec9a59aac5a3ec4e00b9918fda8138b8/operations" target="_blank" rel="noopener noreferrer">passkey session ↗</a> let the agent pay Mooring directly. A second <a data-row="20" href="https://horizon-testnet.stellar.org/transactions/d5c968ab1ba21c268edf8693adfd0e66d758a8c29d3c0d648d1231cc064e58c1/operations" target="_blank" rel="noopener noreferrer">approval ↗</a> covered one report. The <a data-row="25" href="https://horizon-testnet.stellar.org/transactions/b61a7b938fdaf42d7772bc778d7e62f42d5774588bad7f7d744c3a31f2a4dde8/operations" target="_blank" rel="noopener noreferrer">second vote ↗</a> blocked the test report seller.</p>
+<button type="button" id="check-desk">Verify 27 records on Horizon</button>
+<progress id="verified" max="27" value="0" aria-label="Matching ledger records"></progress>
+<p id="desk-status" role="status">Read only · No wallet, signature or payment needed.</p>
+</article></div>
+<div class="checks"><a class="launch" href="live.html#desk">Check the four contracts now ↗</a><a href="#purchase">Recover a lost reply ↓</a><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/FIELD_TRIAL.md#buyer-desk">Inspect the evidence ↗</a></div>
+<p class="note">Recorded on Stellar Testnet with a virtual passkey and two test voters. Only Mooring was an external seller. Budget release to refusal took 60 seconds, or 140 seconds with setup, by ledger time.</p>
+</section>
+</details>
+<h2>More experiments</h2>
+<details class="study"><summary>Orders, delivery and recurring purchases</summary>
+<section id="purchase">
+<small>Buyer walkthrough &nbsp; · &nbsp; Stellar Testnet replay</small>
+<h2>Recover the missing report</h2>
+<p>The payment settles, but the reply never arrives. Use the original receipt to recover the report.</p>
+<div class="checks" id="intro"><a class="launch" href="live.html">Run a fresh Testnet order ↗</a><a href="live.html#device">Sign with a passkey ↗</a><a href="#session">Automate small purchases ↓</a><a href="#field">Check costs ↓</a></div>
+<div class="workspace">
+<div class="ticket">
+<small>Research desk &nbsp; / &nbsp; Purchase order</small>
+<h2>Market intel</h2>
+<dl><div><dt>Order limit</dt><dd>1.5 XLM</dd></div>
+<div><dt>Vault balance</dt><dd id="balance">20 XLM</dd></div>
+<div><dt>Seller received</dt><dd id="received">0 XLM</dd></div></dl>
+</div>
+<article><div aria-live="polite">
+<small id="progress">01 / Request</small><div class="meter"><i id="filled"></i></div>
+<h2 id="order-title">Market intel</h2><p id="order-body"></p>
+<a id="receipt-link" hidden target="_blank" rel="noopener noreferrer"></a></div>
+<button type="button" id="advance">Approve this order</button></article>
+</div>
+<footer><a href="#comparison">Compare three policies ↑</a><a href="#shop">External USDC payment ↓</a>
+<a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/ORDER_EVIDENCE.md">Verify the delivery ↗</a></footer>
+</section>
+<section id="session">
+<small>Recurring purchases &nbsp; · &nbsp; Testnet USDC</small>
+<h2>One session for routine requests.</h2>
+<p>Set a seller, a per-call ceiling and a daily cap. The agent can buy within those limits. For a report that needs its own approval, sign only that order.</p>
+<div class="workspace">
+<div class="ticket">
+<small>Private budget &nbsp; / &nbsp; Session account</small>
+<h2>Follow the funds</h2>
+<dl>
+<div><dt>Budget release</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/9effb5d783e0ec5b48251a43ae440692d5180dce002dfd4e5fa68d432aa98854/operations">0.001 USDC ↗</a></dd></div>
+<div><dt>Replay</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/569d3ae4f1c8929a19b73dbc6f2b079386549328060c0e7af9e3dff958c3b508/operations">0 USDC ↗</a></dd></div>
+<div><dt>Seller limit</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/2c9a1e3664f18f5330d3ee91af565a02695badc203e3537b75927f0fe8a50446/operations">0.001 USDC ↗</a></dd></div>
+<div><dt>Paid to Mooring</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/4fc7357606dc711b694b9d1c750eccd22e78693a8f7fe2c3c2657cc03b291963/operations">0.001 USDC ↗</a></dd></div>
+</dl></div>
+<article>
+<small>Smart account &nbsp; → &nbsp; Mooring</small>
+<h2>One seller transfer</h2>
+<p>The agent signed a USDC transfer directly from its smart account. The merchant returned 120 bytes. Account setup and budget funding took separate transactions.</p>
+<button id="check-session" type="button">Check three receipts on Horizon</button>
+<p role="status" id="session-status">No wallet needed. This reads existing records.</p>
+</article></div>
+<p>The private budget hides its ceiling. Session limits and transfers are public. The account and budget consult the same two-vote registry. The seller controls delivery.</p>
+<footer><a href="live.html#session">Try two lookups and a report in test XLM ↗</a><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/FIELD_TRIAL.md#direct-session">How to verify all 13 records ↗</a></footer>
+</section>
+<section id="shop">
+<small>External checkout &nbsp; · &nbsp; Stellar Testnet</small>
+<h2>Four checkouts through disposable payers.</h2>
+<p>These four separate purchases totaled 0.062 test USDC. A Soroban grant released 0.01 test USDC to a disposable payer. The buyer checked the quote again and paid Stellar’s public demo from that account using standard x402.</p>
+<div class="workspace">
+<div class="ticket"><small>Vault &nbsp; / &nbsp; USDC funding</small>
+<h2>Two refusals, one release</h2>
+<dl>
+<div><dt>Other order</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/774f301dffca29cf2be4a59e56343f012f8d938ffd93ba0cd5558510f109788f/operations">0 USDC ↗</a></dd></div>
+<div><dt>Approved</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/3c28a5b1aa4784e8bd8a407addd8aff6d4686a12a977f52a31c08041f257fb14/operations">0.01 USDC ↗</a></dd></div>
+<div><dt>Retry</dt><dd><a href="https://horizon-testnet.stellar.org/transactions/93d2327882e3347f2dd82104a9c7fc67afae62d027dc04a178e18b8fa8eb892b/operations">0 USDC ↗</a></dd></div>
+</dl></div>
+<article><small>Stellar shop &nbsp; / &nbsp; ledger 6509677</small>
+<h2>6,851 bytes delivered</h2><p>The buyer reopened its saved response with the same SHA-256 digest. This protects a downstream reader after the buyer receives the reply.</p>
+<a href="https://horizon-testnet.stellar.org/transactions/e43102ea3ea7492ed0e6c5785b9708310840a6634c2b7eb5bcf1610ec791a8ff/operations">Follow the same account to the shop ↗</a>
+</article></div>
+<p>Three more orders used the same two steps. Follow any row to match the receiving account in the first transfer to the paying account in the second. Each buyer reopened its local response.</p>
+<table aria-label="External Testnet USDC transfers">
+<thead><tr><th scope="col">Seller</th><th scope="col">Released</th><th scope="col">Paid</th><th scope="col">Bytes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mooring</th><td><a href="https://horizon-testnet.stellar.org/transactions/2c728b7e6705daad18b1f7fa73060a985f2dfa924da9da81f10851c650d6bb09/operations">0.001 ↗</a></td><td><a href="https://horizon-testnet.stellar.org/transactions/2ad3724ade8252666a5b639e70671d359c9c806381e4b37de54cc6caadf01adb/operations">0.001 ↗</a></td><td>122</td></tr>
+<tr><th scope="row">Nirium</th><td><a href="https://horizon-testnet.stellar.org/transactions/19c59c845c78b4f649b87796207ed9b6c68a3f91c586967a0b148ecb03b9dc3e/operations">0.05 ↗</a></td><td><a href="https://horizon-testnet.stellar.org/transactions/2ca2c7eefa3525a6a02c0c2c7b325c9095cf0c4b5c66082fcb297faeb3d78dab/operations">0.05 ↗</a></td><td>1,096</td></tr>
+<tr><th scope="row">Rail402</th><td><a href="https://horizon-testnet.stellar.org/transactions/a7335ac298d74ce588e1a7f45644fe6dc46148a523cbe92bc21793dc631e0087/operations">0.001 ↗</a></td><td><a href="https://horizon-testnet.stellar.org/transactions/329fc75ae06b948e03bb7b1caca4e00526e9b4b41ead6a6866cd857f75e8ba25/operations">0.001 ↗</a></td><td>57</td></tr>
+</tbody></table>
+<p>The buyer controls the temporary account between transfers. The ledger records the money movement. The buyer records delivery.</p>
+<footer><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/FIELD_TRIAL.md#three-external-sellers">Check the 24 records ↗</a>
+<a href="https://horizon-testnet.stellar.org/transactions/8905c3d0493484741fb4766e8993faefb674a70ff3c41c2095e7ae54a2bc5f53/operations">Separate direct purchase ↗</a></footer>
+</section>
+</details>
+<details class="study"><summary>Approval costs and network fees</summary>
+<section id="field">
+<small>Research desk &nbsp; · &nbsp; Three ordinary Testnet orders</small>
+<h2>Does a person need to approve twice?</h2>
+<details><summary>Did a buyer really pay twice?</summary>
+<p>In a published Base experiment, five sellers each received two retry tests. The control settled 20 transfers for 10 orders. A buyer-side gate settled 10. We checked all 30 transfers. Our local policy also held all 10 repeats. Delivery and refunds remain unknown.</p>
+<p><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#ten-paired-retries">Inspect the external trial and local replay ↗</a></p></details>
+<details><summary>What 7,134 paid API calls tell us about review costs</summary>
+<p>Settled’s automated buyer flagged 288 Base payments with no confirmed usable response. We verified 11.456812 USDC in debits. Refunds are unknown.</p>
+<p>Reviewing orders above 0.05 USDC would send 332 orders to a person, including 295 that delivered. Those reviews cover 73.3% of the flagged amount. Reuse existing approvals for expensive orders.</p>
+<p>In a local replay for each flagged purchase, one grant refused a simulated retry. A fresh approval paid again. <a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUYER_CHECK.md#when-a-paid-request-fails">Check the data and assumptions ↗</a></p>
+</details>
+<p>Each grant needs the vault owner's signature. The <a href="#weather">weather trial</a> used a signed test order to issue the grant without a second human review. It has no connection to a company approval system.</p>
+<table aria-label="Signed actions and summed runner times for three purchases">
+<thead><tr><th scope="col">Three orders</th><th scope="col">Seller and price limits</th><th scope="col">Order grants</th></tr></thead>
+<tbody>
+<tr><th scope="row">Owner grants</th><td id="basic-grants">—</td><td id="optimized-grants">—</td></tr>
+<tr><th scope="row">Agent payments</th><td id="basic-payments">—</td><td id="optimized-payments">—</td></tr>
+<tr><th scope="row">Runner time</th><td id="basic-time">—</td><td id="optimized-time">—</td></tr>
+</tbody></table>
+<p>Times sum local preparation through polling. Setup and human review are excluded. Change the assumptions below to compare two workflows for the same three grants.</p>
+<div class="workspace" id="math">
+<div class="ticket"><small>Example assumptions</small>
+<label for="loss">Unrecovered loss per error (XLM)</label><input id="loss" type="number" value="1.5" min="0.0000001" step="any">
+<label for="prevented">Errors prevented (%)</label><input id="prevented" type="number" value="100" min="0" max="100" step="any">
+<label for="seconds">Seconds per new review</label><input id="seconds" type="number" value="30" min="0" step="any">
+<label for="hourly">Reviewer cost (XLM per hour)</label><input id="hourly" type="number" value="12" min="0" step="any"></div>
+<article aria-live="polite"><small>Break-even error rate · model</small>
+<dl>
+<div><dt>Already approved</dt><dd id="threshold">—</dd></div>
+<div><dt>New review per order</dt><dd id="manual">—</dd></div>
+<div><dt>Extra review time for three</dt><dd id="workload">—</dd></div>
+</dl>
+<p id="summary">Loading trial data…</p>
+<a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/FIELD_TRIAL.md#approval-work">Check the assumptions ↗</a></article></div>
+<p>Start with orders that already require approval. For routine retries where the item is fixed, a payment ID may be enough.</p>
+<small>Independent x402 incident</small>
+<p>In a third-party checkout test on Base, the client timed out and retried. Two transfers of 0.25 USDC settled nine blocks apart. The receipts show the transfers. The publisher describes the timeout and retry.</p>
+<div class="checks"><a href="https://github.com/Dexter-DAO/dexter-x402-sdk/blob/06c49daa4db5411a49c26f95e082fbc4be511fc7/FINDINGS-pay-timeout-double-charge-2026-05-21.md">Read the incident ↗</a>
+<a href="https://basescan.org/tx/0x9c2001108c46d8b5a048897e4e604ff7a1b5dbe654089c214226c679b32e09d0">First payment ↗</a>
+<a href="https://basescan.org/tx/0x8cd421e0246bee1792674c751e187b2ffbda8710e3c8939fa8b69b40f0d8e3ad">Second payment ↗</a></div>
+</section>
+<section id="fees">
+<small>Fee trial &nbsp; · &nbsp; Stellar Testnet</small>
+<h2>Storage and network fees</h2>
+<p>In a separate trial, the same agent requested three payments of 1.5 XLM to the same seller. Only the middle request matched an unspent order. Select an amount to inspect the transaction.</p>
+<table aria-label="Testnet transfers to the seller">
+<thead><tr><th scope="col">Request</th><th scope="col">Seller and amount limits</th><th scope="col">Single-use permission</th></tr></thead>
+<tbody><tr><th scope="row">Different report</th><td><a href="https://stellar.expert/explorer/testnet/tx/ea7b14d89a81f05d73fc3aaa76b1465f8ae2e4d7f44e7ff097d4eea26e861974">1.5 XLM</a></td><td><a href="https://stellar.expert/explorer/testnet/tx/ec6861a1838c8f41febd6030475260cb8048de51772d82059504b243ce82a925">0 XLM</a></td></tr>
+<tr><th scope="row">Approved report</th><td><a href="https://stellar.expert/explorer/testnet/tx/f2f46a6ffc5192dbec604a729eae0c12597079d706d76c43f00359f5f527728a">1.5 XLM</a></td><td><a href="https://stellar.expert/explorer/testnet/tx/612e34bbeb85b4c620785e70ccc9b04ecf09b9a734e0c760c70fc122433f2969">1.5 XLM</a></td></tr>
+<tr><th scope="row">Retry</th><td><a href="https://stellar.expert/explorer/testnet/tx/49b2fcfd4a93f931f04b3f9b05f8c37d7eaa3d03ffc00821c9c3dd0702e625c0">1.5 XLM</a></td><td><a href="https://stellar.expert/explorer/testnet/tx/4e0c4605101b7117f094d96d5cf75b096c7551941e8a27ae2cc8c0b00f04ddd0">0 XLM</a></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Seller total</th><td>4.5 XLM</td><td>1.5 XLM</td></tr></tfoot>
+</table>
+<p><strong>What does the extra check cost?</strong> Across three ordinary purchases, network fees totaled 0.0077684 XLM for basic payments and 0.0466791 XLM for single-use payments including grants. Shorter storage reduced the single-use total by 93.02% from 0.6688126 XLM. Setup fees are excluded.</p>
+<footer><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/PURCHASE_COST.md">Read the fee calculation ↗</a>
+<a href="https://stellar.expert/explorer/testnet/tx/ca30ad1773a21e5e29dc07fec62a629496f7d0d69c2a57238674a377f761d806">Separate x402 payment ↗</a></footer>
+</section>
+</details>
+<details class="study"><summary>Spending limits, registry votes and passkeys</summary>
+<section id="trial">
+<small>Single-use permission &nbsp; · &nbsp; Stellar Testnet replay</small>
+<h2>What if the agent changes the order?</h2>
+<p>A research agent has permission to buy a specific report for 2 XLM. What happens when the agent changes the order or tries to pay twice?</p>
+<div class="workspace">
+<div class="options" id="orders">
+<button aria-pressed="true">Change the report <span>2 XLM</span></button>
+<button aria-pressed="false">Buy the approved report <span>2 XLM</span></button>
+<button aria-pressed="false">Retry the payment <span>2 XLM</span></button>
+</div>
+<article aria-live="polite">
+<small id="label"></small><h2 id="decision"></h2><p id="reason"></p><a id="receipt" target="_blank" rel="noopener noreferrer"></a>
+</article>
+</div>
+<footer><a href="#comparison">Compare payouts ↑</a> <a href="#budget">Compare budgets ↓</a> <a href="#passkey">Passkey support ↓</a></footer>
+</section>
+<section id="budget">
+<small>Local budget calculator &nbsp; · &nbsp; Four recorded purchases</small>
+<h2>Which report would wait?</h2>
+<p>Three calls cost 5 XLM in total. A fourth request for archive access costs another 5 XLM. Adjust the daily limit before rolling it out to your team.</p>
+<div class="workspace"><div class="options">
+<label for="limit">Daily limit <output id="cap" for="limit"></output></label>
+<input id="limit" type="range" min="5" max="12" step="0.5" value="8">
+<div class="scale"><span>5 XLM</span><span>12 XLM</span></div>
+</div><article aria-live="polite"><small>Local calculation · No funds sent</small><h2 id="jobs"></h2><p id="cost"></p><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BUDGET_TRIAL.md">Run with your own history ↗</a></article></div>
+</section>
+<section id="network">
+<small>Independent Testnet trials</small>
+<h2>Payment and registry receipts</h2>
+<div class="workspace">
+<article><small>Paid API · x402</small><h2>1.5 XLM paid once</h2><p>The local merchant requested payment, accepted a Testnet receipt and turned down both retries.</p><strong>402 → 200 → 402 → 402</strong><br><a href="https://stellar.expert/explorer/testnet/tx/61297337db8eba878496e779f21e51a66dd9d5f9db8e4da146fed24e8c37e0eb">Inspect the transfer ↗</a></article>
+<article><small>Shared merchant warnings</small><h2>Two vaults confirm</h2><p>Vault A reports twice and gets one vote. B confirms the warning. C denies payment in the next ledger.</p><strong>6475888 → 6475889</strong><br><a href="https://github.com/choewonwoo1817/sorofence/blob/main/deploy/registry-quorum-onchain-proof.json">Inspect the four decisions ↗</a></article>
+</div>
+<footer><button id="live">Check the payment on Horizon</button>
+<span id="ledger" role="status">Stellar Testnet · read only</span></footer>
+</section>
+<section id="passkey">
+<small>Optional device test</small>
+<h2>Sign one order with a passkey</h2>
+<p>Choose “Use a device passkey” to create a disposable Testnet credential. The smart account checks the signed grant before the agent can spend it. A separate support check creates no credentials.</p>
+<div class="checks"><a class="launch" href="live.html#device">Try a signed order ↗</a>
+<button id="sign">Check this browser</button>
+</div>
+<p id="status" role="status"></p>
+<a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/BATCH_TRIAL.md">Verify the virtual passkey and 12/16-bit budget trials ↗</a>
+</section>
+</details>
+</div>
+<section id="film">
+<small>Walkthrough</small>
+<h2>One minute with SoroFence</h2>
+<video controls playsinline preload="none" poster="assets/judge-overview.png" src="assets/order-demo.mp4"></video>
+<a href="assets/payment-demo.mp4">Separate vault walkthrough ↗</a>
+<footer><a href="#comparison">Back to the comparison ↑</a><a href="https://github.com/choewonwoo1817/sorofence#start-without-a-wallet">Run the full console ↗</a></footer>
+</section>
+</main></body></html>

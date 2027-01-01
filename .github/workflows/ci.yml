@@ -1,0 +1,471 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-locks:
+    name: Check dependency locks before installation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - run: python -I scripts/check-locks.py
+
+  guardlint:
+    needs: dependency-locks
+    name: GuardLint (tests, scan, SARIF)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r console/requirements.txt
+
+      - name: Install optional tree-sitter AST backend
+        run: python -m pip install -r console/build-tools.txt
+
+      - name: Python lint (ruff)
+        run: |
+          ruff check .
+
+      - name: Editable install + guardlint console entry point
+        run: |
+          pip install --no-build-isolation -e . --no-deps
+          guardlint --version
+          guardlint scan contracts/orbitguard-policy/src contracts/sorofence-smart-account/src/lib.rs contracts/sorofence-zk-budget/src/lib.rs contracts/sorofence-immune-registry/src/lib.rs --fail-on low --no-color
+
+      - name: GuardLint unit tests
+        working-directory: guardlint
+        run: python3 -m pytest -q
+
+      - name: Verify committed evidence (offline)
+        run: python3 scripts/verify-submission.py
+
+      - name: Verify current-source evidence inputs (offline)
+        run: python3 scripts/verify-wasm.py --current --compare-source
+
+      - name: Scan SoroFence contracts (must be clean, grade A)
+        working-directory: guardlint
+        run: python3 -m guardlint scan ../contracts/orbitguard-policy/src ../contracts/sorofence-smart-account/src/lib.rs ../contracts/sorofence-zk-budget/src/lib.rs ../contracts/sorofence-immune-registry/src/lib.rs --fail-on low --no-color | tee ../guardlint-contract.txt
+
+      - name: Scan vulnerable fixture (must exit 1 at --fail-on high)
+        working-directory: guardlint
+        run: |
+          if python3 -m guardlint scan tests/fixtures/vulnerable_vault/src/lib.rs --fail-on high --no-color >/dev/null; then
+            echo "::error::vulnerable fixture was not flagged"
+            exit 1
+          elif [ "$?" -ne 1 ]; then
+            echo "::error::fixture check did not finish normally"
+            exit 1
+          fi
+
+      - name: SARIF — SoroFence contract
+        if: always()
+        working-directory: guardlint
+        run: python3 -m guardlint scan ../contracts/orbitguard-policy/src ../contracts/sorofence-smart-account/src/lib.rs ../contracts/sorofence-zk-budget/src/lib.rs ../contracts/sorofence-immune-registry/src/lib.rs --format sarif --exit-zero > ../guardlint-contract.sarif
+
+      - name: SARIF — vulnerable fixture
+        if: always()
+        working-directory: guardlint
+        run: python3 -m guardlint scan tests/fixtures/vulnerable_vault/src/lib.rs --format sarif --exit-zero > ../guardlint-fixture.sarif
+
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: guardlint-sarif
+          path: |
+            guardlint-contract.txt
+            guardlint-contract.sarif
+            guardlint-fixture.sarif
+
+  publish-reports:
+    name: Publish reports from main
+    needs: guardlint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: guardlint-sarif
+      - name: Upload SARIF — SoroFence contract
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: guardlint-contract.sarif
+          category: guardlint-contract
+
+  contract:
+    needs: dependency-locks
+    name: Contract (cargo test + wasm32v1-none build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Install Rust toolchain (stable + wasm32v1-none)
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.101.0"
+          targets: wasm32v1-none
+
+      - name: Cache cargo registry and target
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Contract unit tests across the four Soroban contracts
+        run: cargo test --locked --workspace
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check contract execution, x402 receipts and saved Horizon history
+        run: |
+          python -m pip install -r console/requirements.txt
+          python -m redteam --contracts --no-write --check
+          python scripts/verify-submission.py --archive
+          python scripts/verify-capability-payment.py
+          python scripts/verify-capability-payment.py --optimized
+          python scripts/verify-purchase-cost.py
+          ./verify.sh
+          python scripts/verify-records.py
+          python scripts/verify-contract-trial.py
+          python scripts/verify-wasm.py --trial --compare-source
+          python scripts/verify-wasm.py --purchase --compare-source
+          python scripts/verify-registry-events.py --account-archive
+          python scripts/order-economics.py
+          python scripts/verify-wasm.py --payment --compare-source
+
+      - name: Install stellar-cli v30.1.0
+        run: |
+          curl -sSfL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar.tar.gz"
+          echo "3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b  $RUNNER_TEMP/stellar.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/stellar.tar.gz" -C "$RUNNER_TEMP" stellar
+          sudo install -m 0755 "$RUNNER_TEMP/stellar" /usr/local/bin/stellar
+          stellar --version
+
+      - name: Build contract WASMs (stellar contract build)
+        run: stellar contract build
+
+      - name: Match all deployed WASM artifacts
+        run: python3 scripts/verify-wasm.py --current --dir target/wasm32v1-none/release
+
+      - name: Verify WASM artifacts
+        run: |
+          test -s target/wasm32v1-none/release/orbitguard_policy.wasm
+          test -s target/wasm32v1-none/release/sorofence_smart_account.wasm
+          test -s target/wasm32v1-none/release/sorofence_zk_budget.wasm
+          test -s target/wasm32v1-none/release/sorofence_immune_registry.wasm
+          python3 - <<'PY'
+          import hashlib, pathlib
+          for name in ("orbitguard_policy.wasm", "sorofence_smart_account.wasm", "sorofence_zk_budget.wasm", "sorofence_immune_registry.wasm"):
+              wasm = pathlib.Path("target/wasm32v1-none/release") / name
+              data = wasm.read_bytes()
+              assert data[:4] == b"\x00asm", f"{name}: not a wasm binary"
+              assert len(data) > 4_000, f"{name}: unexpectedly small wasm ({len(data)} bytes)"
+              assert len(data) < 65_536, f"{name}: exceeds Soroban 64 KiB upload limit ({len(data)} bytes)"
+              print(f"{name}: {len(data)} bytes sha256: {hashlib.sha256(data).hexdigest()}")
+          PY
+
+      - name: Upload contract WASMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sorofence-contracts-wasm
+          path: |
+            target/wasm32v1-none/release/orbitguard_policy.wasm
+            target/wasm32v1-none/release/sorofence_smart_account.wasm
+            target/wasm32v1-none/release/sorofence_zk_budget.wasm
+            target/wasm32v1-none/release/sorofence_immune_registry.wasm
+
+  python-tests:
+    needs: dependency-locks
+    name: Console + x402 + live RPC + owner tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/ui/package-lock.json
+
+      - name: Install Python dependencies
+        run: pip install -r console/requirements.txt
+
+      - name: Build console UI
+        working-directory: console/ui
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Smoke test the installed wheel outside the checkout
+        run: |
+          python -m pip install -r console/build-tools.txt
+          python -m pip wheel --no-build-isolation --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          python -m pip install --no-deps --target "$RUNNER_TEMP/site" "$RUNNER_TEMP"/wheels/*.whl
+          diff -qr console/ui/dist "$RUNNER_TEMP/site/console/ui/dist"
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$RUNNER_TEMP/site" python -m x402_demo.example_paid_app --check
+          PYTHONPATH="$RUNNER_TEMP/site" python - <<'PY'
+          from fastapi.testclient import TestClient
+          from console.app import app
+          from console.audit import list_audit_receipts
+          from console.budget import compare
+          from orbitguard_mcp.tools import McpToolService
+          from x402_demo.catalog import X402Config
+          rows = list_audit_receipts(limit=None)["receipts"]
+          report = compare(rows, "agent-research", "5", ["8", "10"])
+          assert [entry["approved"] for entry in report["comparisons"]] == [3, 4]
+          service = McpToolService()
+          config = X402Config.load_default()
+          assert config and config.source == "x402-session"
+          result, _ = service.check_policy({
+              "agent": "agent-research", "merchant": "merchant-data-api", "amount_xlm": "1", "mode": "snapshot"
+          })
+          assert result["contract_id"] == config.contract_id
+          assert result["reason"] == "AmountExceedsDailyLimit"
+          assert service.get_audit_log({})[0]["contract_id"] == config.contract_id
+          with TestClient(app) as client:
+              assert client.get("/api/ready").status_code == 200
+              health = client.get("/api/health").json()
+              assert health["mode"] == "testnet"
+              assert health["parity"]["passed"] == health["parity"]["total"] > 0
+              state = client.get("/api/state").json()
+              assert len(state["quorum_timeline"]["steps"]) == 4
+              assert len(state["recovery_timeline"]["steps"]) == 5
+              assert client.get("/").status_code == 200
+          PY
+
+      - name: pytest (offline suites; live testnet test skipped)
+        working-directory: console
+        run: python3 -m pytest -q
+
+      - name: Framework core tests (intent commitment + capability state machine)
+        run: python3 -m pytest -q tests/python
+
+      - name: MCP server tests (units + stdio JSON-RPC round trip)
+        run: python3 -m pytest -q orbitguard_mcp/tests
+
+      - name: Red-team harness tests
+        run: python3 -m pytest -q redteam/tests
+
+      - name: Red-team harness regression check (no bypassed scenario)
+        run: python3 -m redteam --no-write --check > /dev/null
+
+      - name: Comparative evaluation (A/B/C, reproducible)
+        run: python3 scripts/evaluate-baselines.py --out-dir /tmp/sorofence-eval
+
+      - name: Live Stellar testnet RPC check (non-blocking)
+        continue-on-error: true
+        working-directory: console
+        run: ORBITGUARD_LIVE_TESTS=1 python3 -m pytest -q tests/test_live_rpc.py
+
+  ui:
+    needs: dependency-locks
+    name: Console UI type-check and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/ui/package-lock.json
+
+      - name: Install UI dependencies
+        working-directory: console/ui
+        run: npm ci --ignore-scripts
+
+      - name: Type-check
+        working-directory: console/ui
+        run: npm run typecheck
+
+      - name: Check display formatting
+        working-directory: console/ui
+        run: npm test
+
+      - name: Production build
+        working-directory: console/ui
+        run: npm run build -- --outDir "$RUNNER_TEMP/console-ui-build"
+
+      - name: Compare bundled demo with production build
+        run: |
+          if ! diff -qr console/ui/dist "$RUNNER_TEMP/console-ui-build"; then
+            echo "::error::Run npm run ui:build and include all updated files in console/ui/dist."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: console-ui-dist
+          path: console/ui/dist
+
+  js-tests:
+    needs: dependency-locks
+    name: JS helpers + evidence hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/js/*.test.mjs packages/sorofence-sdk/test/*.test.mjs
+      - name: Compile the SDK consumer with strict TypeScript
+        working-directory: packages/sorofence-sdk
+        run: npm ci --ignore-scripts && npm run typecheck
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Compare installed SDK receipts with Python in a fresh project
+        run: python3 scripts/verify-sdk.py
+
+      - name: Evidence hygiene (submission status invariants, no secret-shaped values)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          sub = json.loads(pathlib.Path("deploy/testnet-evidence.json").read_text(encoding="utf-8"))
+          if sub["status"] == "PENDING_USER_DEPLOY":
+              assert sub["contract_id"] is None, sub["contract_id"]
+              assert sub["transactions"] == [], len(sub["transactions"])
+          elif sub["status"] == "DEPLOYED":
+              assert isinstance(sub["contract_id"], str) and re.fullmatch(r"C[A-Z2-7]{55}", sub["contract_id"]), sub["contract_id"]
+              assert isinstance(sub["transactions"], list) and len(sub["transactions"]) > 0
+          else:
+              raise AssertionError(f"unexpected submission status: {sub['status']!r}")
+          secret = re.compile(r"S[A-Z2-7]{55}")
+          for path in sorted(pathlib.Path("deploy").glob("*.json")):
+              text = path.read_text(encoding="utf-8")
+              assert not secret.search(text), f"secret-shaped value in {path}"
+          path = pathlib.Path("deploy/owner-xdr-rehearsal.json")
+          if path.exists():
+              rehearsal = json.loads(path.read_text(encoding="utf-8"))
+              assert rehearsal["status"] == "VERIFIED", rehearsal["status"]
+              assert rehearsal["verification"]["ok"] is True
+              assert all(c["ok"] for c in rehearsal["checks"])
+              actions = rehearsal["actions"]
+              assert len(actions) == 2
+              assert [a["params"]["paused"] for a in actions] == [True, False]
+              assert [a["paused_after"] for a in actions] == [True, False]
+              assert all(a["status"] == "SUCCESS" and a["unsigned_xdr_signatures"] == 0 for a in actions)
+          print("evidence hygiene OK")
+          PY
+
+  container:
+    needs: dependency-locks
+    name: Console container and port selection
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the demo image
+        run: docker build -t sorofence:ci .
+      - name: Check the isolated console and example routes
+        run: python3 scripts/verify-container.py sorofence:ci
+
+  launcher:
+    needs: dependency-locks
+    name: npm launcher on Windows and Linux
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r console/requirements.txt
+      - run: npm run console -- --check
+      - run: npm run mcp -- --version
+      - run: npm run x402:live -- --help
+      - run: npm run budget -- --details
+      - run: python -m pytest -q tests/python/test_launchers.py
+
+  parity:
+    needs: dependency-locks
+    name: Parity vectors (26 shared vectors)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Install Python dependencies
+        run: pip install -r console/requirements.txt
+
+      - name: Check the committed demo without a Node build
+        run: ./scripts/run-demo.sh --check
+
+      - name: Python preflight parity tests
+        working-directory: console
+        run: python3 -m pytest -q tests/test_preflight.py
+
+      - name: Parity summary
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          vectors = json.loads(pathlib.Path("shared/parity_vectors.json").read_text(encoding="utf-8"))
+          items = vectors["vectors"] if isinstance(vectors, dict) else vectors
+          print(f"shared parity vectors: {len(items)}")
+          assert len(items) == 26
+          PY

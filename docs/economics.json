@@ -1,0 +1,36 @@
+{
+  "unit": "stroops",
+  "three_normal_orders": {
+    "basic": 77684,
+    "optimized": 466791
+  },
+  "work_per_three_orders": {
+    "basic": {
+      "owner_grants": 0,
+      "agent_payments": 3,
+      "runner_ms": 14242
+    },
+    "optimized": {
+      "owner_grants": 3,
+      "agent_payments": 3,
+      "runner_ms": 38172
+    }
+  },
+  "three_requests": {
+    "basic": {
+      "seller": 45000000,
+      "fees": 78755,
+      "total": 45078755
+    },
+    "identifier": {
+      "seller": 30000000,
+      "fees": 65023,
+      "total": 30065023
+    },
+    "optimized": {
+      "seller": 15000000,
+      "fees": 204501,
+      "total": 15204501
+    }
+  }
+}

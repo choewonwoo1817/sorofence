@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+  "contracts/orbitguard-policy",
+  "contracts/sorofence-smart-account",
+  "contracts/sorofence-zk-budget",
+  "contracts/sorofence-immune-registry",
+]
+
+[workspace.package]
+# Minimum required by soroban-sdk 30.1.0 in Cargo.lock.
+rust-version = "1.91.0"
+
+# Debug info is disabled for dev/test builds: the Soroban test host pulls in very
+# large generated crates (stellar-xdr) whose DWARF output needs several GB of RAM.
+# Keeping debug = 0 lets the full test suite build on modest machines.
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+# stellar-xdr is a very large generated crate. Optimizing just its codegen at
+# -O1 keeps the rlib small enough to link on memory-constrained machines (2 GB
+# data limit) without noticeably slowing the test build.
+[profile.dev.package.stellar-xdr]
+opt-level = 1
+codegen-units = 1
+
+[profile.test.package.stellar-xdr]
+opt-level = 1
+codegen-units = 1

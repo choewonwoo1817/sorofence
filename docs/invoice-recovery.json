@@ -1,0 +1,23 @@
+{
+  "issuer": "Flintshire County Council",
+  "currency": "GBP",
+  "scope": "Historical supplier payments. The council reports recovery across the reviewed invoices and gives no separate write-off for the contractor below.",
+  "audit": {
+    "source": "https://committeemeetings.flintshire.gov.uk/documents/s54650/Enc.%201%20for%20Internal%20Audit%20Progress%20Report%20201920.pdf?LLL=0#page=13",
+    "printed_pages": [10, 12],
+    "contractor": {
+      "received": ["2017-03-20", "2017-03-23"],
+      "duplicate_pence": 18034322,
+      "mechanism": "Accounts payable received the same contractor invoice twice. The second payment certificate carried a different invoice number, which staff did not check against the invoice. The duplicate check relied on that number."
+    },
+    "all_confirmed_duplicates_pence": 37358063,
+    "written_off_pence": 26500,
+    "recommended_for_write_off_pence": 15150
+  },
+  "minutes": {
+    "source": "https://committeemeetings.flintshire.gov.uk/documents/g4305/Public%20reports%20pack%2010th-Jul-2019%2010.00%20Audit%20Committee.pdf?LLL=0&T=10#page=8",
+    "meeting": "2019-06-05",
+    "final_written_off_pence": 41650,
+    "outcome": "The council reported recovering all other duplicate payments in the review."
+  }
+}

@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sorofence"
+version = "1.0.0"
+description = "SoroFence — Soroban spending-policy vault, x402 verification merchant, GuardLint static analyzer, MCP server and red-team harness for Stellar AI agent wallets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "SoroFence" }]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "stellar-sdk>=17.1,<18",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pyyaml>=6.0",
+  "tomli>=2; python_version < '3.11'",
+  "ruff>=0.6",
+]
+# Optional AST backend for GuardLint (without it the zero-dependency regex parser is used).
+ast = [
+  "tree-sitter>=0.25",
+  "tree-sitter-rust>=0.24",
+]
+
+[project.scripts]
+guardlint = "guardlint.cli:main"
+sorofence-console = "console.app:main"
+sorofence-x402-agent = "x402_demo.agent:main"
+sorofence-mcp = "orbitguard_mcp.server:main"
+orbitguard-console = "console.app:main"
+orbitguard-x402-agent = "x402_demo.agent:main"
+orbitguard-mcp = "orbitguard_mcp.server:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["sorofence_core", "console", "x402_demo", "guardlint", "orbitguard_mcp", "redteam",
+            "sorofence_core.data.shared", "sorofence_core.data.deploy",
+            "sorofence_core.data.docs", "sorofence_core.data.contracts", "sorofence_core.data.guardlint.tests.fixtures"]
+
+[tool.setuptools.package-dir]
+guardlint = "guardlint/guardlint"
+"sorofence_core.data.shared" = "shared"
+"sorofence_core.data.deploy" = "deploy"
+"sorofence_core.data.docs" = "docs"
+"sorofence_core.data.contracts" = "contracts"
+"sorofence_core.data.guardlint.tests.fixtures" = "guardlint/tests/fixtures"
+
+[tool.setuptools.package-data]
+"sorofence_core.data.shared" = ["parity_vectors.json", "capability_parity_vectors.json"]
+"sorofence_core.data.docs" = ["x402-capability-xdr.json.gz", "testnet-history.json.gz"]
+"sorofence_core.data.deploy" = [
+  "current-onchain-proof.json", "current-webauthn-proof.json", "x402-capability-proof.json",
+  "testnet-evidence.json", "rehearsal-evidence.json", "x402-session-evidence.json",
+  "owner-audit-events.json", "owner-xdr-rehearsal.json", "redteam-testnet-rehearsal.json",
+  "capability-onchain-benchmark.json", "canary-onchain-proof.json", "passkey-onchain-proof.json",
+  "private-budget-onchain-proof.json", "registry-immune-onchain-proof.json", "registry-quorum-onchain-proof.json",
+]
+"sorofence_core.data.contracts" = ["*/src/*.rs"]
+"sorofence_core.data.guardlint.tests.fixtures" = ["vulnerable_vault/src/lib.rs"]
+redteam = ["results/latest.json", "results/testnet_live.json"]
+console = [
+  "demo_scenario.json",
+  "owner-spend-events.json",
+  "ui/dist/index.html",
+  "ui/dist/favicon.svg",
+  "ui/dist/assets/*",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sorofence_core", "console", "x402_demo", "guardlint", "orbitguard_mcp", "redteam"]

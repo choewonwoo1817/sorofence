@@ -1,0 +1,89 @@
+{
+  "network": "Base",
+  "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "payer": "0xc533bf5268a2f64adde58dce380651f70aa92d7a",
+  "sources": {
+    "jarvisclaw": "https://whatagentsbuy.com/p/jarvisclaw-cannot-settle",
+    "eurocompliance": "https://whatagentsbuy.com/p/eurocompliance-rechecked",
+    "tracepair": "https://whatagentsbuy.com/p/tracepair-checked"
+  },
+  "receipts": [
+    {
+      "source": "jarvisclaw",
+      "order": "crypto-markets",
+      "block": 49722531,
+      "timestamp": 1786234409,
+      "tx": "0x370c722ecb7d9937f87589ef3c46c6a166cd496bd1fcf095d6416c00c8025001",
+      "block_hash": "0xd34bfe63dc07736cf51ed7ddf5b47e9e8f280086fa3e526442fa438aaa926d88",
+      "log_index": 244,
+      "recipient": "0xdc59fa7b64988b846e76ec9849bb68f889071506",
+      "micros": 1656
+    },
+    {
+      "source": "jarvisclaw",
+      "order": "crypto-markets",
+      "block": 49722540,
+      "timestamp": 1786234427,
+      "tx": "0x842e5dbca0bec39a0d1a8d0da99901b9c805e18c7a56a8ae4b8b24e687f11604",
+      "block_hash": "0x3d169a02d03bae94e0c47b1b76d7c5cb6a9c775890a536f63e61e823141203f3",
+      "log_index": 460,
+      "recipient": "0xdc59fa7b64988b846e76ec9849bb68f889071506",
+      "micros": 1656
+    },
+    {
+      "source": "eurocompliance",
+      "order": "web-extract",
+      "block": 72144665,
+      "timestamp": 1797619308,
+      "tx": "0x83b5462715b1d0fd336df26f0690f076a04c2698668165a73a0bdf4da68fcde0",
+      "block_hash": "0xf4ae9c02d753baa202f6863e5ab07a00cfc925c75ebbeb61c32a833282dcfa7e",
+      "log_index": 102,
+      "recipient": "0xd2ede8238fbc6ace4c64627f9369d971935ad26c",
+      "micros": 15000
+    },
+    {
+      "source": "eurocompliance",
+      "order": "insider-trades",
+      "block": 72144750,
+      "timestamp": 1797619325,
+      "tx": "0xb09345ecb320866a22f5d97431e5b2a646cb242ef3dd33c807d54aa281869bc8",
+      "block_hash": "0xde8c4ace86717ca35ad0074e689c643cbe19d7b64a21cec068b37d6cecf39b34",
+      "log_index": 98,
+      "recipient": "0xd2ede8238fbc6ace4c64627f9369d971935ad26c",
+      "micros": 20000
+    },
+    {
+      "source": "eurocompliance",
+      "order": "prediction-edge",
+      "block": 72144784,
+      "timestamp": 1797619332,
+      "tx": "0x1a89be973ab579152b21da5df2b3e9d82650b6dc52ac1616fc834253ccf72cca",
+      "block_hash": "0xf8b7313c72cdcaf9576baf6dea2a7addb2c6257ec0fc4db22871ea5566e15a72",
+      "log_index": 84,
+      "recipient": "0xd2ede8238fbc6ace4c64627f9369d971935ad26c",
+      "micros": 15000
+    },
+    {
+      "source": "tracepair",
+      "order": "trace-370c722e",
+      "block": 77282551,
+      "timestamp": 1798646885,
+      "tx": "0x422053195659892f5e9347827db647366d3c4235695947fb4bf6b25fdebb590c",
+      "block_hash": "0xc521e2f397b8724bad55fe28619f5ab2efff8cb7ad95612434af22aa0eff8780",
+      "log_index": 136,
+      "recipient": "0x930feae1b277ff60b836d2ce27f162555a5b98b9",
+      "micros": 10000
+    },
+    {
+      "source": "tracepair",
+      "order": "trace-174d239d",
+      "block": 77290811,
+      "timestamp": 1798648537,
+      "tx": "0x6a341b12f2faedf60f340e437e7d00dfa78d31b04408b30e2495e1c2a69935a7",
+      "block_hash": "0xf286fbc1ada62d682dbb74f7cb1525f7a0d773f7c69c061db0ac250453d3b744",
+      "log_index": 16,
+      "recipient": "0x930feae1b277ff60b836d2ce27f162555a5b98b9",
+      "micros": 10000
+    }
+  ]
+}

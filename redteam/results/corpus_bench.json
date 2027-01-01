@@ -1,0 +1,721 @@
+{
+  "schema": "sorofence.guardlint-corpus-bench.v2",
+  "tool": {
+    "name": "GuardLint",
+    "version": "1.0.0",
+    "rules": 17
+  },
+  "corpora": [
+    {
+      "name": "soroban-examples",
+      "repository": "https://github.com/stellar/soroban-examples.git",
+      "commit": "2c482d3eafba836731fcde04569bf07aeac0aeaa",
+      "commit_date": "2026-12-17T13:29:01-05:00",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "openzeppelin-stellar-contracts",
+      "repository": "https://github.com/OpenZeppelin/stellar-contracts.git",
+      "commit": "239b89c85c515e72a8c9f9c29d59a48381e583f3",
+      "commit_date": "2026-12-22T17:42:29+03:00",
+      "license": "MIT"
+    }
+  ],
+  "note": "Cloned to a temporary directory and scanned there; no upstream source is copied into this repository.",
+  "method": {
+    "entry_point": "guardlint.scanner.scan_paths (same as guardlint scan)",
+    "parser_backend": "tree-sitter",
+    "rules": [
+      "OG001",
+      "OG002",
+      "OG003",
+      "OG004",
+      "OG005",
+      "OG006",
+      "OG007",
+      "OG008",
+      "OG009",
+      "OG010",
+      "OG011",
+      "OG012",
+      "OG013",
+      "OG014",
+      "OG015",
+      "OG016",
+      "OG017"
+    ],
+    "runs_per_contract": 5,
+    "timing": "wall-clock around scan_paths (read + parse + all rules), median of runs; single Python process"
+  },
+  "summary": {
+    "contracts": 21,
+    "files": 64,
+    "lines": 17639,
+    "findings": 82,
+    "time_ms_median_sum": 430.788,
+    "lines_per_second": 40945.9,
+    "findings_by_rule": {
+      "OG001": 3,
+      "OG002": 24,
+      "OG003": 3,
+      "OG005": 4,
+      "OG007": 15,
+      "OG008": 19,
+      "OG014": 14
+    },
+    "findings_by_severity": {
+      "high": 6,
+      "low": 33,
+      "medium": 43
+    },
+    "clear_false_positives": 0,
+    "false_positive_note": "Every finding on the 21 selected contracts was reviewed manually against its source line. All findings match the rule's stated condition: the upstream contracts intentionally use open counter demos without auth, panicking unwrap/expect, bare panic!/expect, unchecked AMM math, dynamic invoke_contract (governor/timelock/smart account execution), or lack contractmeta!. v3 fixes driven by this corpus: test-only directories/files (#[cfg(test)]) are skipped, and multiple unwrap/expect calls in one function are each reported on their own line. Details in guardlint/BENCHMARK.md."
+  },
+  "summary_by_repo": {
+    "soroban-examples": {
+      "contracts": 14,
+      "files": 23,
+      "lines": 1820,
+      "findings": 71,
+      "time_ms_median_sum": 59.807,
+      "lines_per_second": 30431.2,
+      "findings_by_rule": {
+        "OG001": 3,
+        "OG002": 16,
+        "OG005": 4,
+        "OG007": 15,
+        "OG008": 19,
+        "OG014": 14
+      },
+      "findings_by_severity": {
+        "high": 3,
+        "low": 33,
+        "medium": 35
+      }
+    },
+    "openzeppelin-stellar-contracts": {
+      "contracts": 7,
+      "files": 41,
+      "lines": 15819,
+      "findings": 11,
+      "time_ms_median_sum": 370.981,
+      "lines_per_second": 42641.0,
+      "findings_by_rule": {
+        "OG002": 8,
+        "OG003": 3
+      },
+      "findings_by_severity": {
+        "high": 3,
+        "medium": 8
+      }
+    }
+  },
+  "contracts": [
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:hello_world",
+      "path": "hello_world",
+      "description": "Hello world (minimal contract)",
+      "files": 1,
+      "file_list": [
+        "hello_world/src/lib.rs"
+      ],
+      "lines": 14,
+      "findings": 1,
+      "findings_by_rule": {
+        "OG014": 1
+      },
+      "risk_score": 3,
+      "grade": "B",
+      "time_ms_median": 0.611,
+      "time_ms_runs": [
+        4.011,
+        0.705,
+        0.611,
+        0.579,
+        0.581
+      ],
+      "lines_per_second_median": 22916.6
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:increment",
+      "path": "increment",
+      "description": "Increment counter (instance storage)",
+      "files": 1,
+      "file_list": [
+        "increment/src/lib.rs"
+      ],
+      "lines": 34,
+      "findings": 2,
+      "findings_by_rule": {
+        "OG001": 1,
+        "OG014": 1
+      },
+      "risk_score": 23,
+      "grade": "C",
+      "time_ms_median": 1.259,
+      "time_ms_runs": [
+        3.826,
+        1.277,
+        1.259,
+        1.2,
+        1.211
+      ],
+      "lines_per_second_median": 27007.9
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:token",
+      "path": "token",
+      "description": "SEP-41 token example (7 files)",
+      "files": 7,
+      "file_list": [
+        "token/src/admin.rs",
+        "token/src/allowance.rs",
+        "token/src/balance.rs",
+        "token/src/contract.rs",
+        "token/src/lib.rs",
+        "token/src/metadata.rs",
+        "token/src/storage_types.rs"
+      ],
+      "lines": 377,
+      "findings": 4,
+      "findings_by_rule": {
+        "OG002": 2,
+        "OG008": 1,
+        "OG014": 1
+      },
+      "risk_score": 22,
+      "grade": "C",
+      "time_ms_median": 13.306,
+      "time_ms_runs": [
+        23.592,
+        14.149,
+        13.306,
+        13.2,
+        13.139
+      ],
+      "lines_per_second_median": 28332.7
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:atomic_swap",
+      "path": "atomic_swap",
+      "description": "Atomic swap",
+      "files": 1,
+      "file_list": [
+        "atomic_swap/src/lib.rs"
+      ],
+      "lines": 77,
+      "findings": 3,
+      "findings_by_rule": {
+        "OG008": 2,
+        "OG014": 1
+      },
+      "risk_score": 9,
+      "grade": "B",
+      "time_ms_median": 2.4,
+      "time_ms_runs": [
+        4.98,
+        2.406,
+        2.4,
+        2.336,
+        2.371
+      ],
+      "lines_per_second_median": 32078.9
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:timelock",
+      "path": "timelock",
+      "description": "Timelock",
+      "files": 1,
+      "file_list": [
+        "timelock/src/lib.rs"
+      ],
+      "lines": 127,
+      "findings": 7,
+      "findings_by_rule": {
+        "OG002": 1,
+        "OG005": 1,
+        "OG008": 4,
+        "OG014": 1
+      },
+      "risk_score": 31,
+      "grade": "C",
+      "time_ms_median": 3.545,
+      "time_ms_runs": [
+        5.827,
+        3.544,
+        3.517,
+        3.545,
+        3.565
+      ],
+      "lines_per_second_median": 35827.6
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:single_offer",
+      "path": "single_offer",
+      "description": "Single offer marketplace",
+      "files": 1,
+      "file_list": [
+        "single_offer/src/lib.rs"
+      ],
+      "lines": 166,
+      "findings": 6,
+      "findings_by_rule": {
+        "OG002": 1,
+        "OG008": 4,
+        "OG014": 1
+      },
+      "risk_score": 23,
+      "grade": "C",
+      "time_ms_median": 5.091,
+      "time_ms_runs": [
+        7.799,
+        4.987,
+        5.044,
+        5.091,
+        5.12
+      ],
+      "lines_per_second_median": 32609.2
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:liquidity_pool",
+      "path": "liquidity_pool",
+      "description": "Liquidity pool (AMM math)",
+      "files": 1,
+      "file_list": [
+        "liquidity_pool/src/lib.rs"
+      ],
+      "lines": 334,
+      "findings": 27,
+      "findings_by_rule": {
+        "OG002": 5,
+        "OG007": 14,
+        "OG008": 8
+      },
+      "risk_score": 100,
+      "grade": "F",
+      "time_ms_median": 11.869,
+      "time_ms_runs": [
+        16.481,
+        11.83,
+        11.869,
+        11.81,
+        11.979
+      ],
+      "lines_per_second_median": 28141.7
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:upgradeable_contract/new_contract",
+      "path": "upgradeable_contract/new_contract",
+      "description": "Upgradeable contract",
+      "files": 1,
+      "file_list": [
+        "upgradeable_contract/new_contract/src/lib.rs"
+      ],
+      "lines": 49,
+      "findings": 4,
+      "findings_by_rule": {
+        "OG002": 2,
+        "OG005": 1,
+        "OG014": 1
+      },
+      "risk_score": 27,
+      "grade": "C",
+      "time_ms_median": 1.799,
+      "time_ms_runs": [
+        5.331,
+        1.861,
+        1.799,
+        1.783,
+        1.792
+      ],
+      "lines_per_second_median": 27244.3
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:auth",
+      "path": "auth",
+      "description": "Address auth example",
+      "files": 1,
+      "file_list": [
+        "auth/src/lib.rs"
+      ],
+      "lines": 65,
+      "findings": 2,
+      "findings_by_rule": {
+        "OG005": 1,
+        "OG014": 1
+      },
+      "risk_score": 11,
+      "grade": "B",
+      "time_ms_median": 1.493,
+      "time_ms_runs": [
+        3.323,
+        1.506,
+        1.492,
+        1.446,
+        1.493
+      ],
+      "lines_per_second_median": 43545.2
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:cross_contract",
+      "path": "cross_contract",
+      "description": "Cross-contract calls (2 crates)",
+      "files": 2,
+      "file_list": [
+        "cross_contract/contract_a/src/lib.rs",
+        "cross_contract/contract_b/src/lib.rs"
+      ],
+      "lines": 35,
+      "findings": 3,
+      "findings_by_rule": {
+        "OG002": 1,
+        "OG014": 2
+      },
+      "risk_score": 14,
+      "grade": "B",
+      "time_ms_median": 1.177,
+      "time_ms_runs": [
+        6.17,
+        1.18,
+        1.177,
+        1.162,
+        1.132
+      ],
+      "lines_per_second_median": 29744.7
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:deep_contract_auth",
+      "path": "deep_contract_auth",
+      "description": "Deep contract auth",
+      "files": 1,
+      "file_list": [
+        "deep_contract_auth/src/lib.rs"
+      ],
+      "lines": 86,
+      "findings": 1,
+      "findings_by_rule": {
+        "OG014": 1
+      },
+      "risk_score": 3,
+      "grade": "B",
+      "time_ms_median": 3.127,
+      "time_ms_runs": [
+        5.914,
+        3.242,
+        3.127,
+        3.08,
+        3.094
+      ],
+      "lines_per_second_median": 27505.4
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:increment_with_pause",
+      "path": "increment_with_pause",
+      "description": "Increment with pause hook (3 files)",
+      "files": 3,
+      "file_list": [
+        "increment_with_pause/src/lib.rs",
+        "increment_with_pause/src/test_mock.rs",
+        "increment_with_pause/src/test_real.rs"
+      ],
+      "lines": 146,
+      "findings": 3,
+      "findings_by_rule": {
+        "OG001": 1,
+        "OG002": 1,
+        "OG014": 1
+      },
+      "risk_score": 31,
+      "grade": "C",
+      "time_ms_median": 4.194,
+      "time_ms_runs": [
+        6.444,
+        4.291,
+        4.178,
+        4.162,
+        4.194
+      ],
+      "lines_per_second_median": 34815.5
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:merkle_distribution",
+      "path": "merkle_distribution",
+      "description": "Merkle distribution claim",
+      "files": 1,
+      "file_list": [
+        "merkle_distribution/src/lib.rs"
+      ],
+      "lines": 137,
+      "findings": 5,
+      "findings_by_rule": {
+        "OG001": 1,
+        "OG002": 2,
+        "OG005": 1,
+        "OG014": 1
+      },
+      "risk_score": 47,
+      "grade": "D",
+      "time_ms_median": 4.171,
+      "time_ms_runs": [
+        6.504,
+        4.204,
+        4.147,
+        4.171,
+        4.156
+      ],
+      "lines_per_second_median": 32843.2
+    },
+    {
+      "repo": "soroban-examples",
+      "id": "soroban-examples:mint-lock",
+      "path": "mint-lock",
+      "description": "Mint lock / limited minter",
+      "files": 1,
+      "file_list": [
+        "mint-lock/src/lib.rs"
+      ],
+      "lines": 173,
+      "findings": 3,
+      "findings_by_rule": {
+        "OG002": 1,
+        "OG007": 1,
+        "OG014": 1
+      },
+      "risk_score": 19,
+      "grade": "C",
+      "time_ms_median": 5.768,
+      "time_ms_runs": [
+        8.053,
+        5.768,
+        5.765,
+        5.796,
+        5.735
+      ],
+      "lines_per_second_median": 29995.6
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/tokens/src/fungible",
+      "path": "packages/tokens/src/fungible",
+      "description": "OpenZeppelin fungible token + extensions (23 files)",
+      "files": 23,
+      "file_list": [
+        "packages/tokens/src/fungible/extensions/allowlist/mod.rs",
+        "packages/tokens/src/fungible/extensions/allowlist/storage.rs",
+        "packages/tokens/src/fungible/extensions/blocklist/mod.rs",
+        "packages/tokens/src/fungible/extensions/blocklist/storage.rs",
+        "packages/tokens/src/fungible/extensions/burnable/mod.rs",
+        "packages/tokens/src/fungible/extensions/burnable/storage.rs",
+        "packages/tokens/src/fungible/extensions/capped/mod.rs",
+        "packages/tokens/src/fungible/extensions/capped/storage.rs",
+        "packages/tokens/src/fungible/extensions/combinations/mod.rs",
+        "packages/tokens/src/fungible/extensions/combinations/storage.rs",
+        "packages/tokens/src/fungible/extensions/mod.rs",
+        "packages/tokens/src/fungible/extensions/total_supply/mod.rs",
+        "packages/tokens/src/fungible/extensions/total_supply/storage.rs",
+        "packages/tokens/src/fungible/extensions/votes/mod.rs",
+        "packages/tokens/src/fungible/extensions/votes/storage.rs",
+        "packages/tokens/src/fungible/mod.rs",
+        "packages/tokens/src/fungible/overrides.rs",
+        "packages/tokens/src/fungible/storage.rs",
+        "packages/tokens/src/fungible/utils/mod.rs",
+        "packages/tokens/src/fungible/utils/sac_admin_generic/mod.rs",
+        "packages/tokens/src/fungible/utils/sac_admin_generic/storage.rs",
+        "packages/tokens/src/fungible/utils/sac_admin_wrapper/mod.rs",
+        "packages/tokens/src/fungible/utils/sac_admin_wrapper/storage.rs"
+      ],
+      "lines": 4811,
+      "findings": 0,
+      "findings_by_rule": {},
+      "risk_score": 0,
+      "grade": "A",
+      "time_ms_median": 106.919,
+      "time_ms_runs": [
+        109.031,
+        105.252,
+        106.078,
+        109.691,
+        106.919
+      ],
+      "lines_per_second_median": 44996.5
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/tokens/src/vault",
+      "path": "packages/tokens/src/vault",
+      "description": "OpenZeppelin token vault",
+      "files": 2,
+      "file_list": [
+        "packages/tokens/src/vault/mod.rs",
+        "packages/tokens/src/vault/storage.rs"
+      ],
+      "lines": 2035,
+      "findings": 0,
+      "findings_by_rule": {},
+      "risk_score": 0,
+      "grade": "A",
+      "time_ms_median": 51.349,
+      "time_ms_runs": [
+        52.125,
+        51.349,
+        53.114,
+        49.566,
+        49.743
+      ],
+      "lines_per_second_median": 39630.6
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/finance/src/vesting",
+      "path": "packages/finance/src/vesting",
+      "description": "OpenZeppelin vesting wallet",
+      "files": 2,
+      "file_list": [
+        "packages/finance/src/vesting/mod.rs",
+        "packages/finance/src/vesting/storage.rs"
+      ],
+      "lines": 803,
+      "findings": 0,
+      "findings_by_rule": {},
+      "risk_score": 0,
+      "grade": "A",
+      "time_ms_median": 13.404,
+      "time_ms_runs": [
+        13.65,
+        13.432,
+        13.293,
+        13.031,
+        13.404
+      ],
+      "lines_per_second_median": 59906.0
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/access/src/access_control",
+      "path": "packages/access/src/access_control",
+      "description": "OpenZeppelin access control",
+      "files": 2,
+      "file_list": [
+        "packages/access/src/access_control/mod.rs",
+        "packages/access/src/access_control/storage.rs"
+      ],
+      "lines": 1333,
+      "findings": 1,
+      "findings_by_rule": {
+        "OG002": 1
+      },
+      "risk_score": 8,
+      "grade": "B",
+      "time_ms_median": 28.856,
+      "time_ms_runs": [
+        29.19,
+        28.679,
+        30.784,
+        28.588,
+        28.856
+      ],
+      "lines_per_second_median": 46194.7
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/governance/src/timelock",
+      "path": "packages/governance/src/timelock",
+      "description": "OpenZeppelin governance timelock",
+      "files": 2,
+      "file_list": [
+        "packages/governance/src/timelock/mod.rs",
+        "packages/governance/src/timelock/storage.rs"
+      ],
+      "lines": 925,
+      "findings": 1,
+      "findings_by_rule": {
+        "OG003": 1
+      },
+      "risk_score": 20,
+      "grade": "C",
+      "time_ms_median": 16.095,
+      "time_ms_runs": [
+        16.205,
+        16.095,
+        16.098,
+        16.054,
+        15.926
+      ],
+      "lines_per_second_median": 57470.8
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/governance/src/governor",
+      "path": "packages/governance/src/governor",
+      "description": "OpenZeppelin governor (8 files)",
+      "files": 8,
+      "file_list": [
+        "packages/governance/src/governor/mod.rs",
+        "packages/governance/src/governor/queries/mod.rs",
+        "packages/governance/src/governor/queries/storage.rs",
+        "packages/governance/src/governor/settings/mod.rs",
+        "packages/governance/src/governor/settings/storage.rs",
+        "packages/governance/src/governor/storage.rs",
+        "packages/governance/src/governor/timelock_control/mod.rs",
+        "packages/governance/src/governor/timelock_control/storage.rs"
+      ],
+      "lines": 3323,
+      "findings": 1,
+      "findings_by_rule": {
+        "OG003": 1
+      },
+      "risk_score": 20,
+      "grade": "C",
+      "time_ms_median": 82.917,
+      "time_ms_runs": [
+        79.547,
+        83.022,
+        81.142,
+        82.917,
+        83.949
+      ],
+      "lines_per_second_median": 40076.4
+    },
+    {
+      "repo": "openzeppelin-stellar-contracts",
+      "id": "openzeppelin-stellar-contracts:packages/accounts/src/smart_account",
+      "path": "packages/accounts/src/smart_account",
+      "description": "OpenZeppelin smart account (2 files)",
+      "files": 2,
+      "file_list": [
+        "packages/accounts/src/smart_account/mod.rs",
+        "packages/accounts/src/smart_account/storage.rs"
+      ],
+      "lines": 2589,
+      "findings": 8,
+      "findings_by_rule": {
+        "OG002": 7,
+        "OG003": 1
+      },
+      "risk_score": 76,
+      "grade": "F",
+      "time_ms_median": 71.44,
+      "time_ms_runs": [
+        76.389,
+        70.616,
+        70.313,
+        71.44,
+        75.19
+      ],
+      "lines_per_second_median": 36240.0
+    }
+  ]
+}

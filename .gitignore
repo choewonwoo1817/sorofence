@@ -1,0 +1,62 @@
+# Rust build artifacts
+/target/
+contracts/**/target/
+contracts/**/test_snapshots/
+Cargo.lock.bak
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.venv-demo/
+*.egg-info/
+/build/
+/dist/
+/guardlint/build/
+/guardlint/dist/
+*.tgz
+.ruff_cache/
+
+# Local secrets and generated wallet keys — NEVER commit these
+.env
+.env.*
+deploy/testnet-wallets.json
+deploy/*wallets*.json
+*.secret
+*.key
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local SQLite state (WAL database + sidecars) — runtime data, never commit
+.data/
+
+# Local source archives — never commit
+*.zip
+!/docs/registry-source.zip
+!/docs/payment-source.zip
+!/docs/contract-trial-source.zip
+!/docs/verification-records.zip
+
+# Local review notes, browser captures and operator state
+/output/
+/HACKATHON_REVIEW.ko.md
+/REVIEW_FILES.csv
+/REVIEW_SCOPE.ko.md
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*-wal
+*.sqlite*-shm
+*.pem
+*.p12
+*.pfx

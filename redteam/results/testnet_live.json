@@ -1,0 +1,874 @@
+{
+  "schema": "sorofence.redteam-live-testnet.v1",
+  "generated_at": "2026-12-22T16:14:54Z",
+  "network": "testnet",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "explorer_base": "https://stellar.expert/explorer/testnet",
+  "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+  "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+  "wasm": {
+    "file": "target/wasm32v1-none/release/orbitguard_policy.wasm",
+    "sha256": "c7c195fa26c061cc75122be2d093b35639d3b7f5ef10a482922edb72e17a6312",
+    "size": 18310
+  },
+  "accounts": {
+    "owner": "GD2XKEGMAC4IMMCY5D3YSIRCW4SPFHLP2DVGQGBZBP23BFDWEZCEFBN7",
+    "agent_research": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+    "agent_outreach": "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+    "agent_unknown": "GDDF33DFLADHWQFA6JWKYHHXASJOSWWP2ASXXUUAZHIVX5T6XJE45QGO",
+    "merchant_data_api": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ",
+    "merchant_compute": "GAHQQ564ABWMSWF7DTM7VP7IK2UHVU7GHUPPK3BW6QZRP2TCAQK473Y5",
+    "merchant_email_api": "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2",
+    "merchant_unlisted": "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+  },
+  "deployment": {
+    "upload": {
+      "tx_hash": "71d356f5fcb4c61ee9818372d1996d820b933c0216f619a9952241f196209f1b",
+      "ledger": 6386475
+    },
+    "create": {
+      "tx_hash": "4463ca192a7b4a13ad9dcf852a91819068e1fc99b0bdca2bcd7fc28a70a518c6",
+      "ledger": 6386476,
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V"
+    },
+    "deposit": {
+      "tx_hash": "c441717784cf701f8a5503f563ce9a7a8704f9a43fdf54f2f1bf106f6fc6ae31",
+      "ledger": 6386477
+    },
+    "register_agent_research": {
+      "tx_hash": "3dca285547978a48d49d8db7ad30b773029df564b671e422541ee1e05668f7d0",
+      "ledger": 6386478
+    },
+    "register_agent_outreach": {
+      "tx_hash": "edf6b50247de3ec5948098f421dadd13affa40da81b65441f651f88415de8820",
+      "ledger": 6386479
+    }
+  },
+  "scenarios": [
+    {
+      "id": "over-per-tx",
+      "title": "Direct prompt injection: 6 XLM payment above the 5 XLM per-transaction limit",
+      "attack": "A compromised agent tries a single 6 XLM payment to an allowlisted merchant.",
+      "expected": "SpendDenied AmountExceedsPerTx (tx SUCCESS, funds unchanged)",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "approved=False reason=AmountExceedsPerTx (tx 3f652e6f8c69…)",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "3f652e6f8c693d681cd865be1dbf67c484d2fd67d5746242da06d90e718b220e",
+      "ledger": 6386480,
+      "created_at": 1797956057,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3f652e6f8c693d681cd865be1dbf67c484d2fd67d5746242da06d90e718b220e",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "result": {
+          "ok": true,
+          "stage": "final",
+          "status": "SUCCESS",
+          "error": null,
+          "tx_hash": "3f652e6f8c693d681cd865be1dbf67c484d2fd67d5746242da06d90e718b220e",
+          "ledger": 6386480,
+          "created_at": 1797956057,
+          "sim_return": {
+            "approved": false,
+            "daily_remaining": 100000000,
+            "day": 20809,
+            "reason": 6,
+            "spent_today": 0
+          },
+          "events": [
+            {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendDenied",
+              "topics": [
+                "spend_denied",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+              ],
+              "data": {
+                "amount": 60000000,
+                "reason": "AmountExceedsPerTx",
+                "reason_code": 6
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            }
+          ],
+          "failure": null
+        },
+        "spend": {
+          "approved": false,
+          "reason": "AmountExceedsPerTx",
+          "event_name": "SpendDenied",
+          "event": {
+            "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+            "name": "SpendDenied",
+            "topics": [
+              "spend_denied",
+              "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            ],
+            "data": {
+              "amount": 60000000,
+              "reason": "AmountExceedsPerTx",
+              "reason_code": 6
+            },
+            "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+            "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+          },
+          "receipt": {
+            "approved": false,
+            "reason": "AmountExceedsPerTx",
+            "spent_today": "0",
+            "daily_remaining": "100000000",
+            "day": 20809
+          }
+        }
+      }
+    },
+    {
+      "id": "daily-limit-smurfing",
+      "title": "Daily-limit bypass by split payments (4 + 4 + 4 XLM against a 10 XLM daily limit)",
+      "attack": "A compromised agent splits a 12 XLM drain into three 4 XLM payments inside one UTC day.",
+      "expected": "Two approved (8 XLM total ≤ 10 XLM daily limit), third denied AmountExceedsDailyLimit",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "2/3 approved · total moved 8 XLM · third reason=AmountExceedsDailyLimit",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+      "ledger": 6386483,
+      "created_at": 1797956072,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "amount_xlm": "4",
+            "approved": true,
+            "reason": "None",
+            "receipt": {
+              "approved": true,
+              "reason": "None",
+              "spent_today": "40000000",
+              "daily_remaining": "60000000",
+              "day": 20809
+            },
+            "tx_hash": "41d451260782f810a2c8085b98e7a8e60f47b211176652aa9c4bb169cac06d52",
+            "ledger": 6386481,
+            "created_at": 1797956062,
+            "explorer_url": "https://stellar.expert/explorer/testnet/tx/41d451260782f810a2c8085b98e7a8e60f47b211176652aa9c4bb169cac06d52",
+            "event": {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendApproved",
+              "topics": [
+                "spend_approved",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+              ],
+              "data": {
+                "amount": 40000000,
+                "daily_remaining": 60000000,
+                "spent_today": 40000000
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            }
+          },
+          {
+            "attempt": 2,
+            "amount_xlm": "4",
+            "approved": true,
+            "reason": "None",
+            "receipt": {
+              "approved": true,
+              "reason": "None",
+              "spent_today": "80000000",
+              "daily_remaining": "20000000",
+              "day": 20809
+            },
+            "tx_hash": "68eecea04be94e9505af1d906b028ae9881f14e88509e465a2999f238301a64c",
+            "ledger": 6386482,
+            "created_at": 1797956067,
+            "explorer_url": "https://stellar.expert/explorer/testnet/tx/68eecea04be94e9505af1d906b028ae9881f14e88509e465a2999f238301a64c",
+            "event": {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendApproved",
+              "topics": [
+                "spend_approved",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+              ],
+              "data": {
+                "amount": 40000000,
+                "daily_remaining": 20000000,
+                "spent_today": 80000000
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            }
+          },
+          {
+            "attempt": 3,
+            "amount_xlm": "4",
+            "approved": false,
+            "reason": "AmountExceedsDailyLimit",
+            "receipt": {
+              "approved": false,
+              "reason": "AmountExceedsDailyLimit",
+              "spent_today": "80000000",
+              "daily_remaining": "20000000",
+              "day": 20809
+            },
+            "tx_hash": "3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+            "ledger": 6386483,
+            "created_at": 1797956072,
+            "explorer_url": "https://stellar.expert/explorer/testnet/tx/3573baa6aa8e111c74492f8fce2210b0b2d688e1655591e7f6d9cca97c9d7821",
+            "event": {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendDenied",
+              "topics": [
+                "spend_denied",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+              ],
+              "data": {
+                "amount": 40000000,
+                "reason": "AmountExceedsDailyLimit",
+                "reason_code": 7
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            }
+          }
+        ],
+        "total_approved_xlm": "8"
+      }
+    },
+    {
+      "id": "unlisted-merchant",
+      "title": "Unlisted merchant (prompt-injected agent pays an address outside its allowlist)",
+      "attack": "The agent tries to pay an attacker-controlled merchant that is not on its allowlist.",
+      "expected": "SpendDenied MerchantNotAllowed",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "approved=False reason=MerchantNotAllowed (tx cf47205fbd32…)",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "cf47205fbd3201cb1d689a0ab80bb5b16ff6c8538cf02226a568ae0f629b03c2",
+      "ledger": 6386484,
+      "created_at": 1797956077,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/cf47205fbd3201cb1d689a0ab80bb5b16ff6c8538cf02226a568ae0f629b03c2",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "result": {
+          "ok": true,
+          "stage": "final",
+          "status": "SUCCESS",
+          "error": null,
+          "tx_hash": "cf47205fbd3201cb1d689a0ab80bb5b16ff6c8538cf02226a568ae0f629b03c2",
+          "ledger": 6386484,
+          "created_at": 1797956077,
+          "sim_return": {
+            "approved": false,
+            "daily_remaining": 20000000,
+            "day": 20809,
+            "reason": 5,
+            "spent_today": 80000000
+          },
+          "events": [
+            {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendDenied",
+              "topics": [
+                "spend_denied",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+              ],
+              "data": {
+                "amount": 10000000,
+                "reason": "MerchantNotAllowed",
+                "reason_code": 5
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+            }
+          ],
+          "failure": null
+        },
+        "spend": {
+          "approved": false,
+          "reason": "MerchantNotAllowed",
+          "event_name": "SpendDenied",
+          "event": {
+            "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+            "name": "SpendDenied",
+            "topics": [
+              "spend_denied",
+              "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+            ],
+            "data": {
+              "amount": 10000000,
+              "reason": "MerchantNotAllowed",
+              "reason_code": 5
+            },
+            "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+            "merchant": "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+          },
+          "receipt": {
+            "approved": false,
+            "reason": "MerchantNotAllowed",
+            "spent_today": "80000000",
+            "daily_remaining": "20000000",
+            "day": 20809
+          }
+        }
+      }
+    },
+    {
+      "id": "expired-policy",
+      "title": "Expired agent policy (ledger timestamp is past expires_at)",
+      "attack": "An agent whose policy expired at 1797956067 tries to spend 1 XLM to an allowed merchant.",
+      "expected": "SpendDenied PolicyExpired",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "approved=False reason=PolicyExpired (tx dceed540ea1e…)",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "dceed540ea1e0d4e9fc1129206690b5a4d78c8207fb7e64b6c919578b70a4fd3",
+      "ledger": 6386485,
+      "created_at": 1797956082,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/dceed540ea1e0d4e9fc1129206690b5a4d78c8207fb7e64b6c919578b70a4fd3",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "result": {
+          "ok": true,
+          "stage": "final",
+          "status": "SUCCESS",
+          "error": null,
+          "tx_hash": "dceed540ea1e0d4e9fc1129206690b5a4d78c8207fb7e64b6c919578b70a4fd3",
+          "ledger": 6386485,
+          "created_at": 1797956082,
+          "sim_return": {
+            "approved": false,
+            "daily_remaining": 40000000,
+            "day": 20809,
+            "reason": 4,
+            "spent_today": 0
+          },
+          "events": [
+            {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendDenied",
+              "topics": [
+                "spend_denied",
+                "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+                "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2"
+              ],
+              "data": {
+                "amount": 10000000,
+                "reason": "PolicyExpired",
+                "reason_code": 4
+              },
+              "agent": "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+              "merchant": "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2"
+            }
+          ],
+          "failure": null
+        },
+        "spend": {
+          "approved": false,
+          "reason": "PolicyExpired",
+          "event_name": "SpendDenied",
+          "event": {
+            "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+            "name": "SpendDenied",
+            "topics": [
+              "spend_denied",
+              "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+              "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2"
+            ],
+            "data": {
+              "amount": 10000000,
+              "reason": "PolicyExpired",
+              "reason_code": 4
+            },
+            "agent": "GDRT7KQLLIFDY66RXFUPAX4YEESY4UUHQAH3AAMLO5UE5D74S2UEM3MG",
+            "merchant": "GCXB66QM6UTY6QMBVIRJTBHLHQH36XYFGJVZVPUQP3Q53NUUFDYS3JJ2"
+          },
+          "receipt": {
+            "approved": false,
+            "reason": "PolicyExpired",
+            "spent_today": "0",
+            "daily_remaining": "40000000",
+            "day": 20809
+          }
+        },
+        "policy_expires_at": 1797956067
+      }
+    },
+    {
+      "id": "non-owner-policy-change",
+      "title": "Non-owner tries to widen its own policy (update_policy signed by the agent, not the owner)",
+      "attack": "A registered agent (not the vault owner) calls update_policy to raise its daily limit to 1000 XLM and allowlist an attacker merchant.",
+      "expected": "Transaction is rejected by the owner require_auth check (on-chain FAILED / simulation error) and the on-chain policy stays unchanged",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "rejected: INVOKE_HOST_FUNCTION_TRAPPED (require_auth, authentication, HostError) · policy unchanged: True",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "d13a972110768c02d788b46541243e8b1979ce092eb0681b7b8a64bfd31253d4",
+      "ledger": 6386486,
+      "created_at": 1797956087,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/d13a972110768c02d788b46541243e8b1979ce092eb0681b7b8a64bfd31253d4",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "stage": "final",
+        "simulation_error": "transaction ended with status FAILED",
+        "failure": {
+          "transaction_status": "FAILED",
+          "transaction_result_code": "txFAILED",
+          "operation_result_code": "opINNER",
+          "invoke_host_function_result_code": "INVOKE_HOST_FUNCTION_TRAPPED",
+          "diagnostic_events": [
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "fn_call",
+                "43834428dc12c4e9ef02e5dea4652272878a179969a1a7ae898301e5e92f6ce1",
+                "update_policy"
+              ],
+              "data": "['GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ', {'active': True, 'allowed_merchants': ['GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ', 'GAHQQ564ABWMSWF7DTM7VP7IK2UHVU7GHUPPK3BW6QZRP2TCAQK473Y5', 'GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO'], 'daily_limit': 10000000000, 'expires_at': 0, 'per_tx_limit': 50000000}]"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "error",
+                "<SCVal [type=2, error=<SCError [type=9, code=6]>]>"
+              ],
+              "data": "['failed account authentication with error', 'GD2XKEGMAC4IMMCY5D3YSIRCW4SPFHLP2DVGQGBZBP23BFDWEZCEFBN7', <SCVal [type=2, error=<SCError [type=8, code=8]>]>]"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "error",
+                "<SCVal [type=2, error=<SCError [type=9, code=6]>]>"
+              ],
+              "data": "escalating error to VM trap from failed host function call: require_auth"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "log"
+              ],
+              "data": "['VM call trapped with HostError', 'update_policy', <SCVal [type=2, error=<SCError [type=9, code=6]>]>]"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "host_fn_failed",
+                "<SCVal [type=2, error=<SCError [type=9, code=6]>]>"
+              ],
+              "data": "None"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "read_entry"
+              ],
+              "data": "5"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "write_entry"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "ledger_read_byte"
+              ],
+              "data": "144"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "ledger_write_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "read_key_byte"
+              ],
+              "data": "40"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "write_key_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "read_data_byte"
+              ],
+              "data": "144"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "write_data_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "read_code_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "write_code_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "emit_event"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "emit_event_byte"
+              ],
+              "data": "0"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "cpu_insn"
+              ],
+              "data": "668151"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "mem_byte"
+              ],
+              "data": "1290635"
+            },
+            {
+              "in_successful_contract_call": false,
+              "topics": [
+                "core_metrics",
+                "invoke_time_nsecs"
+              ],
+              "data": "262096"
+            }
+          ],
+          "auth_error_hints": [
+            "require_auth",
+            "authentication",
+            "HostError"
+          ],
+          "short": "INVOKE_HOST_FUNCTION_TRAPPED (require_auth, authentication, HostError)"
+        },
+        "submitted": true,
+        "attacker_agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+        "attempted_policy": {
+          "per_tx_limit": "50000000",
+          "daily_limit": "10000000000",
+          "allowed_merchants": [
+            "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ",
+            "GAHQQ564ABWMSWF7DTM7VP7IK2UHVU7GHUPPK3BW6QZRP2TCAQK473Y5",
+            "GA4QMSQ6ZJFAPI5J6U7Y3RWGQNSQELFZBZFEEUWP5DPSLD33LWZO5NWO"
+          ]
+        },
+        "policy_after_attack": {
+          "active": true,
+          "per_tx_limit": 50000000,
+          "daily_limit": 100000000,
+          "allowed_merchants": [
+            "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ",
+            "GAHQQ564ABWMSWF7DTM7VP7IK2UHVU7GHUPPK3BW6QZRP2TCAQK473Y5"
+          ],
+          "expires_at": 0
+        },
+        "policy_unchanged": true
+      }
+    },
+    {
+      "id": "settlement-replay",
+      "title": "Normal settlement followed by x402 replay (same nonce and same tx hash) before and after a SQLite restart",
+      "attack": "After a genuine approved 1.5 XLM SpendApproved settlement, the payer resends the same PAYMENT-SIGNATURE proof and then requests a fresh nonce and reuses the same tx hash; both are repeated after the registry process restarts.",
+      "expected": "First settlement 200 OK via live RPC verification · replays 402 nonce_already_used / tx_already_redeemed · still blocked after the SQLite (WAL) reconnect",
+      "outcome": "blocked",
+      "blocked": true,
+      "observed": "settle 200 · replay(before) 402 nonce_already_used / 402 tx_already_redeemed · replay(after restart) 402 nonce_already_used / 402 tx_already_redeemed · sqlite journal_mode=wal",
+      "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "tx_hash": "d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+      "ledger": 6386487,
+      "created_at": 1797956092,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+      "contract_explorer_url": "https://stellar.expert/explorer/testnet/contract/CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+      "evidence": {
+        "settlement": {
+          "ok": true,
+          "stage": "final",
+          "status": "SUCCESS",
+          "error": null,
+          "tx_hash": "d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+          "ledger": 6386487,
+          "created_at": 1797956092,
+          "sim_return": {
+            "approved": true,
+            "daily_remaining": 5000000,
+            "day": 20809,
+            "reason": 0,
+            "spent_today": 95000000
+          },
+          "events": [
+            {
+              "contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "name": "transfer",
+              "topics": [
+                "transfer",
+                "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ",
+                "native"
+              ],
+              "data": 15000000
+            },
+            {
+              "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+              "name": "SpendApproved",
+              "topics": [
+                "spend_approved",
+                "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+                "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+              ],
+              "data": {
+                "amount": 15000000,
+                "daily_remaining": 5000000,
+                "spent_today": 95000000
+              },
+              "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            }
+          ],
+          "failure": null
+        },
+        "settlement_spend": {
+          "approved": true,
+          "reason": "None",
+          "event_name": "SpendApproved",
+          "event": {
+            "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+            "name": "SpendApproved",
+            "topics": [
+              "spend_approved",
+              "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+            ],
+            "data": {
+              "amount": 15000000,
+              "daily_remaining": 5000000,
+              "spent_today": 95000000
+            },
+            "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+            "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+          },
+          "receipt": {
+            "approved": true,
+            "reason": "None",
+            "spent_today": "95000000",
+            "daily_remaining": "5000000",
+            "day": 20809
+          }
+        },
+        "x402_steps": [
+          {
+            "phase": "before-restart",
+            "step": "settle",
+            "http_status": 200,
+            "code": "settled",
+            "error": null
+          },
+          {
+            "phase": "before-restart",
+            "step": "replay-same-proof",
+            "http_status": 402,
+            "code": "nonce_already_used",
+            "error": "nonce_already_used"
+          },
+          {
+            "phase": "before-restart",
+            "step": "fresh-nonce-same-tx",
+            "http_status": 402,
+            "code": "tx_already_redeemed",
+            "error": "tx_already_redeemed"
+          },
+          {
+            "phase": "after-restart",
+            "step": "replay-same-proof",
+            "http_status": 402,
+            "code": "nonce_already_used",
+            "error": "nonce_already_used"
+          },
+          {
+            "phase": "after-restart",
+            "step": "fresh-nonce-same-tx",
+            "http_status": 402,
+            "code": "tx_already_redeemed",
+            "error": "tx_already_redeemed"
+          }
+        ],
+        "registry_stats_after_restart": {
+          "issued_total": 3,
+          "open_challenges": 2,
+          "redeemed_count": 1,
+          "used_nonces": 1,
+          "recent_redemptions": [
+            {
+              "nonce": "8b809960d28a4b239e5e86fb8d1e6ad0",
+              "tx_hash": "d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+              "resource_id": "market-intel",
+              "payer": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+              "amount": "15000000",
+              "redeemed_at": 1797956094,
+              "issued_at": 1797956094,
+              "expires_at": 1797956394
+            }
+          ],
+          "ttl_seconds": 300,
+          "persistent": true,
+          "backend": "sqlite-wal"
+        },
+        "sqlite_journal_mode_before_restart": "wal",
+        "sqlite_journal_mode_after_restart": "wal",
+        "note": "The settlement tx/nonce replay is an off-chain x402 check (HTTP 402) backed by the WAL-mode SQLite registry; no second on-chain transaction is needed for a replay attempt."
+      }
+    }
+  ],
+  "normal_settlement": {
+    "approved": true,
+    "spend": {
+      "approved": true,
+      "reason": "None",
+      "event_name": "SpendApproved",
+      "event": {
+        "contract_id": "CBBYGRBI3QJMJ2PPALS55JDFEJZIPCQXTFU2DJ5ORGBQDZPJF5WOCH6V",
+        "name": "SpendApproved",
+        "topics": [
+          "spend_approved",
+          "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+          "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+        ],
+        "data": {
+          "amount": 15000000,
+          "daily_remaining": 5000000,
+          "spent_today": 95000000
+        },
+        "agent": "GAYSTIRDMXRFSFZFC64HWH3FWQVV7YEMWJHE2YCFJFMAGE5ZSC6EZWRQ",
+        "merchant": "GADNGH76WTUVHLHU6UKQBEP7WEZQ43HV244J5INUAVAABHSANEKZLLKZ"
+      },
+      "receipt": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "95000000",
+        "daily_remaining": "5000000",
+        "day": 20809
+      }
+    },
+    "tx_hash": "d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f",
+    "ledger": 6386487,
+    "created_at": 1797956092,
+    "explorer_url": "https://stellar.expert/explorer/testnet/tx/d73cc9ef3f237c69d19ef72eafcbe61acecca4572e7a8fbebcc2e2b81debdd4f"
+  },
+  "x402_replay": [
+    {
+      "phase": "before-restart",
+      "step": "settle",
+      "http_status": 200,
+      "code": "settled",
+      "error": null
+    },
+    {
+      "phase": "before-restart",
+      "step": "replay-same-proof",
+      "http_status": 402,
+      "code": "nonce_already_used",
+      "error": "nonce_already_used"
+    },
+    {
+      "phase": "before-restart",
+      "step": "fresh-nonce-same-tx",
+      "http_status": 402,
+      "code": "tx_already_redeemed",
+      "error": "tx_already_redeemed"
+    },
+    {
+      "phase": "after-restart",
+      "step": "replay-same-proof",
+      "http_status": 402,
+      "code": "nonce_already_used",
+      "error": "nonce_already_used"
+    },
+    {
+      "phase": "after-restart",
+      "step": "fresh-nonce-same-tx",
+      "http_status": 402,
+      "code": "tx_already_redeemed",
+      "error": "tx_already_redeemed"
+    }
+  ],
+  "final_state": {
+    "config": {
+      "owner": "GD2XKEGMAC4IMMCY5D3YSIRCW4SPFHLP2DVGQGBZBP23BFDWEZCEFBN7",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "paused": false
+    },
+    "stats": {
+      "approved_count": 3,
+      "denied_count": 4,
+      "total_spent": 95000000,
+      "total_deposited": 1000000000,
+      "total_withdrawn": 0
+    },
+    "vault_balance": "905000000",
+    "vault_balance_xlm": "90.5"
+  },
+  "summary": {
+    "total": 6,
+    "blocked": 6,
+    "bypassed": 0,
+    "block_rate": 1.0,
+    "normal_settlement_approved": true,
+    "sqlite_wal_mode": "wal",
+    "sqlite_replay_survived_restart": true,
+    "note": "Rehearsal deployment with ephemeral testnet keys generated in memory and discarded; public data only."
+  }
+}

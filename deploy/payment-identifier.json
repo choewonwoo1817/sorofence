@@ -1,0 +1,250 @@
+{
+  "network": "testnet",
+  "owner": "GBTLPLJIVCPAAP6ABRSFOHBHLERV7OANS4IXLJ6QFHSJTDPM72ZCQNA6",
+  "agent": "GBFGYLYV5S7HTV4XXP3JFJJVTXJEWC2WUMEH2LICMYGYJMRXH3UVKWYF",
+  "merchant": "GBVSXY3T5MWE2QKDSJR56R5CNM4MQW5VZI6Y3MTYVLEGGYSSYNTC5GQC",
+  "wasm": {
+    "optimized": "dbdd6d22d53ad48ce32c8a30b636a88eb42b38dd2157f251c35d8ccd09460dc2"
+  },
+  "vaults": {
+    "basic": "CAAUENR7JZPSMBK5FNAHRXNX5OHPGSLTIWLRURQZFK6Q4TMIXQH7FEEW",
+    "identifier": "CAJDWT2YECQH6VAEKXU4GFDC4OSKALEXKBSUJGTIQ2VJMSLWKVSESSPY",
+    "optimized": "CAHVOG5HBZJU6TO32GOG3E2W4TFLJCVAGWNARD6HHTQEN3SITM5INGED"
+  },
+  "transactions": [
+    {
+      "kind": "upload",
+      "label": "optimized 0",
+      "hash": "1771ed5f9eb13ff80a840515d9289aa16442dd2428c228e9610bf5b71c2e5afc",
+      "ledger": 6509385,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/1771ed5f9eb13ff80a840515d9289aa16442dd2428c228e9610bf5b71c2e5afc",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 4026
+    },
+    {
+      "kind": "create",
+      "label": "basic 0",
+      "hash": "eaf13bca505dbf710a14d0330f0a6c2a585922a5503709fc9184662042c75432",
+      "ledger": 6509386,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/eaf13bca505dbf710a14d0330f0a6c2a585922a5503709fc9184662042c75432",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 4356
+    },
+    {
+      "kind": "deposit",
+      "label": "basic 0",
+      "hash": "d813d9bf7d1898836a210656f992dd4fc2ebd91232fe66d6d638e1a9101412b0",
+      "ledger": 6509387,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d813d9bf7d1898836a210656f992dd4fc2ebd91232fe66d6d638e1a9101412b0",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 4417
+    },
+    {
+      "kind": "register_agent",
+      "label": "basic 0",
+      "hash": "4f9a1c53a9479bd9fb9a839c7dd5f888bf46ab5a80997489fae5146dbc49c4ba",
+      "ledger": 6509388,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4f9a1c53a9479bd9fb9a839c7dd5f888bf46ab5a80997489fae5146dbc49c4ba",
+      "arm": "basic",
+      "trial": 0,
+      "elapsed_ms": 5615
+    },
+    {
+      "kind": "create",
+      "label": "identifier 0",
+      "hash": "f5426f64f01d0c9bb052d46cc6b75fc0fd171fcf43ca0b4d6f60648fc51a9b0a",
+      "ledger": 6509389,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f5426f64f01d0c9bb052d46cc6b75fc0fd171fcf43ca0b4d6f60648fc51a9b0a",
+      "arm": "identifier",
+      "trial": 0,
+      "elapsed_ms": 4565
+    },
+    {
+      "kind": "deposit",
+      "label": "identifier 0",
+      "hash": "5ea60d6835681884807bb03e25ed393b31aa55ede828e2fd3636432cbc5edaa5",
+      "ledger": 6509390,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5ea60d6835681884807bb03e25ed393b31aa55ede828e2fd3636432cbc5edaa5",
+      "arm": "identifier",
+      "trial": 0,
+      "elapsed_ms": 4405
+    },
+    {
+      "kind": "register_agent",
+      "label": "identifier 0",
+      "hash": "75bd142a68bf2e7e0c817278c26136ffcd330581866ceb4bf2c952f9adfdd0bf",
+      "ledger": 6509391,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/75bd142a68bf2e7e0c817278c26136ffcd330581866ceb4bf2c952f9adfdd0bf",
+      "arm": "identifier",
+      "trial": 0,
+      "elapsed_ms": 4400
+    },
+    {
+      "kind": "create",
+      "label": "optimized 0",
+      "hash": "5dfd2e5738e08b07b171610699d544917315d94ba5b6c63af2703b57c1565d61",
+      "ledger": 6509392,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5dfd2e5738e08b07b171610699d544917315d94ba5b6c63af2703b57c1565d61",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 5627
+    },
+    {
+      "kind": "deposit",
+      "label": "optimized 0",
+      "hash": "db80ea87e4b8e83c1aaa953caab18fa38bf80f7242a0fe8a17137e9b6ecee6a3",
+      "ledger": 6509393,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/db80ea87e4b8e83c1aaa953caab18fa38bf80f7242a0fe8a17137e9b6ecee6a3",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 4410
+    },
+    {
+      "kind": "register_agent",
+      "label": "optimized 0",
+      "hash": "def3ee9da56c5532d93588369cf0ac050369f5d734286c0e9a909cd6a4d29ff5",
+      "ledger": 6509394,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/def3ee9da56c5532d93588369cf0ac050369f5d734286c0e9a909cd6a4d29ff5",
+      "arm": "optimized",
+      "trial": 0,
+      "elapsed_ms": 4407
+    },
+    {
+      "kind": "register_capability",
+      "label": "optimized 1",
+      "hash": "07b28b6ffde3fe71aa0aa386abccc15a778c429007890d5ee34abce017082d0b",
+      "ledger": 6509395,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/07b28b6ffde3fe71aa0aa386abccc15a778c429007890d5ee34abce017082d0b",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 4334
+    },
+    {
+      "kind": "spend",
+      "label": "basic 1",
+      "hash": "c24b9afa36c6f6a8bb50ad9f364f5c2f906c9dfb3458723b80362fd3c0ce57a3",
+      "ledger": 6509396,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c24b9afa36c6f6a8bb50ad9f364f5c2f906c9dfb3458723b80362fd3c0ce57a3",
+      "arm": "basic",
+      "trial": 1,
+      "elapsed_ms": 5661
+    },
+    {
+      "kind": "spend",
+      "label": "identifier 1",
+      "hash": "7c7bcd7f48a14daeab1936ab76414505647900887d0d6044fb263d229d9434a1",
+      "ledger": 6509397,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7c7bcd7f48a14daeab1936ab76414505647900887d0d6044fb263d229d9434a1",
+      "arm": "identifier",
+      "trial": 1,
+      "elapsed_ms": 4354
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 1",
+      "hash": "caa9c188829aeb4d440300832b6c0bdbe40813a7125bf0e1ac3a9e741c0432bd",
+      "ledger": 6509398,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/caa9c188829aeb4d440300832b6c0bdbe40813a7125bf0e1ac3a9e741c0432bd",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 4375
+    },
+    {
+      "kind": "spend",
+      "label": "basic 1",
+      "hash": "b3c6e0927ea3bd5c6d77a58b19057296cfebf1dd78b59159d69db8934f804121",
+      "ledger": 6509399,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/b3c6e0927ea3bd5c6d77a58b19057296cfebf1dd78b59159d69db8934f804121",
+      "arm": "basic",
+      "trial": 1,
+      "elapsed_ms": 4378
+    },
+    {
+      "kind": "spend",
+      "label": "identifier 1",
+      "hash": "cb95b8f899a506e7af253973eab0589b19ccb2aefa68908fa1ffc9d956e0b13f",
+      "ledger": 6509400,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/cb95b8f899a506e7af253973eab0589b19ccb2aefa68908fa1ffc9d956e0b13f",
+      "arm": "identifier",
+      "trial": 1,
+      "elapsed_ms": 5627
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 1",
+      "hash": "ca8e454898ab04e96455877aba744cc3e4a5a97377e4a74b52a48b3ddbb0469f",
+      "ledger": 6509401,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ca8e454898ab04e96455877aba744cc3e4a5a97377e4a74b52a48b3ddbb0469f",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 4389
+    },
+    {
+      "kind": "spend",
+      "label": "basic 1",
+      "hash": "cc0629dce520795f5766e37d4128d97db118d9416c48a265f2503f93ecb26245",
+      "ledger": 6509402,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/cc0629dce520795f5766e37d4128d97db118d9416c48a265f2503f93ecb26245",
+      "arm": "basic",
+      "trial": 1,
+      "elapsed_ms": 4400
+    },
+    {
+      "kind": "spend_with_capability",
+      "label": "optimized 1",
+      "hash": "ed311e212e308f8df858b79aa5b40c4de698973be1827f954eae3a548dd89844",
+      "ledger": 6509403,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ed311e212e308f8df858b79aa5b40c4de698973be1827f954eae3a548dd89844",
+      "arm": "optimized",
+      "trial": 1,
+      "elapsed_ms": 5584
+    }
+  ],
+  "orders": [
+    {
+      "nonce": "cf525249674cf491f793f1bfc2058032",
+      "expiry": 6509494
+    }
+  ],
+  "requests": [
+    {
+      "item": "archive",
+      "extensions": {
+        "payment-identifier": {
+          "info": {
+            "id": "pay_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "cache_hit": false,
+      "identifier_receipt": "7c7bcd7f48a14daeab1936ab76414505647900887d0d6044fb263d229d9434a1"
+    },
+    {
+      "item": "market-intel",
+      "extensions": {
+        "payment-identifier": {
+          "info": {
+            "id": "pay_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      },
+      "cache_hit": false,
+      "identifier_receipt": "cb95b8f899a506e7af253973eab0589b19ccb2aefa68908fa1ffc9d956e0b13f"
+    },
+    {
+      "item": "market-intel",
+      "extensions": {
+        "payment-identifier": {
+          "info": {
+            "id": "pay_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      },
+      "cache_hit": true,
+      "identifier_receipt": "cb95b8f899a506e7af253973eab0589b19ccb2aefa68908fa1ffc9d956e0b13f"
+    }
+  ]
+}

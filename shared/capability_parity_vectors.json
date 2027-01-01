@@ -1,0 +1,1226 @@
+{
+  "version": 1,
+  "description": "Cross-implementation parity vectors for SoroFence v5 capability spends (spend_with_capability). The Soroban contract (contracts/orbitguard-policy, src/test.rs::capability_parity_vectors_match_contract) and the Python state machine (sorofence_core.capability, tests/python/test_framework_core.py) execute every vector and must agree on the outcome, including the post-spend nullifier state. Amounts are i128 token base units (7 decimals). Labels map to generated addresses in the Rust test: agent, other_agent, merchant_a, merchant_b, vault_token (the vault SAC) and other_token.",
+  "day_seconds": 86400,
+  "vectors": [
+    {
+      "id": "cap_approved_single_use",
+      "note": "Happy path: 2 XLM under a 4 XLM capability, allowlisted merchant, exact intent hash; nullifier is consumed.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "20000000",
+        "daily_remaining": "80000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    },
+    {
+      "id": "cap_replayed_after_consumption",
+      "note": "Second redemption of the same cap_id is rejected deterministically as CapabilityReplayed (on-chain nullifier).",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": true,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityReplayed",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    },
+    {
+      "id": "cap_intent_swap_price_under_cap",
+      "note": "Same allowlisted merchant, amount still under the cap, but the price field of the intent was swapped -> IntentMismatch.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "79c10271cc142c55059642be48a3382cf77f2b0b7378b80536d352b80db96df2"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "IntentMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_intent_swap_resource",
+      "note": "Same merchant and amount, resource swapped (market-intel -> threat-feed) -> IntentMismatch.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "89a1dea72e04aff52e34babd90895d73bebcf4ec7e2f60a99a66f7c17c220f24"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "IntentMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_intent_swap_action",
+      "note": "Same merchant and amount, action swapped -> IntentMismatch.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "addfc51d60b6ed89af9a3ac9911d69434e612085b3259bd29c796e0540e09ac4"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "IntentMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_expired_past_ledger",
+      "note": "ledger > expiry_ledger -> CapabilityExpired.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1011,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityExpired",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_valid_at_exact_expiry_ledger",
+      "note": "Expiry is inclusive: ledger == expiry_ledger is still valid.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1010,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "20000000",
+        "daily_remaining": "80000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    },
+    {
+      "id": "cap_revoked",
+      "note": "Owner revoked the capability (active=false) -> CapabilityRevoked.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": false
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityRevoked",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_not_found",
+      "note": "Unknown cap_id -> CapabilityNotFound.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": false,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityNotFound",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_agent_mismatch",
+      "note": "Capability bound to another agent -> CapabilityAgentMismatch (cross-agent hijack).",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "other_agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityAgentMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_merchant_mismatch",
+      "note": "Capability bound to merchant_b but the request pays merchant_a -> CapabilityMerchantMismatch.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_b",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityMerchantMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_token_mismatch",
+      "note": "Capability bound to another token -> CapabilityTokenMismatch.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "other_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityTokenMismatch",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_amount_exceeds_max",
+      "note": "Amount 5 XLM exceeds the 4 XLM capability max (still within per-tx policy) -> CapabilityAmountExceeds.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "50000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "CapabilityAmountExceeds",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_approved_exact_max_amount",
+      "note": "Amount == max_amount is allowed (inclusive).",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "40000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "40000000",
+        "daily_remaining": "60000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    },
+    {
+      "id": "cap_approved_with_existing_daily_bucket",
+      "note": "Capability still respects the daily bucket: 2 XLM already spent + 3 XLM = 5 XLM.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "20000000",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "50000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "30000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "50000000",
+        "daily_remaining": "50000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    },
+    {
+      "id": "cap_policy_merchant_not_allowed",
+      "note": "Capability passes every binding check, but the base policy allowlist does not include the merchant -> MerchantNotAllowed.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "MerchantNotAllowed",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_policy_per_tx_exceeded",
+      "note": "Capability max (10 XLM) is above the request, but the base per-tx limit (5 XLM) is lower -> AmountExceedsPerTx.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "100000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "60000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "AmountExceedsPerTx",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_policy_daily_limit_exceeded",
+      "note": "Daily bucket 9 XLM + 2 XLM exceeds the 10 XLM daily limit -> AmountExceedsDailyLimit.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "90000000",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "AmountExceedsDailyLimit",
+        "spent_today": "90000000",
+        "daily_remaining": "10000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_vault_insufficient",
+      "note": "Vault balance 1 XLM < amount 2 XLM -> VaultInsufficient.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "10000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "VaultInsufficient",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_vault_paused",
+      "note": "Global kill switch blocks capability spends too -> VaultPaused.",
+      "paused": true,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "VaultPaused",
+        "spent_today": "0",
+        "daily_remaining": "0",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_agent_not_registered",
+      "note": "Unregistered agent -> AgentNotRegistered (checked before capability).",
+      "paused": false,
+      "registered": false,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "AgentNotRegistered",
+        "spent_today": "0",
+        "daily_remaining": "0",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_agent_revoked",
+      "note": "Agent policy active=false -> AgentRevoked.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": false,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "AgentRevoked",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_policy_expired",
+      "note": "Base policy expired -> PolicyExpired.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 1797163199
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": false,
+        "reason": "PolicyExpired",
+        "spent_today": "0",
+        "daily_remaining": "100000000",
+        "day": 20800,
+        "nullifier_after": false
+      }
+    },
+    {
+      "id": "cap_invalid_amount",
+      "note": "Non-positive amount is an argument error (InvalidAmount), not a receipt.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20800,
+      "spent_today": "0",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "0",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "error": "InvalidAmount"
+      }
+    },
+    {
+      "id": "cap_stale_daily_bucket_ignored",
+      "note": "A daily bucket from a previous UTC day is treated as zero.",
+      "paused": false,
+      "registered": true,
+      "policy": {
+        "active": true,
+        "per_tx_limit": "50000000",
+        "daily_limit": "100000000",
+        "allowed_merchants": [
+          "merchant_a",
+          "merchant_b"
+        ],
+        "expires_at": 0
+      },
+      "now": 1797163200,
+      "spent_day": 20799,
+      "spent_today": "100000000",
+      "vault_balance": "1000000000",
+      "ledger": 1000,
+      "vault_token": "vault_token",
+      "capability_registered": true,
+      "capability": {
+        "cap_id": "cap-1",
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "token": "vault_token",
+        "max_amount": "40000000",
+        "expiry_ledger": 1010,
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e",
+        "active": true
+      },
+      "nullifier_consumed": false,
+      "request": {
+        "agent": "agent",
+        "merchant": "merchant_a",
+        "amount": "20000000",
+        "cap_id": "cap-1",
+        "intent_hash": "a7e7330492669de4d5f09521345d5ce83881150ff075314eca9bb98adc4bb50e"
+      },
+      "expect": {
+        "approved": true,
+        "reason": "None",
+        "spent_today": "20000000",
+        "daily_remaining": "80000000",
+        "day": 20800,
+        "nullifier_after": true
+      }
+    }
+  ]
+}

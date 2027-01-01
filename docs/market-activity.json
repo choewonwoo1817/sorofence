@@ -1,0 +1,19 @@
+{
+  "quote_url": "https://agent402.tools/api/hash?text=hi",
+  "recipient": "GDNJXCKW7ZM7GEEVP674TWPU26YJNBQ2FI4ZIPRKTPTNUEJMDHFJWWRL",
+  "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "cursor_exclusive": "284506205715156994",
+  "start": "2026-12-01T00:00:00Z",
+  "end_exclusive": "2026-12-29T00:00:00Z",
+  "transfers": 103,
+  "transactions": 103,
+  "sender_addresses": 4,
+  "largest_sender_transfers": 74,
+  "distinct_amounts": 18,
+  "equal_amount_recurrences_seconds": {
+    "60": 0,
+    "300": 1,
+    "3600": 2
+  },
+  "source_sha256": "9809bcc30da0e698a9ec9897d2926998479d5f9f4eb313b92e1b3e6b494b51cb"
+}

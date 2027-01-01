@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "dhs": "https://www.dhs.gov/sites/default/files/publications/FY12%20Q3%20High%20Dollar%20Overpayments%20Report_0.pdf#page=2",
+    "offset": "https://www.dhs.gov/sites/default/files/publications/quarterly-high-dollar-overpayments-report-july-to-september2012_0.pdf#page=7",
+    "nj": "https://www.nj.gov/comptroller/reports/2024/approved/20240416.shtml",
+    "uk": "https://find-and-update.company-information.service.gov.uk/company/04439859/filing-history/MzM2NTY2MjkzOWFkaXF6a2N4/document#page=31",
+    "va": "https://rga.lis.virginia.gov/Published/2008/RD454/PDF#page=6",
+    "bls": "https://www.bls.gov/news.release/archives/ecec_03202026.htm"
+  },
+  "vendors": [
+    {
+      "case": "CBP-Chicago",
+      "paid": "2012-04-05",
+      "identified": "2012-04-06",
+      "kind": "duplicate",
+      "excess_cents": 2847471,
+      "first_recovered_cents": 2847471,
+      "later_recovered_cents": 2847471
+    },
+    {
+      "case": "FO-Cherry-Hill",
+      "paid": "2012-04-10",
+      "identified": "2012-04-25",
+      "kind": "invoice_reference",
+      "excess_cents": 26640087,
+      "first_recovered_cents": 26640087,
+      "later_recovered_cents": 26640087
+    },
+    {
+      "case": "FO-McLean",
+      "paid": "2012-04-16",
+      "identified": "2012-06-22",
+      "kind": "duplicate",
+      "excess_cents": 4060679,
+      "first_recovered_cents": 0,
+      "later_recovered_cents": 4060679
+    },
+    {
+      "case": "ICE-Montgomery-City-Apr",
+      "paid": "2012-04-03",
+      "identified": "2012-04-17",
+      "kind": "wrong_vendor",
+      "excess_cents": 3811140,
+      "first_recovered_cents": 3811140,
+      "later_recovered_cents": 3811140
+    },
+    {
+      "case": "ICE-Montgomery-City-Feb",
+      "paid": "2012-02-21",
+      "identified": "2012-04-05",
+      "kind": "wrong_vendor",
+      "excess_cents": 4300550,
+      "first_recovered_cents": 4300550,
+      "later_recovered_cents": 4300550
+    }
+  ],
+  "essex": {
+    "duplicate_cents": 11051441,
+    "months": 60,
+    "monthly_cents": 100000,
+    "final_cents": 5000000,
+    "repayments_received_cents": null
+  },
+  "united_learning": {
+    "duplicate_pence": 13363700,
+    "reported_recovered_pence": 0,
+    "final_write_off_pence": null
+  },
+  "virginia": {
+    "period": "FY2005-06",
+    "mixed_recoveries_cents": 30475000,
+    "fee_percent": 20
+  },
+  "bls": {
+    "period": "December 2025",
+    "wages_cents_per_hour": 2479,
+    "benefits_cents_per_hour": 1117
+  },
+  "fees": {
+    "id_stroops": 65023,
+    "vault_stroops": 204501,
+    "single_stroops": 51291
+  }
+}

@@ -1,0 +1,171 @@
+name: "SoroFence GuardLint"
+description: "Run GuardLint (20 Soroban Rust rules OG001–OG020, incl. delegated-spend, A2A delegation, __check_auth, and Merkle checks) on contracts, upload SARIF 2.1.0 to GitHub Code Scanning, write a Markdown PR/Step Summary and fail on new findings at or above fail-on."
+author: "SoroFence"
+branding:
+  icon: "shield"
+  color: "gray-dark"
+
+inputs:
+  paths:
+    description: "Space-separated files or directories to scan (Rust sources)."
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity that fails the check: low, medium, high or critical."
+    required: false
+    default: "high"
+  min-severity:
+    description: "Minimum severity included in the report: low, medium, high or critical."
+    required: false
+    default: "low"
+  baseline:
+    description: "Path to a GuardLint baseline JSON. Only findings not in the baseline fail the check (new regressions only)."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Where to write the SARIF 2.1.0 report."
+    required: false
+    default: "guardlint.sarif"
+  markdown-file:
+    description: "Where to write the Markdown report used for the Step Summary and PR comment."
+    required: false
+    default: "guardlint-report.md"
+  upload-sarif:
+    description: "Upload the SARIF file to GitHub Code Scanning (requires security-events: write)."
+    required: false
+    default: "false"
+  pr-comment:
+    description: "Post/update a Markdown report comment on the pull request (requires pull-requests: write)."
+    required: false
+    default: "false"
+  github-token:
+    description: "Token used to post the PR comment (defaults to the workflow token)."
+    required: false
+    default: ${{ github.token }}
+  python-version:
+    description: "Python version used to run GuardLint (3.10+)."
+    required: false
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: "GuardLint gate exit code: 0 = clean at fail-on, 1 = findings at/above fail-on, 2 = usage error."
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: "Path of the SARIF 2.1.0 report."
+    value: ${{ steps.scan.outputs.sarif-file }}
+  markdown-file:
+    description: "Path of the Markdown report."
+    value: ${{ steps.scan.outputs.markdown-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install GuardLint (zero runtime dependencies)
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet --disable-pip-version-check -r "$GITHUB_ACTION_PATH/console/build-tools.txt"
+        python -m pip install --quiet --no-deps --no-build-isolation --disable-pip-version-check "$GITHUB_ACTION_PATH"
+        guardlint --version
+
+    - name: Scan, write SARIF + Markdown and evaluate the fail-on gate
+      id: scan
+      shell: bash
+      env:
+        GL_PATHS: ${{ inputs.paths }}
+        GL_FAIL_ON: ${{ inputs.fail-on }}
+        GL_MIN_SEVERITY: ${{ inputs.min-severity }}
+        GL_BASELINE: ${{ inputs.baseline }}
+        GL_SARIF_FILE: ${{ inputs.sarif-file }}
+        GL_MARKDOWN_FILE: ${{ inputs.markdown-file }}
+      run: |
+        set -uo pipefail
+        for output_path in "$GL_SARIF_FILE" "$GL_MARKDOWN_FILE"; do
+          if [[ -z "$output_path" || "$output_path" == *$'\n'* || "$output_path" == *$'\r'* ]]; then
+            echo "Expected a single-line report path" >&2
+            exit 2
+          fi
+        done
+        read -r -a scan_paths <<< "$(printf '%s' "${GL_PATHS}" | tr '\n' ' ')"
+        common=(--min-severity "${GL_MIN_SEVERITY}" --fail-on "${GL_FAIL_ON}")
+        if [ -n "${GL_BASELINE}" ]; then
+          common+=(--baseline "${GL_BASELINE}")
+        fi
+
+        mkdir -p "$(dirname "${GL_SARIF_FILE}")" "$(dirname "${GL_MARKDOWN_FILE}")"
+
+        # 1) SARIF 2.1.0 for GitHub Code Scanning (never fails the step itself).
+        guardlint scan "${common[@]}" --format sarif --exit-zero -- "${scan_paths[@]}" > "${GL_SARIF_FILE}"
+        sarif_status=$?
+
+        # 2) Markdown report; its exit code is the fail-on gate.
+        set +e
+        guardlint scan "${common[@]}" --format markdown -- "${scan_paths[@]}" > "${GL_MARKDOWN_FILE}"
+        gate=$?
+        set -e
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "${GL_MARKDOWN_FILE}" ]; then
+          cat "${GL_MARKDOWN_FILE}" >> "${GITHUB_STEP_SUMMARY}"
+        fi
+        {
+          echo "exit-code=${gate}"
+          if [ "${sarif_status}" -eq 0 ] && [ -s "${GL_SARIF_FILE}" ]; then
+            echo "sarif-file=${GL_SARIF_FILE}"
+          else
+            echo "sarif-file="
+          fi
+          echo "markdown-file=${GL_MARKDOWN_FILE}"
+        } >> "${GITHUB_OUTPUT}"
+
+        if [ "${sarif_status}" -ne 0 ]; then
+          echo "::warning::GuardLint SARIF generation exited ${sarif_status}"
+        fi
+        if [ "${gate}" -eq 2 ]; then
+          echo "::error::GuardLint usage error (exit 2) — see the log above"
+        elif [ "${gate}" -eq 1 ]; then
+          echo "::error::GuardLint found contract issues at or above fail-on=${GL_FAIL_ON}"
+        else
+          echo "GuardLint gate passed (fail-on=${GL_FAIL_ON})"
+        fi
+        exit "${gate}"
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: ${{ always() && inputs.upload-sarif == 'true' && steps.scan.outputs.sarif-file != '' }}
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      continue-on-error: true
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: guardlint
+
+    - name: Comment the Markdown report on the pull request
+      if: ${{ always() && inputs.pr-comment == 'true' && github.event_name == 'pull_request' && steps.scan.outputs.markdown-file != '' }}
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        GL_MARKDOWN_FILE: ${{ steps.scan.outputs.markdown-file }}
+      run: |
+        set -euo pipefail
+        [ -s "${GL_MARKDOWN_FILE}" ] || exit 0
+        body_file="$(mktemp)"
+        trap 'rm -f "${body_file}"' EXIT
+        {
+          echo "<!-- guardlint-report -->"
+          cat "${GL_MARKDOWN_FILE}"
+        } > "${body_file}"
+        comment_id="$(gh api "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" --paginate \
+          --jq '.[] | select(.user.login == "github-actions[bot]" and .user.type == "Bot" and .performed_via_github_app.slug == "github-actions") | select((.body // "") | startswith("<!-- guardlint-report -->")) | .id' | head -n 1 || true)"
+        if [ -n "${comment_id}" ]; then
+          jq -Rs '{body: .}' "${body_file}" | gh api -X PATCH "repos/${GH_REPO}/issues/comments/${comment_id}" --input -
+        else
+          jq -Rs '{body: .}' "${body_file}" | gh api -X POST "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" --input -
+        fi
+        rm -f "${body_file}"

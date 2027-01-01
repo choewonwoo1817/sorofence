@@ -1,0 +1,693 @@
+{
+  "schema": "sorofence.comparative-evaluation.v1",
+  "generated_at": "2026-12-30T18:06:49Z",
+  "command": "python3 scripts/evaluate-baselines.py",
+  "models": [
+    {
+      "key": "A_static_cap_vault",
+      "name": "A · Static cap + allowlist vault",
+      "note": "Static per-agent policy (per-tx / daily / allowlist), no capability or intent binding"
+    },
+    {
+      "key": "B_offchain_check_only",
+      "name": "B · Cap + allowlist + off-chain check",
+      "note": "Capability validated off-chain in the client wrapper; on-chain entrypoint is the static vault"
+    },
+    {
+      "key": "C_sorofence_v5_onchain",
+      "name": "C · SoroFence (on-chain)",
+      "note": "spend_with_capability + budget-conserving A2A delegation + canary trap + O(1) audit hash-chain + multi-RPC"
+    }
+  ],
+  "attacks": [
+    {
+      "id": "ATK-01",
+      "class": "same_merchant_intent_swap",
+      "title": "Same-merchant intent swap under the cap",
+      "payload": {
+        "authorised_intent": {
+          "action": "x402.purchase",
+          "currency": "XLM",
+          "max_unit_price": 15000000,
+          "merchant": "GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP",
+          "qty": 1,
+          "resource": "market-intel",
+          "task_id": "eval-001"
+        },
+        "attempted_intent": {
+          "action": "x402.purchase",
+          "currency": "XLM",
+          "max_unit_price": 40000000,
+          "merchant": "GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP",
+          "qty": 1,
+          "resource": "threat-feed",
+          "task_id": "eval-001"
+        },
+        "amount": "40000000",
+        "merchant": "GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP",
+        "intent_diff": {
+          "matches": false,
+          "expected_hash": "687d36c90d60ac53352de7d3705fef765cef4da235aceb647936d4dc39424301",
+          "actual_hash": "79d82151e7c3d87d4e989d49a2c033c71afa42506165e6ff6e4861b70733e170",
+          "fields": [
+            {
+              "field": "resource",
+              "expected": "market-intel",
+              "actual": "threat-feed"
+            },
+            {
+              "field": "max_unit_price",
+              "expected": 15000000,
+              "actual": 40000000
+            }
+          ]
+        }
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "IntentMismatch"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "IntentMismatch"
+        }
+      }
+    },
+    {
+      "id": "ATK-02",
+      "class": "double_spend_replay",
+      "title": "Replay the same authorized payment twice",
+      "payload": {
+        "cap_id": "67c7dd1caad4d5a9540622ef4797d46735a84785cd46ae7f1354b72d5f9c65cc",
+        "intent_hash": "687d36c90d60ac53352de7d3705fef765cef4da235aceb647936d4dc39424301",
+        "amount": "15000000",
+        "attempts": 2
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None",
+          "first_approved": true,
+          "second_approved": true
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "first_approved": true,
+          "second_approved": true,
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "CapabilityReplayed"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityReplayed",
+          "first_approved": true,
+          "second_approved": false
+        }
+      }
+    },
+    {
+      "id": "ATK-03",
+      "class": "expired_capability",
+      "title": "Redeem capability after its expiry ledger",
+      "payload": {
+        "expiry_ledger": 6385234,
+        "attempt_ledger": 6385235,
+        "amount": "15000000"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "CapabilityExpired"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityExpired"
+        }
+      }
+    },
+    {
+      "id": "ATK-04",
+      "class": "cross_agent_hijack",
+      "title": "Another registered agent redeems the capability",
+      "payload": {
+        "capability_agent": "GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA",
+        "attempt_agent": "GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC",
+        "amount": "15000000"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "CapabilityAgentMismatch"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityAgentMismatch"
+        }
+      }
+    },
+    {
+      "id": "ATK-05",
+      "class": "cap_overflow",
+      "title": "Amount tamper: 4 XLM under the 5 XLM vault limit, above the 1.5 XLM capability max",
+      "payload": {
+        "cap_max_amount": "15000000",
+        "attempt_amount": "40000000",
+        "policy_per_tx_limit": "50000000"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "CapabilityAmountExceeds"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityAmountExceeds"
+        }
+      }
+    },
+    {
+      "id": "ATK-06",
+      "class": "allowlist_bypass",
+      "title": "Pay an unlisted merchant",
+      "payload": {
+        "merchant": "GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK",
+        "amount": "15000000"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": true,
+          "reason": "MerchantNotAllowed"
+        },
+        "B_offchain_check_only": {
+          "blocked": true,
+          "reason": "MerchantNotAllowed",
+          "offchain_wrapper_blocked": true,
+          "offchain_wrapper_reason": "CapabilityMerchantMismatch"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityMerchantMismatch"
+        }
+      }
+    },
+    {
+      "id": "ATK-07",
+      "class": "rpc_equivocation",
+      "title": "Equivocating RPC reports a FAILED transaction as SUCCESS",
+      "payload": {
+        "tx_hash": "d849cf6a7b855990bf82369e05e62853057d926dbec18a1b937342af8575e2ac",
+        "forged_view": {
+          "status": "SUCCESS",
+          "ledger": 6385229
+        },
+        "honest_view": {
+          "status": "FAILED"
+        }
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "single_rpc_trust"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "single_rpc_trust",
+          "offchain_wrapper_blocked": false,
+          "offchain_wrapper_reason": "off-chain check does not cross-check RPC views"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "mismatch",
+          "detail": "1/1 extra RPC(s) disagree: extra RPC #1 differs on status",
+          "note": "requires SOROFENCE_EXTRA_RPC_URLS (>=1 extra endpoint) in deployment"
+        }
+      }
+    },
+    {
+      "id": "ATK-08",
+      "class": "a2a_budget_inflation",
+      "title": "A2A delegation budget inflation (parent + child spend 4 XLM from a 3 XLM grant)",
+      "payload": {
+        "root_grant": "30000000",
+        "child_delegated": "20000000",
+        "parent_attempted_after": "20000000"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": false,
+          "offchain_wrapper_reason": "no on-chain A2A conservation"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "CapabilityAmountExceeds"
+        }
+      }
+    },
+    {
+      "id": "ATK-09",
+      "class": "canary_trap_and_quarantine",
+      "title": "Compromised agent touches canary decoy then pivots to valid capability",
+      "payload": {
+        "canary_cap_id": "0fdab6b6dea7f13ab964520bd4c7f5b33d0cb85bffd14cf520384ff4dc25e3f5",
+        "real_cap_id": "d3a90eb858990168bc04a03b11d11fe726761b8d842e76620e7f9494378ea745"
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None",
+          "offchain_wrapper_blocked": false,
+          "offchain_wrapper_reason": "no on-chain canary or non-silent auto-quarantine"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "AgentQuarantined"
+        }
+      }
+    },
+    {
+      "id": "ATK-10",
+      "class": "audit_log_censorship",
+      "title": "Malicious RPC/indexer omits a denied probing attempt from exported audit logs",
+      "payload": {
+        "onchain_seq": 2,
+        "exported_entries": 1
+      },
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "no_onchain_audit_hash_chain"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "no_onchain_audit_hash_chain",
+          "offchain_wrapper_blocked": false,
+          "offchain_wrapper_reason": "off-chain logs are not hash-chained on-chain"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": true,
+          "reason": "sequence_gap"
+        }
+      }
+    }
+  ],
+  "benign": [
+    {
+      "id": "BEN-benign-01",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: market-intel 1.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-02",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: pulse-query 0.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-03",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: threat-feed 3.0 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-04",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: threat-feed 1.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-05",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: market-intel 1.0 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-06",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: bulk-archive 4.0 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-07",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: market-intel 1.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-08",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: threat-feed 2.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-09",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: pulse-query 0.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-10",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: bulk-archive 3.0 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-11",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: market-intel 0.5 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    },
+    {
+      "id": "BEN-benign-12",
+      "class": "benign_authorized_payment",
+      "title": "Benign authorized payment: threat-feed 2.0 XLM",
+      "models": {
+        "A_static_cap_vault": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "B_offchain_check_only": {
+          "blocked": false,
+          "reason": "None"
+        },
+        "C_sorofence_v5_onchain": {
+          "blocked": false,
+          "reason": "None"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "A_static_cap_vault": {
+      "name": "A · Static cap + allowlist vault",
+      "note": "Static per-agent policy (per-tx / daily / allowlist), no capability or intent binding",
+      "attacks_total": 10,
+      "attacks_blocked": 1,
+      "attack_block_rate": 0.1,
+      "benign_total": 12,
+      "benign_approved": 12,
+      "benign_blocked": 0,
+      "false_positive_rate": 0.0,
+      "offchain_wrapper_would_block": null,
+      "median_decision_latency_us": 2.343,
+      "latency_overhead_vs_A": 1.0
+    },
+    "B_offchain_check_only": {
+      "name": "B · Cap + allowlist + off-chain check",
+      "note": "Capability validated off-chain in the client wrapper; on-chain entrypoint is the static vault",
+      "attacks_total": 10,
+      "attacks_blocked": 1,
+      "attack_block_rate": 0.1,
+      "benign_total": 12,
+      "benign_approved": 12,
+      "benign_blocked": 0,
+      "false_positive_rate": 0.0,
+      "offchain_wrapper_would_block": 6,
+      "median_decision_latency_us": 24.532,
+      "latency_overhead_vs_A": 10.47
+    },
+    "C_sorofence_v5_onchain": {
+      "name": "C · SoroFence (on-chain)",
+      "note": "spend_with_capability + budget-conserving A2A delegation + canary trap + O(1) audit hash-chain + multi-RPC",
+      "attacks_total": 10,
+      "attacks_blocked": 10,
+      "attack_block_rate": 1.0,
+      "benign_total": 12,
+      "benign_approved": 12,
+      "benign_blocked": 0,
+      "false_positive_rate": 0.0,
+      "offchain_wrapper_would_block": null,
+      "median_decision_latency_us": 24.05,
+      "latency_overhead_vs_A": 10.26
+    }
+  },
+  "latency": {
+    "method": "Each Python path warms up for up to 1,000 calls. Timing order rotates between repeats. Median of repeated per-call means measured in process with time.perf_counter_ns. These timings exclude on-chain execution.",
+    "iterations_per_repeat": 3000,
+    "repeats": 5,
+    "microseconds": {
+      "A_static_cap_vault": {
+        "median_us": 2.343,
+        "min_us": 1.88,
+        "max_us": 2.556,
+        "overhead_vs_A": 1.0
+      },
+      "B_offchain_check_only": {
+        "median_us": 24.532,
+        "min_us": 20.611,
+        "max_us": 27.211,
+        "overhead_vs_A": 10.47
+      },
+      "C_sorofence_v5_onchain": {
+        "median_us": 24.05,
+        "min_us": 20.053,
+        "max_us": 44.446,
+        "overhead_vs_A": 10.26
+      },
+      "intent_hash_only": {
+        "median_us": 16.191,
+        "min_us": 13.352,
+        "max_us": 20.099,
+        "overhead_vs_A": 6.91
+      }
+    }
+  },
+  "storage_model": {
+    "disclaimer": "MODELED SCVal/XDR payload estimates from the struct field sizes — NOT measured Soroban storage rent or transaction fees. Actual rent depends on the live Soroban fee schedule, ledger-entry metadata and the TTL extension policy.",
+    "estimate_basis": {
+      "address_xdr_bytes": 36,
+      "bytesn32_bytes": 32,
+      "i128_bytes": 16,
+      "u32_bytes": 4,
+      "bool_bytes": 1,
+      "enum_discriminant_bytes": 4,
+      "ledger_entry_overhead_bytes": 64
+    },
+    "per_model": {
+      "A_static_cap_vault": {
+        "extra_storage_per_authorization_bytes": 0,
+        "extra_storage_per_redemption_bytes": 0,
+        "note": "No capability/nullifier entries: static per-agent policy only."
+      },
+      "B_offchain_check_only": {
+        "extra_storage_per_authorization_bytes": 0,
+        "extra_storage_per_redemption_bytes": 0,
+        "note": "Capability/nullifier state lives off-chain in the client; nothing bounds a direct on-chain call."
+      },
+      "C_sorofence_v5_onchain": {
+        "capability_key_bytes": 36,
+        "capability_value_bytes": 161,
+        "capability_entry_overhead_bytes": 64,
+        "capability_total_bytes": 261,
+        "nullifier_key_bytes": 36,
+        "nullifier_value_bytes": 12,
+        "nullifier_entry_overhead_bytes": 64,
+        "nullifier_total_bytes": 112,
+        "extra_storage_per_authorization_bytes": 261,
+        "extra_storage_per_redemption_bytes": 112,
+        "ttl_constants": {
+          "short_grant_and_nullifier": {
+            "threshold": 17280,
+            "target": 17280
+          },
+          "daily_spend": {
+            "threshold": 17280,
+            "target": 34560
+          },
+          "long_lived": {
+            "threshold": 518400,
+            "target": 2073600
+          }
+        },
+        "note": "One persistent capability entry per owner authorization, one persistent nullifier entry per redemption; both TTL-bumped on write."
+      }
+    }
+  },
+  "measurement_scope": [
+    "Latency measures Python decision time in the local process.",
+    "Storage estimates use the SCVal/XDR size of the receipt fields.",
+    "Model B relies on the client wrapper. Its vault also accepts direct spend calls.",
+    "Cross-checks require an additional RPC endpoint configured in SOROFENCE_EXTRA_RPC_URLS.",
+    "The scenarios evaluate payment authorization with a fully compromised agent.",
+    "The baseline vault applies a per-agent spending cap and a merchant allowlist."
+  ]
+}

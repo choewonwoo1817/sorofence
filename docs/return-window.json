@@ -1,0 +1,29 @@
+{
+  "network": "Base",
+  "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "from_block": 49722531,
+  "to_block": 77290811,
+  "payer": "0xc533bf5268a2f64adde58dce380651f70aa92d7a",
+  "payee": "0xdc59fa7b64988b846e76ec9849bb68f889071506",
+  "forward_url": "https://base.blockscout.com/api?module=logs&action=getLogs&fromBlock=49722531&toBlock=77290811&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef&topic0_1_opr=and&topic1=0x000000000000000000000000c533bf5268a2f64adde58dce380651f70aa92d7a&topic0_2_opr=and&topic1_2_opr=and&topic2=0x000000000000000000000000dc59fa7b64988b846e76ec9849bb68f889071506",
+  "payments": [
+    {
+      "tx": "0x370c722ecb7d9937f87589ef3c46c6a166cd496bd1fcf095d6416c00c8025001",
+      "block": 49722531,
+      "log_index": 244,
+      "micros": 1656
+    },
+    {
+      "tx": "0x842e5dbca0bec39a0d1a8d0da99901b9c805e18c7a56a8ae4b8b24e687f11604",
+      "block": 49722540,
+      "log_index": 460,
+      "micros": 1656
+    }
+  ],
+  "reverse_url": "https://base.blockscout.com/api?module=logs&action=getLogs&fromBlock=49722531&toBlock=77290811&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef&topic0_1_opr=and&topic1=0x000000000000000000000000dc59fa7b64988b846e76ec9849bb68f889071506&topic0_2_opr=and&topic1_2_opr=and&topic2=0x000000000000000000000000c533bf5268a2f64adde58dce380651f70aa92d7a",
+  "reverse": {
+    "message": "No logs found",
+    "result": [],
+    "status": "0"
+  }
+}
