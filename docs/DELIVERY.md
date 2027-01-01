@@ -4,6 +4,8 @@
 
 A worker orders a short public report. A seller commits to its bytes before payment. The payment needs three things to settle — the buyer's signature, the worker's signature and the opening of the seller's commitment. A replacement worker can recover the answer from Stellar with only the signed order. It never needs a wallet or another paid request.
 
+For larger files, [save the encrypted copy before paying](PARCEL.md). A separate trial recovers 38,661 bytes with a second worker.
+
 ## Verify from the order alone
 
 With the [console dependencies](../console/requirements.txt) installed, run the following from the repository root. The first command uses the quote and Horizon. The quote contains no transaction ID or answer. The second command checks the archived payments and recomputes the answer offline. Add `--live` to that command to check all five transactions and the buyer's transaction history.

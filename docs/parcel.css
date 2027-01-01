@@ -1,0 +1,13 @@
+ol{counter-reset:step;list-style:none;padding:0;margin:0}
+li{counter-increment:step;position:relative;padding:0 0 16px 42px}
+li:before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e7f1e5;color:#125a49;font-weight:700}
+.ticket .caption{color:#cbe2d9}
+.ticket svg{color:#c8ecad;margin:20px 0 10px}
+.ticket .label{margin:0}
+.ticket button:enabled{background:#d7f2ac;color:#12382d;border-color:transparent}
+.ticket code{min-height:54px}
+.ticket h2{font-size:clamp(22px,3vw,32px)}
+#status{min-height:44px}
+button:disabled{opacity:.5}
+#rows{font-variant-numeric:tabular-nums}
+@media(max-width:480px){.numbers strong{font-size:21px}nav{width:100%;justify-content:space-between;font-size:12px}.ticket .top{gap:12px}.actions{align-items:stretch;flex-direction:column}}

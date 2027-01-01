@@ -242,8 +242,9 @@ def test_demo_navigation_matches_the_published_records():
 def test_offline_order_commands_match_in_both_languages():
     commands = [line.removeprefix('"$python" ') for line in (ROOT / "verify.sh").read_text().splitlines()
                 if line.startswith(('"$python" scripts/', '"$python" -I '))]
-    assert len(commands) == len(set(commands)) == 15
-    assert {"scripts/merchant-desk.py", "scripts/verify-translation.py", "scripts/verify-public-report.py"} <= set(commands)
+    assert len(commands) == len(set(commands)) == 16
+    assert {"scripts/merchant-desk.py", "scripts/verify-translation.py", "scripts/verify-public-report.py",
+            "scripts/verify-parcel.py"} <= set(commands)
     windows = (ROOT / "README.md").read_text(encoding="utf-8").split('```powershell', 1)[1].split('```', 1)[0]
     assert windows.strip().splitlines() == ["python " + cmd for cmd in commands]
     for path in ("README.ko.md", "SUBMISSION_CHECKLIST.md"):

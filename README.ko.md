@@ -4,7 +4,9 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 
 **[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race)** · [결제 방식 네 가지 비용 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
 
-[**결제 거래에서 보고서 복구**](docs/DELIVERY.md) · 자체 Testnet 실험에서 다른 작업자가 주문서와 원장만으로 공개 보고서 20바이트를 복구했습니다. 판매자가 응답하지 않은 주문은 지급 없이 만료됐습니다. [구매 내역을 기기에서 대조하기](docs/delivery.html#watch)
+[**판매자에게 다시 요청하지 않고 파일 복구하기**](https://choewonwoo1817.github.io/sorofence/parcel.html) · 구매자가 결제 전에 암호화된 파일을 저장합니다. 두 작업자가 각각 서명한 결제 중 한 건만 처리됐고, 다른 프로세스가 원장과 저장본으로 38,661바이트 보고서를 복구했습니다. Stellar 테스트넷에서 파일 결제와 일반 결제의 수수료는 각각 100 stroops였습니다.
+
+[보고서](docs/PARCEL.md)는 자동 구매자 한 곳이 유효한 응답을 확인하지 못한 291건을 Base 원장의 실제 출금 11.506812 USDC와 대조합니다. 환불 전 금액입니다. Stellar 결제 실험에서는 SoroFence가 구매자와 판매자를 모두 운영했습니다. [짧은 보고서 복구](docs/DELIVERY.md) · [구매 내역 대조](docs/delivery.html#watch)
 
 [외부 주문 응답 복구와 독립 서명 비용 비교](docs/MERCHANT.md) · [서로 다른 서명 키 검증](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [계약과 비용, 주문 84쌍 비교](trials/agent-pair/README.md)
 
@@ -24,7 +26,7 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 - **[외부 판매자 결제](https://choewonwoo1817.github.io/sorofence/#weather)** · Rail402에서 서울과 이스탄불 날씨의 가격은 같았습니다. 사전 승인한 서울 요청에만 0.001 테스트 USDC가 지급됐습니다.
 - **[테스트넷 지급 시뮬레이션](https://choewonwoo1817.github.io/sorofence/live.html#desk)** · 배포된 계약 네 개의 현재 상태로 지급을 시뮬레이션합니다. 지갑 연결이나 서명, 송금 없이 결과를 확인할 수 있습니다.
 
-[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하면 새 결제 없이 15개 항목을 확인합니다. Windows에서는 [PowerShell 명령](README.md#offline-purchase-checks)으로도 같은 항목을 검사합니다.
+[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하면 새 결제 없이 16개 항목을 확인합니다. Windows에서는 [PowerShell 명령](README.md#offline-purchase-checks)으로도 같은 항목을 검사합니다.
 
 ## 구매 데스크의 동작 방식
 
@@ -233,6 +235,7 @@ python3 scripts/verify-checkout.py
 python3 scripts/merchant-desk.py
 python3 scripts/verify-translation.py
 python3 scripts/verify-public-report.py
+python3 scripts/verify-parcel.py
 python3 scripts/verify-field.py
 python3 -I -S scripts/order_audit.py --example
 python3 -I -S scripts/order_audit.py --compare docs/baseline.csv docs/candidate.csv

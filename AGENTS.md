@@ -4,6 +4,8 @@
 
 After installing the console requirements and Node.js 22.12+, run `./verify.sh` from the repository root for the offline purchase checks. The [27 buyer desk records](docs/FIELD_TRIAL.md#buyer-desk), [13 direct session records](docs/FIELD_TRIAL.md#direct-session) and [15 browser records](docs/BATCH_TRIAL.md#spending-session) are separate from the four relay purchases and the 137 historical vault transactions.
 
+[Recover a paid file](docs/PARCEL.md) with `python scripts/verify-parcel.py`. The offline check opens the buyer’s copy and exercises 6,914 recorded response lengths. Add `--live --base` for read-only Stellar and Base receipt checks.
+
 [Check a buyer’s order log](docs/BUYER_CHECK.md) with `python3 -I -S scripts/order_audit.py --example` (Python 3.10+, no packages). Expect three orders to review out of four synthetic orders. After installing console requirements, run `python3 scripts/verify-buyer.py` to compare shared and independent reservations. Add `--live` to recount two Mainnet recipients and read four Testnet offers without paying.
 
 Run `python3 scripts/verify-field.py` for the three approved seller orders, interrupted purchases and loss arithmetic. Add `--live` to check the source PDF and Testnet receipts.

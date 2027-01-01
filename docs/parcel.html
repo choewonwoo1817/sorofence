@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'">
+<title>SoroFence · Recover a paid file</title>
+<link rel="icon" href="assets/sorofence.svg">
+<link rel="stylesheet" href="delivery.css">
+<link rel="stylesheet" href="parcel.css">
+<script defer src="parcel-records.js"></script>
+<script defer src="parcel.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html"><img alt="" src="assets/sorofence.svg" width="30" height="30">SoroFence</a>
+<nav><a href="pair.html">Worker signatures</a><a href="delivery.html#watch">Check a route</a><a href="merchant.html">Rail402</a></nav>
+</header>
+<main>
+<section class="intro">
+<p class="label">Stellar Testnet &nbsp; / &nbsp; File delivery</p>
+<h1>Paid once. Lost the reply?</h1>
+<p>Assume the seller goes offline after settlement. Reopen a payment report with the encrypted copy saved before purchase and the release key in the payment. No wallet or new order required.</p>
+</section>
+<div class="spread">
+<section>
+<div class="top"><h2>Ledger 6,558,223</h2><span class="tag">Recorded trial</span></div>
+<ol>
+<li><b>Save the encrypted file</b><small>Each worker signs a different transaction for the same file and buyer sequence number.</small></li>
+<li><b>Pay with the first worker</b><small>The seller completes the transaction by revealing the file key. <a id="payment" target="_blank" rel="noopener noreferrer">View payment ↗</a></small></li>
+<li><b>Recover with the backup</b><small>Stellar refused the backup payment at the same sequence. The backup can open the saved copy instead.</small></li>
+</ol>
+<div class="actions"><button id="open" class="solid" disabled>Recover file</button><button id="live" disabled>Read from Horizon</button></div>
+<small id="status" role="status">Checking the saved records…</small>
+</section>
+<section class="ticket">
+<div class="top"><p class="label">Buyer’s copy</p><b id="state">Sealed</b></div>
+<div>
+<svg viewBox="0 0 52 58" width="48" height="54" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M8 3H32L45 16V54H8Z M32 3V16H45 M16 27H37 M16 35H37 M16 43H29"/></svg>
+<h2>exceptions.csv</h2>
+<p class="caption">291 unconfirmed x402 purchases · Base USDC</p>
+<code id="hash">Waiting for the payment key</code>
+</div>
+<div class="top"><span id="size">AES-256-GCM</span><button disabled id="save">Download CSV ↓</button></div>
+</section>
+</div>
+<section class="plain" id="records" hidden>
+<p class="label">Recovered report</p>
+<h2>Which payments need a second look?</h2>
+<div class="numbers"><div><strong id="total"></strong>USDC debited</div><div><strong id="recipients"></strong>recipient addresses</div><div><strong id="repeat"></strong>unconfirmed again</div><div><strong id="different"></strong>different payee</div></div>
+<div class="tabs"><button data-filter="all" aria-pressed="true">All</button><button data-filter="repeat" aria-pressed="false">Repeat</button><button data-filter="different" aria-pressed="false">Payee differs</button></div>
+<table><thead><tr><th>Purchase</th><th>USDC</th><th>Base receipt</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="top"><small id="range"></small><div><button id="prev">Back</button> <button id="next">Next</button></div></div>
+<small>A repeat follows an unconfirmed purchase at the same URL, method and advertised payee. A different payee means the transfer went to another address, which can include a payment intermediary. Neither flag proves a duplicate or fraud.</small>
+</section>
+<section class="plain">
+<p class="label">Matched network fees</p>
+<h2>What did recovery cost?</h2>
+<table><thead><tr><th>Same buyer and seller</th><th>Test USDC</th><th>Stroops</th></tr></thead><tbody>
+<tr><td><a id="control" target="_blank" rel="noopener noreferrer">Direct payment ↗</a></td><td>0.001</td><td id="plain"></td></tr>
+<tr><td>File payment</td><td>0.001</td><td id="fee"></td></tr>
+<tr><td>Backup attempt</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<small>One setup for both orders cost 300 stroops. The buyer kept a local copy. These figures exclude hosting, integration and labor. SoroFence operated both sides. This route requires seller support and works for public files. Anyone with the encrypted copy can read it once the key is broadcast.</small>
+</section>
+<section class="plain">
+<h2>Where the report came from</h2>
+<p>One automated buyer paid for 7,205 calls on Base. It recorded 291 without a usable answer. The CSV pairs each one with its USDC transfer. These debits are measured before refunds. They are separate from the Stellar demo.</p>
+<small><a href="https://settled.tools/data">Settled (settled.tools), scout purchases, 2027-01-01</a> · October 1 – December 1 UTC · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Reconciled with Base transfer events.</small>
+</section>
+</main>
+<footer><a href="https://github.com/choewonwoo1817/sorofence/blob/main/docs/PARCEL.md">Reproduce the trial ↗</a><a href="index.html">Back to SoroFence</a></footer>
+</body>
+</html>

@@ -6,6 +6,8 @@ After installing the console requirements and Node.js 22.12+, run `./verify.sh` 
 
 Run `python scripts/verify-handoff.py` to check 13 shutdown-trial transactions and the [four records for two separately signed calls](docs/HANDOFF.md#recover-from-the-grant). Add `--live` to compare them with Horizon. The [browser lookup](https://choewonwoo1817.github.io/sorofence/#race) finds the calls from the grant.
 
+[Recover a paid file](docs/PARCEL.md) with `python scripts/verify-parcel.py`. The offline check opens the buyer’s copy and exercises 6,914 recorded response lengths. Add `--live --base` for read-only Stellar and Base receipt checks.
+
 [Check a buyer’s order log](docs/BUYER_CHECK.md) with `python3 -I -S scripts/order_audit.py --example` (Python 3.10+, no packages). Expect three orders to review out of four synthetic orders. After installing console requirements, run `python3 scripts/verify-buyer.py` to compare shared and independent reservations. Add `--live` to recount two Mainnet recipients and read four Testnet offers without paying.
 
 Use the checks below to inspect the submitted vault without signing. Section 4 covers optional new deployments.
@@ -40,6 +42,7 @@ python3 scripts/verify-checkout.py
 python3 scripts/merchant-desk.py
 python3 scripts/verify-translation.py
 python3 scripts/verify-public-report.py
+python3 scripts/verify-parcel.py
 python3 scripts/verify-field.py
 python3 -I -S scripts/order_audit.py --example
 python3 -I -S scripts/order_audit.py --compare docs/baseline.csv docs/candidate.csv

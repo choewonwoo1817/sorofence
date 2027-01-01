@@ -4,7 +4,9 @@ SoroFence lets AI agents pay for an approved API order once. In a Stellar Testne
 
 **[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
 
-[**Recover the report from a Stellar payment**](docs/DELIVERY.md) · In a controlled Testnet trial, a replacement worker recovered all 20 public bytes from the order and the ledger. A silent seller collected zero. [Check a purchase history locally](docs/delivery.html#watch).
+[**Recover a paid file without the seller**](https://choewonwoo1817.github.io/sorofence/parcel.html) · Reopen a 38,661-byte reconciliation report after a worker exits. The buyer saved encrypted bytes before payment. Two separately signed attempts paid the seller once. The file payment and a direct control each cost 100 stroops on Stellar Testnet.
+
+[The report](docs/PARCEL.md) matches 291 purchases with no confirmed delivery to 11.506812 USDC in public Base debits. These are one automated buyer’s observations before refunds. SoroFence ran the separate Stellar trial with a cooperating test seller. [Inline reports](docs/DELIVERY.md) · [Check purchase history](docs/delivery.html#watch)
 
 [Recover Rail402 replies and compare signer fees](docs/MERCHANT.md) · [Check two independent signing keys](https://choewonwoo1817.github.io/sorofence/pair.html) · [60-second demo](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Contract, fees and 84 order comparisons](trials/agent-pair/README.md)
 
@@ -129,7 +131,7 @@ On Linux and macOS, `./scripts/run-demo.sh` starts the same Python launcher. The
 
 ### Offline purchase checks
 
-Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 15 checks below in Windows PowerShell. Stop if a command fails.
+Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 16 checks below in Windows PowerShell. Stop if a command fails.
 
 ```powershell
 python scripts/verify-wasm.py --current --compare-source
@@ -137,6 +139,7 @@ python scripts/verify-checkout.py
 python scripts/merchant-desk.py
 python scripts/verify-translation.py
 python scripts/verify-public-report.py
+python scripts/verify-parcel.py
 python scripts/verify-contract-trial.py --batch
 python scripts/verify-orders.py
 python scripts/verify-field.py
