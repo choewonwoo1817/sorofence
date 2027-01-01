@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'">
+<title>SoroFence · External orders</title>
+<link rel="icon" href="assets/sorofence.svg">
+<link rel="stylesheet" href="merchant.css">
+<script defer src="merchant-records.js"></script>
+<script defer src="merchant.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="assets/sorofence.svg" alt="" width="28" height="28"> SoroFence</a>
+  <nav><a href="pair.html" data-ko="볼트 거래">Vault trial</a><button id="language">한국어</button></nav>
+</header>
+<main>
+  <p class="tag">Stellar Testnet &nbsp; / &nbsp; Rail402</p>
+  <h1 data-ko="결제 세 건, 도착한 응답 두 건">Three payments. Two deliveries.</h1>
+  <p class="lead" data-ko="두 작업자가 소유자 승인에 각각 서명했다. 서울과 부산의 응답은 도착했고, 번역 주문은 결제 후 재요청에도 HTTP 402가 돌아왔다.">Two workers took turns signing alongside the buyer. The weather requests returned data. The translation request settled, but a retry returned HTTP 402.</p>
+  <div class="desk" hidden id="desk">
+    <section class="orders">
+      <h2 data-ko="주문 내역">Order history</h2>
+      <div id="rows"></div>
+      <small data-ko="거래 기록을 열어도 결제는 발생하지 않는다.">Opening a record never sends a payment.</small>
+    </section>
+    <section class="detail" aria-live="polite">
+      <div class="top"><h2 id="product"></h2><span id="status"></span></div>
+      <div class="flow"><span id="signed"></span><span id="settled"></span><span id="delivered"></span></div>
+      <p id="explain"></p>
+      <pre id="body"></pre>
+      <div class="links"><a id="tx" target="_blank" rel="noopener noreferrer" data-ko="결제 거래 열기 ↗">View payment ↗</a><a id="compare" target="_blank" rel="noopener noreferrer" data-ko="단일 키 거래 ↗">Single signer ↗</a><button id="download"></button></div>
+    </section>
+  </div>
+  <div class="verify">
+    <div><b data-ko="원장 대조">Receipt check</b><small id="progress" role="status">Checking archive…</small></div>
+    <button id="live" disabled data-ko="Horizon 거래 8건 대조">Match 8 transactions</button>
+  </div>
+  <section class="cost">
+    <h2 data-ko="독립 키 두 개의 비용">What the second key costs</h2>
+    <p data-ko="두 도시 모두 같은 가격과 응답을 기준으로 비교했다. 구매자 수수료는 같았고, 대납자는 주문마다 615 stroops를 더 냈다.">For both cities, price and response bytes matched. The buyer paid the same fee. The sponsor paid 615 extra stroops per order.</p>
+    <table>
+    <thead><tr><th data-ko="구분">Signer policy</th><th data-ko="계정 설정">Setup</th><th data-ko="구매자 결제 수수료">Buyer fee</th><th data-ko="건당 대납">Sponsor fee</th></tr></thead>
+    <tbody id="fees"></tbody>
+    </table>
+    <small data-ko="작업자 한 명과 소유자가 같은 지급 조건에 서명한다. 대체 키 시도는 결제 후 시뮬레이션으로 확인했다. 설정에는 신뢰선과 환전 작업이 포함된다. 계정 준비금과 운영비는 별도다.">The owner and either worker sign the same payment. The alternate signature was simulated after settlement. Setup includes trustline and exchange operations. Account reserves and hosting are separate.</small>
+  </section>
+</main>
+<footer><a href="MERCHANT.md" data-ko="검증 방법">Verification guide</a><span>Rail402 · Testnet</span></footer>
+</body>
+</html>

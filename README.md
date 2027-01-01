@@ -4,7 +4,7 @@ SoroFence lets AI agents pay for an approved API order once. In a Stellar Testne
 
 **[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
 
-[Check two independent signing keys](https://choewonwoo1817.github.io/sorofence/pair.html) · [60-second demo](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Contract, fees and 84 order comparisons](trials/agent-pair/README.md)
+[Check three external orders](docs/MERCHANT.md) · [Check two independent signing keys](https://choewonwoo1817.github.io/sorofence/pair.html) · [60-second demo](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Contract, fees and 84 order comparisons](trials/agent-pair/README.md)
 
 In ledger 6,554,093, two workers used different keys and a single grant without sharing an order database. The separate [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) simulates the loss of both replies for a single agent with two fee payers. Starting with the buyer’s grant, it finds both transactions on Horizon and identifies the one that paid the seller.
 
@@ -127,11 +127,12 @@ On Linux and macOS, `./scripts/run-demo.sh` starts the same Python launcher. The
 
 ### Offline purchase checks
 
-Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 12 checks below in Windows PowerShell. Stop if a command fails.
+Install the [console dependencies](SUBMISSION_CHECKLIST.md#2-independent-verification-commands) and Node.js 22.12+. Run [`./verify.sh`](verify.sh) in Bash or the same 13 checks below in Windows PowerShell. Stop if a command fails.
 
 ```powershell
 python scripts/verify-wasm.py --current --compare-source
 python scripts/verify-checkout.py
+python scripts/merchant-desk.py
 python scripts/verify-contract-trial.py --batch
 python scripts/verify-orders.py
 python scripts/verify-field.py

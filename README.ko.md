@@ -4,7 +4,7 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 
 **[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race)** · [결제 방식 네 가지 비용 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
 
-[서로 다른 서명 키 검증](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [계약과 비용, 주문 84쌍 비교](trials/agent-pair/README.md)
+[외부 주문 세 건 대조](docs/MERCHANT.md) · [서로 다른 서명 키 검증](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [계약과 비용, 주문 84쌍 비교](trials/agent-pair/README.md)
 
 원장 6,554,093에서 두 작업자는 주문 데이터베이스를 공유하지 않고 각자의 키로 같은 승인 한 건을 사용했습니다. 별도의 [영수증 조회](docs/HANDOFF.md#recover-from-the-grant) 실험에서는 한 에이전트의 거래 수수료를 두 계정이 각각 부담하고, 두 응답을 모두 놓친 상황을 재현합니다. 구매자의 승인 기록을 단서로 Horizon에서 거래 두 건을 찾아 어느 쪽이 판매자에게 지급했는지 확인합니다.
 
@@ -22,7 +22,7 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 - **[외부 판매자 결제](https://choewonwoo1817.github.io/sorofence/#weather)** · Rail402에서 서울과 이스탄불 날씨의 가격은 같았습니다. 사전 승인한 서울 요청에만 0.001 테스트 USDC가 지급됐습니다.
 - **[테스트넷 지급 시뮬레이션](https://choewonwoo1817.github.io/sorofence/live.html#desk)** · 배포된 계약 네 개의 현재 상태로 지급을 시뮬레이션합니다. 지갑 연결이나 서명, 송금 없이 결과를 확인할 수 있습니다.
 
-[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하면 새 결제 없이 12개 항목을 확인합니다. Windows에서는 [PowerShell 명령](README.md#offline-purchase-checks)으로도 같은 항목을 검사합니다.
+[콘솔 의존성](SUBMISSION_CHECKLIST.md#2-independent-verification-commands)과 Node.js 22.12 이상을 설치한 뒤 Bash에서 `./verify.sh`를 실행하면 새 결제 없이 13개 항목을 확인합니다. Windows에서는 [PowerShell 명령](README.md#offline-purchase-checks)으로도 같은 항목을 검사합니다.
 
 ## 구매 데스크의 동작 방식
 
@@ -228,6 +228,7 @@ python3 scripts/verify-registry-events.py --account-archive
 python3 scripts/verify-purchase-cost.py
 python3 scripts/verify-orders.py
 python3 scripts/verify-checkout.py
+python3 scripts/merchant-desk.py
 python3 scripts/verify-field.py
 python3 -I -S scripts/order_audit.py --example
 python3 -I -S scripts/order_audit.py --compare docs/baseline.csv docs/candidate.csv
