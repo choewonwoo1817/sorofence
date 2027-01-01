@@ -182,6 +182,13 @@ jobs:
       - name: Match all deployed WASM artifacts
         run: python3 scripts/verify-wasm.py --current --dir target/wasm32v1-none/release
 
+      - name: Rebuild the two-key contract and verify the ten signed Testnet records
+        run: |
+          (cd trials/agent-pair && stellar contract build)
+          git diff --exit-code -- trials/agent-pair/Cargo.lock
+          python3 trials/agent-pair/verify.py --wasm trials/agent-pair/target/wasm32v1-none/release/sorofence_agent_pair.wasm
+          python3 -m pytest -q trials/agent-pair/test_trial.py
+
       - name: Verify WASM artifacts
         run: |
           test -s target/wasm32v1-none/release/orbitguard_policy.wasm

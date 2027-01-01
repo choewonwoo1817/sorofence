@@ -4,9 +4,11 @@ SoroFence lets AI agents pay for an approved API order once. In a Stellar Testne
 
 **[Find the payment from the grant](https://choewonwoo1817.github.io/sorofence/#race)** · [Compare four payment routes](https://choewonwoo1817.github.io/sorofence/#costs) · [Try a Testnet order](https://choewonwoo1817.github.io/sorofence/live.html) · [한국어](README.ko.md)
 
-The [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) simulates the loss of both replies. Starting with the buyer’s grant, it finds both transactions on Horizon and identifies the one that paid the seller.
+[Check two independent signing keys](https://choewonwoo1817.github.io/sorofence/pair.html) · [60-second demo](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [Contract, fees and 84 order comparisons](trials/agent-pair/README.md)
 
-In a separate [comparison](https://choewonwoo1817.github.io/sorofence/#comparison), the seller charges the same price for two different reports. The buyer approved only report B. [60-second demo](https://choewonwoo1817.github.io/sorofence/#film)
+In ledger 6,554,093, two workers used different keys and a single grant without sharing an order database. The separate [receipt lookup](docs/HANDOFF.md#recover-from-the-grant) simulates the loss of both replies for a single agent with two fee payers. Starting with the buyer’s grant, it finds both transactions on Horizon and identifies the one that paid the seller.
+
+In a separate [comparison](https://choewonwoo1817.github.io/sorofence/#comparison), the seller charges the same price for two different reports. The buyer approved only report B.
 
 | Stellar Testnet · same agent, seller and price | Different order A | Approved order B | Retry B | Seller total |
 |---|---:|---:|---:|---:|

@@ -4,9 +4,11 @@ SoroFence는 AI 에이전트가 승인된 API 주문 한 건에 한 번만 결�
 
 **[승인 기록으로 결제 찾기](https://choewonwoo1817.github.io/sorofence/#race)** · [결제 방식 네 가지 비용 비교](https://choewonwoo1817.github.io/sorofence/#costs) · [테스트넷에서 직접 결제](https://choewonwoo1817.github.io/sorofence/live.html) · [English](README.md)
 
-[영수증 조회](docs/HANDOFF.md#recover-from-the-grant)는 두 작업자가 모두 응답을 놓친 상황을 재현합니다. 구매자의 승인 기록을 단서로 Horizon에서 거래 두 건을 찾아 어느 쪽이 판매자에게 지급했는지 확인합니다.
+[서로 다른 서명 키 검증](https://choewonwoo1817.github.io/sorofence/pair.html) · [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/pair.html#film) · [계약과 비용, 주문 84쌍 비교](trials/agent-pair/README.md)
 
-[결제 정책 비교 실험](https://choewonwoo1817.github.io/sorofence/#comparison)에서는 한 판매자가 두 보고서를 같은 가격에 판매합니다. 구매자가 승인한 상품은 보고서 B뿐입니다. [1분 시연 영상](https://choewonwoo1817.github.io/sorofence/#film)
+원장 6,554,093에서 두 작업자는 주문 데이터베이스를 공유하지 않고 각자의 키로 같은 승인 한 건을 사용했습니다. 별도의 [영수증 조회](docs/HANDOFF.md#recover-from-the-grant) 실험에서는 한 에이전트의 거래 수수료를 두 계정이 각각 부담하고, 두 응답을 모두 놓친 상황을 재현합니다. 구매자의 승인 기록을 단서로 Horizon에서 거래 두 건을 찾아 어느 쪽이 판매자에게 지급했는지 확인합니다.
+
+[결제 정책 비교 실험](https://choewonwoo1817.github.io/sorofence/#comparison)에서는 한 판매자가 두 보고서를 같은 가격에 판매합니다. 구매자가 승인한 상품은 보고서 B뿐입니다.
 
 | Stellar 테스트넷 · 결제 정책 | 다른 보고서 A | 승인한 보고서 B | B 재시도 | 판매자 수령액 |
 |---|---:|---:|---:|---:|

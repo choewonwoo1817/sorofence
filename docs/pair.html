@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self'; connect-src https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'">
+<title>SoroFence · Two signing keys, one purchase</title>
+<link rel="stylesheet" href="pair.css">
+<script src="pair.js" defer></script>
+</head>
+<body>
+<header><strong><img width="30" height="30" alt="" src="assets/sorofence.svg"> SoroFence</strong>
+<nav><a href="live.html">Try an order ↗</a><a href="https://github.com/choewonwoo1817/sorofence">Source ↗</a></nav></header>
+<main>
+<section class="intro">
+<small>STELLAR TESTNET &nbsp; / &nbsp; SIGNED RECEIPTS</small>
+<h1>Two keys. One purchase.</h1>
+<p>A research desk approves the market report. Two workers have separate signing keys and the same grant. Neither needs a shared order database.</p>
+</section>
+<section id="receipts" class="card" aria-label="Recorded order">
+<div class="top"><div><small>BUYER APPROVAL</small><h2>Market intelligence</h2></div><div class="price">1.5 <span>test XLM</span></div></div>
+<div class="line"><span>Grant <a id="grant">b132cf63 ↗</a></span><span>One use</span><span>Expires at ledger 6,554,240</span></div>
+<div class="entry"><div><small>6,554,092 · KEY A</small><h3>Supplier dossier</h3></div><div class="decision">Wrong item</div><a id="other_item">c870e41e ↗</a><b>0 XLM</b></div>
+<div class="band">Two signatures in the same ledger</div>
+<div class="entry paid"><div><small>6,554,093 · KEY B</small><h3>Market intelligence</h3></div><div class="decision">Paid once</div><a id="backup">58182a30 ↗</a><b>1.5 XLM</b></div>
+<div class="entry"><div><small>6,554,093 · KEY A</small><h3>Market intelligence</h3></div><div class="decision">Already paid</div><a id="primary">cbd57b48 ↗</a><b>0 XLM</b></div>
+<footer><button id="check">Check 10 transactions ↗</button><span id="status" role="status">Saved results · Read-only check on Horizon</span></footer>
+</section>
+<details><summary>Which keys signed? What did the vault check?</summary>
+<p>Key A and key B each signed a transaction that named its own account as the worker. A separate Soroban contract accepts either account and calls the vault under one registered address. The vault checks the order digest and consumes the grant when it pays. A new grant can pay again.</p>
+<code>A · GBAOR5Z72JFR2DAAX252M5M4BIEP7HJWO772RMFIBLGZ7S5G7U6WLEYM</code>
+<code>B · GBSPIIZCVQTT5WZOWGEKOC7QHPZUGB72VFS6FQMQOONLVYNX2KCYDRQ7</code>
+<p>The vault held 4.5 test XLM. Both matching calls executed successfully. The second returned decision 12 and transferred zero. The grant and both calls cost 248,059 stroops. The earlier wrong item cost another 10,129. Both figures exclude setup.</p>
+<p>The browser compares the ledger, status, transaction hash and signed envelope and result bytes with the recording. To verify signatures, grant terms and transfer events independently, run <code>python trials/agent-pair/verify.py --live</code></p>
+<ol id="sources"></ol></details>
+<section class="study" id="film">
+<small>SOROFENCE &nbsp; / &nbsp; STELLAR TESTNET</small>
+<h2>Two signing keys. One seller payment.</h2>
+<video controls playsinline preload="metadata" poster="assets/pair-poster.png" src="assets/order-demo.mp4?sha=ba88c875" aria-label="One-minute SoroFence Testnet demonstration"></video>
+<p><a href="#receipts">Check all ten transactions ↑</a> · <a href="https://github.com/choewonwoo1817/sorofence/tree/main/trials/agent-pair">Source and measurements ↗</a> · <a href="live.html">Try an order ↗</a></p>
+</section>
+<section class="study">
+<small>PUBLIC PURCHASES &nbsp; / &nbsp; BASE MAINNET</small>
+<h2>The same price can buy two things.</h2>
+<p>We found 84 pairs of delivered requests to different paths within a minute. Both payments went to the same recipient at the same price. We also matched the host and HTTP method.</p>
+<p>In a separate local replay, we approved the second path in each pair and requested the first. All 84 substitutions were refused. Both paths could be paid under separate approvals. The original purchases are examples of distinct requests. They do not establish a loss rate.</p>
+<a href="https://settled.tools/data">Settled (settled.tools) · Scout purchases · 1 Jan 2027 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+</section>
+<section class="study">
+<small>BUYER ECONOMICS &nbsp; / &nbsp; TESTNET MODEL</small><h2>When does a grant pay for itself?</h2>
+<p>For 1,000 orders at 1.5 test XLM, how many second charges would need to be stopped? This assumes a new payment ID on every retry. One stable ID at a seller that enforces it already covers that retry.</p>
+<label>Refund on each second charge <select id="refund"><option value="0">None</option><option value="90">90%</option><option value="100">100%</option></select></label>
+<label>Extra review per order <select id="review"><option value="0">None</option><option value="30">30 seconds</option></select></label>
+<output id="threshold" aria-live="polite"></output>
+<details><summary>Fees and assumptions</summary><p>One vault and one pair for the batch. Setup costs 9,681,940 stroops for the pair route and 4,940,018 for the control. Per order, 231,294 versus 62,021. A second call costs 16,765 versus 62,021. The control uses the measured cost of a plain payment. Review time costs 12 test XLM per hour. This linear projection excludes existing labor, funding and storage. A shared order database can enforce the same decision at a lower network fee.</p></details>
+<a href="https://choewonwoo1817.github.io/sorofence/#weather">Check the separate Rail402 purchase ↗</a></section>
+</main></body></html>

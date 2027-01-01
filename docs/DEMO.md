@@ -12,17 +12,20 @@ The [three-worker trial](https://choewonwoo1817.github.io/sorofence/#handoff) us
 
 ## One-minute film
 
-The [recording](assets/order-demo.mp4) follows a different purchase. A buyer approves report B. The agent requests report A at the same price, buys B and retries B.
+The [film](https://choewonwoo1817.github.io/sorofence/pair.html#film) follows two workers with different signing keys. Their [ten signed transactions](../trials/agent-pair/README.md) use a separate Testnet vault and a single grant.
 
 | Time | Scene |
 | --- | --- |
-| 0:00 | A [published timeout on Base](FIELD_TRIAL.md#a-public-example-of-a-retry) leads to two payments of 0.25 USDC. |
-| 0:07 | Two reports from the same seller each cost 1.5 test XLM. |
-| 0:13 | The [three policies](https://choewonwoo1817.github.io/sorofence/#comparison) pay the seller 4.5, 3 and 1.5 test XLM respectively. |
-| 0:22 | The buyer recovers the sample report after a simulated lost reply. |
-| 0:38 | An [external Testnet USDC purchase](ORDER_EVIDENCE.md) uses the buyer’s saved response. |
-| 0:46 | A recorded browser checkout pays for Archive. |
-| 0:54 | The [fee model](https://choewonwoo1817.github.io/sorofence/#field) compares the cost of an approval with a repeated charge. |
+| 0:00 | Two workers can sign for one API order. |
+| 0:06 | The buyer approves a market report for 1.5 test XLM. |
+| 0:14 | Key A requests another report at the same price. The grant stays open. |
+| 0:21 | Both keys request the approved report in ledger 6,554,093. The seller receives 1.5 test XLM once. |
+| 0:30 | The [receipt check](https://choewonwoo1817.github.io/sorofence/pair.html#receipts) matches all ten transactions against Horizon. |
+| 0:40 | Local replays test different paths from 84 pairs of public purchases. |
+| 0:48 | The cost model compares two refund assumptions. |
+| 0:55 | [Choose a report](https://choewonwoo1817.github.io/sorofence/live.html) in a fresh single-agent trial. |
+
+## Three payment policies
 
 The policy comparison includes an owner grant and eight calls. Six moved funds and two returned denials. A payment-ID cache handled a ninth request locally. The browser checks both order hashes, call arguments and payouts against Horizon.
 
